@@ -114,11 +114,11 @@ const recentTools = computed(() => recents.map((id) => getTool(id)).filter((t) =
           <div>
             <h3 class="font-display text-[15px] font-bold">即将上线</h3>
             <p class="mt-1 text-[13px] leading-relaxed text-ink-2">
-              SQL 格式化、单位换算、IP & CIDR 计算。工具注册表架构已就绪，每个新工具即插即用。
+              cURL 解析与代码生成、SQL 格式化、开发单位换算、Chmod 权限计算。工具注册表架构已就绪，持续扩充中。
             </p>
             <div class="mt-3 flex flex-wrap gap-2">
               <span
-                v-for="c in ['SQL 格式化', '单位换算', 'IP & CIDR']"
+                v-for="c in ['cURL 解析', 'SQL 格式化', '开发单位换算', 'Chmod 权限']"
                 :key="c"
                 class="rounded-full border border-line bg-surface-2 px-3 py-1 font-mono text-[11px] text-ink-3"
               >

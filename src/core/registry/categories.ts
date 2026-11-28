@@ -1,4 +1,4 @@
-import { Binary, Type, Braces, Clock, Fingerprint, Wand2, Palette } from 'lucide-vue-next'
+import { Binary, Type, Braces, Clock, Fingerprint, Wand2, Palette, Network } from 'lucide-vue-next'
 import type { CategoryMeta, CategoryId } from './types'
 
 export const categories: CategoryMeta[] = [
@@ -64,6 +64,15 @@ export const categories: CategoryMeta[] = [
     color: 'var(--pink)',
     soft: 'var(--pink-soft)',
     order: 7,
+  },
+  {
+    id: 'network',
+    name: '网络运维',
+    tagline: 'IP & CIDR · 子网拆解 · 归属检测',
+    icon: Network,
+    color: 'var(--blue)',
+    soft: 'var(--blue-soft)',
+    order: 8,
   },
 ]
 

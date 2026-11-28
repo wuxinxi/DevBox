@@ -26,6 +26,7 @@ import {
   Binary,
   ArrowLeftRight,
   Image,
+  Network,
 } from 'lucide-vue-next'
 import type { ToolMeta } from './types'
 import { categories } from './categories'
@@ -273,6 +274,15 @@ export const tools: ToolMeta[] = [
     keywords: ['markdown', 'md', 'preview', 'html', 'gfm', 'wechat', '公众号', '富文本', '预览', '写作', '排版', '导出', 'pdf'],
     description: '多主题 Markdown 写作与排版台：语法高亮、大纲目录、同步滚动、Callouts 卡片、盘古排版、一键复制公众号/飞书富文本与 PDF/HTML 导出。',
     component: () => import('@/tools/string/MarkdownTool.vue'),
+  },
+  {
+    id: 'ip-cidr',
+    name: 'IP & CIDR 计算',
+    category: 'network',
+    icon: Network,
+    keywords: ['ip', 'ipv4', 'cidr', 'subnet', 'netmask', 'mask', 'vpc', '子网', '掩码', '网段', '广播', '网络', '拆分'],
+    description: 'IPv4 子网掩码计算、32 位二进制网络/主机位可视化、批量 IP 归属检测与子网等分拆解。',
+    component: () => import('@/tools/network/IpCidrTool.vue'),
   },
 ]
 

@@ -1,5 +1,6 @@
 import { zipSync } from 'fflate'
 import { decodeAxml } from './analyzer'
+import { resolveResourceRef, type ResourceTable } from './arsc'
 import type { ZipArchive, ZipEntry } from './zipReader'
 
 export type ImageGroup = 'mipmap' | 'drawable' | 'assets' | 'other'
@@ -43,10 +44,20 @@ export function mimeForImage(path: string): string {
  * Convert Android hex color (#RGB, #ARGB, #RRGGBB, #AARRGGBB) to CSS color.
  * Returns null for resource references like @0x7f... or ?0x...
  */
-export function androidColorToCss(raw: string | null | undefined, fallback?: string): string | null {
+export function androidColorToCss(
+  raw: string | null | undefined,
+  fallback?: string,
+  resTable?: ResourceTable | null,
+): string | null {
   if (!raw) return fallback ?? null
-  const s = raw.trim()
-  if (!s || s.startsWith('@') || s.startsWith('?')) return fallback ?? null
+  let s = raw.trim()
+  if (!s) return fallback ?? null
+  if (s.startsWith('@0x') && resTable) {
+    const resolved = resolveResourceRef(resTable, s)
+    if (resolved?.color) s = resolved.color
+    else return fallback ?? null
+  }
+  if (s.startsWith('@') || s.startsWith('?')) return fallback ?? null
   if (s === 'none' || s === 'transparent') return 'transparent'
 
   const hex = s.match(/^#([0-9a-fA-F]{3,8})$/)?.[1]
@@ -98,7 +109,7 @@ export interface DrawablePreview {
   xml: string
 }
 
-function serializeVectorNode(el: Element, fallbackColor: string): string {
+function serializeVectorNode(el: Element, fallbackColor: string, resTable?: ResourceTable | null): string {
   const tag = el.localName.toLowerCase()
 
   if (tag === 'group') {
@@ -119,7 +130,7 @@ function serializeVectorNode(el: Element, fallbackColor: string): string {
     }
 
     const children = Array.from(el.children)
-      .map((c) => serializeVectorNode(c, fallbackColor))
+      .map((c) => serializeVectorNode(c, fallbackColor, resTable))
       .filter(Boolean)
       .join('')
     const tAttr = transforms.length ? ` transform="${transforms.join(' ')}"` : ''
@@ -140,11 +151,11 @@ function serializeVectorNode(el: Element, fallbackColor: string): string {
     const fillType = getAttr(el, 'fillType')
 
     const fill = rawFill
-      ? androidColorToCss(rawFill, fallbackColor) ?? fallbackColor
+      ? androidColorToCss(rawFill, fallbackColor, resTable) ?? fallbackColor
       : rawStroke
         ? 'none'
         : fallbackColor
-    const stroke = rawStroke ? androidColorToCss(rawStroke, fallbackColor) : null
+    const stroke = rawStroke ? androidColorToCss(rawStroke, fallbackColor, resTable) : null
 
     const attrs: string[] = [`d="${escapeAttr(d)}"`, `fill="${escapeAttr(fill)}"`]
     if (fillAlpha) attrs.push(`fill-opacity="${escapeAttr(fillAlpha)}"`)
@@ -164,7 +175,11 @@ function serializeVectorNode(el: Element, fallbackColor: string): string {
   return ''
 }
 
-export function buildDrawablePreview(xml: string, fallbackColor = '#ff4d00'): DrawablePreview {
+export function buildDrawablePreview(
+  xml: string,
+  fallbackColor = '#ff4d00',
+  resTable?: ResourceTable | null,
+): DrawablePreview {
   try {
     const parser = new DOMParser()
     const doc = parser.parseFromString(xml, 'application/xml')
@@ -178,9 +193,9 @@ export function buildDrawablePreview(xml: string, fallbackColor = '#ff4d00'): Dr
     if (rootTag === 'vector') {
       const vw = parseNumberAttr(getAttr(root, 'viewportWidth'), 24)
       const vh = parseNumberAttr(getAttr(root, 'viewportHeight'), 24)
-      const tint = androidColorToCss(getAttr(root, 'tint')) ?? fallbackColor
+      const tint = androidColorToCss(getAttr(root, 'tint'), undefined, resTable) ?? fallbackColor
       const body = Array.from(root.children)
-        .map((c) => serializeVectorNode(c, tint))
+        .map((c) => serializeVectorNode(c, tint, resTable))
         .filter(Boolean)
         .join('')
       if (body) {
@@ -201,12 +216,12 @@ export function buildDrawablePreview(xml: string, fallbackColor = '#ff4d00'): Dr
       for (const child of Array.from(root.children)) {
         const cTag = child.localName.toLowerCase()
         if (cTag === 'solid') {
-          const c = androidColorToCss(getAttr(child, 'color'), fallbackColor)
+          const c = androidColorToCss(getAttr(child, 'color'), fallbackColor, resTable)
           if (c) style.background = c
         } else if (cTag === 'gradient') {
-          const start = androidColorToCss(getAttr(child, 'startColor'), fallbackColor) ?? fallbackColor
-          const center = androidColorToCss(getAttr(child, 'centerColor'))
-          const end = androidColorToCss(getAttr(child, 'endColor'), '#1c1917') ?? '#1c1917'
+          const start = androidColorToCss(getAttr(child, 'startColor'), fallbackColor, resTable) ?? fallbackColor
+          const center = androidColorToCss(getAttr(child, 'centerColor'), undefined, resTable)
+          const end = androidColorToCss(getAttr(child, 'endColor'), '#1c1917', resTable) ?? '#1c1917'
           const angle = parseNumberAttr(getAttr(child, 'angle'), 0)
           const stops = center ? `${start}, ${center}, ${end}` : `${start}, ${end}`
           style.background = `linear-gradient(${(90 - angle + 360) % 360}deg, ${stops})`
@@ -223,7 +238,7 @@ export function buildDrawablePreview(xml: string, fallbackColor = '#ff4d00'): Dr
           }
         } else if (cTag === 'stroke') {
           const w = (getAttr(child, 'width') ?? '2px').replace(/dp|dip/gi, 'px')
-          const c = androidColorToCss(getAttr(child, 'color'), fallbackColor) ?? fallbackColor
+          const c = androidColorToCss(getAttr(child, 'color'), fallbackColor, resTable) ?? fallbackColor
           style.border = `${w} solid ${c}`
         }
       }
@@ -244,6 +259,7 @@ export function extractDrawablePreview(
   archive: ZipArchive,
   entry: ZipEntry,
   fallbackColor = '#ff4d00',
+  resTable?: ResourceTable | null,
 ): DrawablePreview {
   const bytes = archive.extract(entry)
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
@@ -251,7 +267,7 @@ export function extractDrawablePreview(
     bytes.byteLength >= 8 && view.getUint16(0, true) === 0x0003
       ? decodeAxml(bytes).xml
       : new TextDecoder('utf-8').decode(bytes)
-  return buildDrawablePreview(xml, fallbackColor)
+  return buildDrawablePreview(xml, fallbackColor, resTable)
 }
 
 /**

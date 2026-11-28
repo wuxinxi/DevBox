@@ -12,6 +12,7 @@ export interface ZipEntry {
 export interface ZipArchive {
   entries: ZipEntry[]
   byName: Map<string, ZipEntry>
+  cdOffset: number
   extract: (entry: ZipEntry) => Uint8Array
 }
 
@@ -104,5 +105,5 @@ export function openZip(buffer: ArrayBuffer): ZipArchive {
     throw new Error(`不支持的 ZIP 压缩方式 (${entry.method})`)
   }
 
-  return { entries, byName, extract }
+  return { entries, byName, cdOffset, extract }
 }

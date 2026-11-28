@@ -1,4 +1,6 @@
 import { md5Bytes } from '@/core/crypto/md5'
+import { inspectApkSigningBlock, type SigningSchemeReport } from './apkSigBlock'
+import { parseArsc, resolveResourceRef, type ResourceTable } from './arsc'
 import { openZip, type ZipArchive, type ZipEntry } from './zipReader'
 
 export interface ComponentItem {
@@ -40,8 +42,11 @@ export interface ManifestSummary {
   targetSdk: string
   compileSdk: string
   applicationName: string
+  applicationLabel: string
+  applicationIcon: string
   debuggable: boolean
   allowBackup: boolean | null
+  usesCleartextTraffic: boolean | null
   permissions: string[]
   activities: ActivityInfo[]
   services: ComponentItem[]
@@ -49,6 +54,12 @@ export interface ManifestSummary {
   providers: ComponentItem[]
   deepLinks: DeepLinkItem[]
   metaData: MetaDataItem[]
+}
+
+export interface AuditItem {
+  level: 'pass' | 'warn' | 'danger'
+  title: string
+  detail: string
 }
 
 export interface DexSummary {
@@ -82,8 +93,13 @@ export interface ApkReport {
   fileName: string
   fileSize: number
   totalEntries: number
+  appName: string
+  appIconPath: string
   manifestXml: string
   manifest: ManifestSummary
+  resTable: ResourceTable | null
+  signing: SigningSchemeReport
+  audits: AuditItem[]
   sdks: DetectedSdk[]
   dexList: DexSummary[]
   certs: CertInfo[]
@@ -183,7 +199,9 @@ const ANDROID_ATTR_MAP: Record<number, string> = {
   0x01010458: 'translateY',
   0x010104ca: 'fillAlpha',
   0x010104cb: 'strokeAlpha',
+  0x010104ec: 'usesCleartextTraffic',
   0x0101051e: 'fillType',
+  0x0101052c: 'roundIcon',
   0x01010572: 'compileSdkVersion',
   0x01010573: 'compileSdkVersionCodename',
 }
@@ -313,8 +331,11 @@ export function decodeAxml(bytes: Uint8Array): { xml: string; summary: ManifestS
     targetSdk: '',
     compileSdk: '',
     applicationName: '',
+    applicationLabel: '',
+    applicationIcon: '',
     debuggable: false,
     allowBackup: null,
+    usesCleartextTraffic: null,
     permissions: [],
     activities: [],
     services: [],
@@ -459,9 +480,13 @@ export function decodeAxml(bytes: Uint8Array): { xml: string; summary: ManifestS
         }
       } else if (tagName === 'application') {
         summary.applicationName = resolveClassName(attrsMap.name ?? '', summary.packageName)
+        summary.applicationLabel = attrsMap.label ?? ''
+        summary.applicationIcon = attrsMap.icon || attrsMap.roundIcon || ''
         summary.debuggable = attrsMap.debuggable === 'true'
         if (attrsMap.allowBackup === 'true') summary.allowBackup = true
         else if (attrsMap.allowBackup === 'false') summary.allowBackup = false
+        if (attrsMap.usesCleartextTraffic === 'true') summary.usesCleartextTraffic = true
+        else if (attrsMap.usesCleartextTraffic === 'false') summary.usesCleartextTraffic = false
       } else if (tagName === 'activity' || tagName === 'activity-alias') {
         if (attrsMap.name) {
           const item: ActivityInfo = {
@@ -758,8 +783,11 @@ export async function analyzeApkFile(file: File): Promise<ApkReport> {
     targetSdk: '',
     compileSdk: '',
     applicationName: '',
+    applicationLabel: '',
+    applicationIcon: '',
     debuggable: false,
     allowBackup: null,
+    usesCleartextTraffic: null,
     permissions: [],
     activities: [],
     services: [],
@@ -837,7 +865,7 @@ export async function analyzeApkFile(file: File): Promise<ApkReport> {
     }
   }
 
-  // 4. Parse Signing Certificates
+  // 4. Parse Signing Certificates (V1 META-INF + V2/V3 APK Signing Block)
   const certs: CertInfo[] = []
   for (const ce of certEntries) {
     try {
@@ -846,6 +874,40 @@ export async function analyzeApkFile(file: File): Promise<ApkReport> {
     } catch {
       // skip unreadable cert
     }
+  }
+  const signing = await inspectApkSigningBlock(buffer, archive.cdOffset, certs.length > 0)
+
+  // 5. Parse resources.arsc for real App Name, Launcher Icon, Strings & Colors
+  let resTable: ResourceTable | null = null
+  const arscEntry = archive.byName.get('resources.arsc')
+  if (arscEntry) {
+    try {
+      resTable = parseArsc(archive.extract(arscEntry))
+    } catch {
+      resTable = null
+    }
+  }
+
+  let appName = manifest.applicationLabel
+  if (appName.startsWith('@0x')) {
+    appName = resolveResourceRef(resTable, appName)?.text || ''
+  }
+
+  let appIconPath = ''
+  if (manifest.applicationIcon) {
+    const resolvedIcon = manifest.applicationIcon.startsWith('@0x')
+      ? resolveResourceRef(resTable, manifest.applicationIcon)?.text || ''
+      : manifest.applicationIcon
+    if (resolvedIcon && archive.byName.has(resolvedIcon)) {
+      appIconPath = resolvedIcon
+    }
+  }
+  // Fallback: look for ic_launcher png/webp if adaptive XML or unresolved
+  if (!appIconPath || appIconPath.endsWith('.xml')) {
+    const fallbackIcon = fileEntries
+      .filter((e) => /(?:ic_launcher|app_icon)[^/]*\.(png|webp)$/i.test(e.name))
+      .sort((a, b) => b.uncompressedSize - a.uncompressedSize)[0]
+    if (fallbackIcon) appIconPath = fallbackIcon.name
   }
 
   const largestFiles = [...fileEntries]
@@ -856,12 +918,69 @@ export async function analyzeApkFile(file: File): Promise<ApkReport> {
   const abis = [...abiMap.values()].sort((a, b) => b.size - a.size)
   const sdks = detectSdks(fileEntries, manifest)
 
+  // 6. Automated Release Audit Checklist
+  const audits: AuditItem[] = []
+  if (manifest.debuggable) {
+    audits.push({ level: 'danger', title: '开启了 debuggable=true', detail: '生产发版包必须关闭 android:debuggable，否则可被任意附加调试。' })
+  } else {
+    audits.push({ level: 'pass', title: 'Release 构建模式', detail: 'android:debuggable 未开启，符合生产发版要求。' })
+  }
+
+  if (signing.v2 || signing.v3) {
+    const schemes = [signing.v1 && 'V1', signing.v2 && 'V2', signing.v3 && 'V3'].filter(Boolean).join(' + ')
+    audits.push({ level: 'pass', title: `已启用现代签名 (${schemes})`, detail: '满足 Android 11+ 安装签名要求。' })
+  } else if (signing.v1) {
+    audits.push({ level: 'warn', title: '仅使用 V1 (JAR) 签名', detail: 'targetSdk ≥ 30 在 Android 11+ 上要求至少启用 V2 签名。' })
+  } else {
+    audits.push({ level: 'danger', title: '未检测到有效签名', detail: '该 APK 似乎未签名，无法直接安装到真机。' })
+  }
+
+  if (manifest.usesCleartextTraffic === true) {
+    audits.push({ level: 'warn', title: '允许明文 HTTP 流量', detail: 'usesCleartextTraffic=true，生产环境建议统一强制 HTTPS。' })
+  }
+  if (manifest.allowBackup === true) {
+    audits.push({ level: 'warn', title: '允许 adb backup 备份', detail: 'allowBackup=true，涉及登录态或敏感本地数据时建议关闭。' })
+  }
+
+  const targetNum = Number(manifest.targetSdk)
+  if (Number.isFinite(targetNum) && targetNum > 0) {
+    if (targetNum < 33) {
+      audits.push({ level: 'warn', title: `targetSdk = ${targetNum} 偏低`, detail: '主流应用商店（Google Play / 国内厂商）普遍要求 targetSdk ≥ 33/34。' })
+    } else {
+      audits.push({ level: 'pass', title: `targetSdk = ${targetNum} 符合主流规范`, detail: '满足近期应用市场目标 API 要求。' })
+    }
+  }
+
+  const simAbis = abis.filter((a) => /^x86/i.test(a.name))
+  if (simAbis.length) {
+    const simBytes = simAbis.reduce((acc, a) => acc + a.size, 0)
+    audits.push({
+      level: 'warn',
+      title: `包含模拟器 ABI (${simAbis.map((a) => a.name).join(', ')})`,
+      detail: `占用约 ${(simBytes / (1024 * 1024)).toFixed(2)} MB，生产包仅保留 arm64-v8a / armeabi-v7a 可显著瘦身。`,
+    })
+  }
+
+  const nearLimitDex = dexList.filter((d) => d.methods > 62000)
+  if (nearLimitDex.length) {
+    audits.push({
+      level: 'warn',
+      title: `${nearLimitDex.length} 个 DEX 接近 65535 方法上限`,
+      detail: `${nearLimitDex.map((d) => `${d.name}(${d.methods})`).join('、')}，建议检查代码裁剪与 R8 配置。`,
+    })
+  }
+
   return {
     fileName: file.name,
     fileSize: file.size,
     totalEntries: fileEntries.length,
+    appName,
+    appIconPath,
     manifestXml,
     manifest,
+    resTable,
+    signing,
+    audits,
     sdks,
     dexList,
     certs,

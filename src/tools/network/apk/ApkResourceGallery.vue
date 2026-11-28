@@ -32,7 +32,7 @@ import { useToast } from '@/core/composables/useToast'
 const props = defineProps<{ report: ApkReport }>()
 const { toast } = useToast()
 
-const subTab = ref<'images' | 'drawables'>('images')
+const subTab = ref<'images' | 'drawables' | 'arsc'>('images')
 const imageGroup = ref<'all' | ImageGroup>('all')
 const imageQuery = ref('')
 const imagePage = ref(1)
@@ -42,6 +42,8 @@ const copied = ref('')
 const drawableQuery = ref('')
 const drawablePage = ref(1)
 const tintColor = ref('#ff4d00')
+
+const arscQuery = ref('')
 
 const IMAGE_PAGE_SIZE = 48
 const DRAWABLE_PAGE_SIZE = 24
@@ -196,7 +198,7 @@ const drawablePreviews = computed(() => {
   if (subTab.value !== 'drawables') return []
   return pagedDrawables.value.map((entry) => {
     try {
-      const preview = extractDrawablePreview(props.report.archive, entry, tintColor.value)
+      const preview = extractDrawablePreview(props.report.archive, entry, tintColor.value, props.report.resTable)
       return { entry, preview }
     } catch {
       return {
@@ -205,6 +207,20 @@ const drawablePreviews = computed(() => {
       }
     }
   })
+})
+
+const filteredArscColors = computed(() => {
+  const list = props.report.resTable?.colors ?? []
+  const q = arscQuery.value.trim().toLowerCase()
+  const matched = q ? list.filter((c) => c.name.toLowerCase().includes(q) || c.hex.toLowerCase().includes(q)) : list
+  return matched.slice(0, 120)
+})
+
+const filteredArscStrings = computed(() => {
+  const list = props.report.resTable?.strings ?? []
+  const q = arscQuery.value.trim().toLowerCase()
+  const matched = q ? list.filter((s) => s.name.toLowerCase().includes(q) || s.value.toLowerCase().includes(q)) : list
+  return matched.slice(0, 200)
 })
 
 const selectedDrawable = ref<{ entry: ZipEntry; preview: DrawablePreview } | null>(null)
@@ -256,10 +272,14 @@ async function copyText(val: string, key: string, label: string) {
   }
 }
 
-const SUB_TABS = computed(() => [
-  { value: 'images', label: `图片资源 (${allImages.value.length})` },
-  { value: 'drawables', label: `Drawable XML (${allDrawables.value.length})` },
-])
+const SUB_TABS = computed(() => {
+  const arscCount = (props.report.resTable?.strings.length ?? 0) + (props.report.resTable?.colors.length ?? 0)
+  return [
+    { value: 'images', label: `图片资源 (${allImages.value.length})` },
+    { value: 'drawables', label: `Drawable XML (${allDrawables.value.length})` },
+    { value: 'arsc', label: `资源表 (${arscCount})` },
+  ]
+})
 </script>
 
 <template>
@@ -302,7 +322,7 @@ const SUB_TABS = computed(() => [
       </button>
 
       <button
-        v-else
+        v-else-if="subTab === 'drawables'"
         class="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-blue/35 bg-blue-soft px-3 py-1.5 text-[12px] font-semibold text-blue transition-all hover:border-blue hover:bg-blue hover:text-white disabled:opacity-40"
         :disabled="!filteredDrawables.length"
         @click="exportFilteredDrawablesZip"
@@ -444,7 +464,7 @@ const SUB_TABS = computed(() => [
     </template>
 
     <!-- DRAWABLE XML GALLERY -->
-    <template v-else>
+    <template v-else-if="subTab === 'drawables'">
       <div class="flex flex-wrap items-center gap-2">
         <span class="inline-flex items-center gap-1.5 font-mono text-[11.5px] text-ink-3">
           <Sparkles :size="13" class="text-accent" />
@@ -588,6 +608,82 @@ const SUB_TABS = computed(() => [
           </div>
 
           <pre class="max-h-80 flex-1 overflow-auto rounded-lg border border-line bg-bg-deep p-3.5 font-mono text-[11.5px] leading-relaxed text-ink">{{ selectedDrawable.preview.xml }}</pre>
+        </section>
+      </div>
+    </template>
+
+    <!-- ARSC STRINGS & COLORS TABLE -->
+    <template v-else>
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="font-mono text-[11.5px] text-ink-3">
+          来自 <code class="text-ink-2">resources.arsc</code>：{{ report.resTable?.colors.length ?? 0 }} 个颜色 · {{ report.resTable?.strings.length ?? 0 }} 条字符串
+        </span>
+        <div class="relative ml-auto w-full sm:w-72">
+          <Search :size="14" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" />
+          <input
+            v-model="arscQuery"
+            class="w-full rounded-lg border border-line bg-surface py-1.5 pl-8 pr-3 font-mono text-[12px] outline-none focus:border-blue/50"
+            placeholder="搜索资源名、色值或文案…"
+          />
+        </div>
+      </div>
+
+      <div v-if="!report.resTable" class="rounded-xl border border-dashed border-line-2 py-12 text-center text-[13px] text-ink-3">
+        未在 APK 中解析到 resources.arsc 资源表
+      </div>
+
+      <div v-else class="space-y-4">
+        <!-- Colors Swatches -->
+        <section v-if="filteredArscColors.length" class="rounded-xl border border-line bg-surface p-4 shadow-card">
+          <p class="mb-3 font-display text-[13px] font-semibold">
+            颜色资源 Colors ({{ filteredArscColors.length }} / {{ report.resTable.colors.length }})
+          </p>
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+            <button
+              v-for="c in filteredArscColors"
+              :key="c.id"
+              class="flex items-center gap-2 rounded-lg border border-line bg-surface-2/40 p-2 text-left transition-colors hover:border-blue/40"
+              :title="`${c.name} (${c.id})`"
+              @click="copyText(c.hex, `arsc-c-${c.id}`, `${c.name}: ${c.hex}`)"
+            >
+              <span class="h-6 w-6 shrink-0 rounded-md border border-black/15" :style="{ background: c.hex }" />
+              <div class="min-w-0 flex-1 font-mono">
+                <p class="truncate text-[10.5px] font-semibold text-ink">{{ c.name }}</p>
+                <p class="text-[10px] text-ink-3">{{ copied === `arsc-c-${c.id}` ? '已复制 ✓' : c.hex }}</p>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- Strings Table -->
+        <section class="rounded-xl border border-line bg-surface p-4 shadow-card">
+          <p class="mb-3 font-display text-[13px] font-semibold">
+            字符串资源 Strings ({{ filteredArscStrings.length }} / {{ report.resTable.strings.length }})
+          </p>
+          <div v-if="!filteredArscStrings.length" class="py-6 text-center text-[12.5px] text-ink-3">无匹配字符串</div>
+          <div v-else class="max-h-96 overflow-auto rounded-lg border border-line">
+            <table class="w-full border-collapse text-left font-mono text-[12px]">
+              <thead class="sticky top-0 bg-surface-2 text-[10.5px] uppercase text-ink-3">
+                <tr>
+                  <th class="w-1/3 border-b border-line px-3 py-2">Key</th>
+                  <th class="border-b border-line px-3 py-2">Value（点击复制）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="s in filteredArscStrings"
+                  :key="s.id"
+                  class="cursor-pointer border-b border-line/60 transition-colors last:border-0 hover:bg-blue-soft/35"
+                  @click="copyText(s.value, `arsc-s-${s.id}`, s.name)"
+                >
+                  <td class="break-all px-3 py-1.5 font-semibold text-blue">{{ s.name }}</td>
+                  <td class="break-all px-3 py-1.5 text-ink-2">
+                    {{ copied === `arsc-s-${s.id}` ? '已复制 ✓' : s.value }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </section>
       </div>
     </template>

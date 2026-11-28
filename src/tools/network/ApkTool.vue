@@ -30,6 +30,7 @@ import SegmentedControl from '@/components/tool-kit/SegmentedControl.vue'
 import ToggleSwitch from '@/components/tool-kit/ToggleSwitch.vue'
 import ApkResourceGallery from './apk/ApkResourceGallery.vue'
 import { analyzeApkFile, decodeAxml, type ApkReport } from './apk/analyzer'
+import { mimeForImage } from './apk/resources'
 import type { ZipEntry } from './apk/zipReader'
 import { getTool } from '@/core/registry/tools'
 import { useToast } from '@/core/composables/useToast'
@@ -78,6 +79,7 @@ const previewEntry = ref<ZipEntry | null>(null)
 const previewText = ref('')
 const previewImgUrl = ref('')
 const previewInfo = ref('')
+const appIconUrl = ref('')
 
 function revokePreviewImg() {
   if (previewImgUrl.value) {
@@ -86,7 +88,17 @@ function revokePreviewImg() {
   }
 }
 
-onBeforeUnmount(revokePreviewImg)
+function revokeAppIcon() {
+  if (appIconUrl.value) {
+    URL.revokeObjectURL(appIconUrl.value)
+    appIconUrl.value = ''
+  }
+}
+
+onBeforeUnmount(() => {
+  revokePreviewImg()
+  revokeAppIcon()
+})
 
 function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
@@ -102,16 +114,31 @@ async function handleFile(file: File) {
   loading.value = true
   error.value = ''
   revokePreviewImg()
+  revokeAppIcon()
   previewEntry.value = null
   previewText.value = ''
   previewInfo.value = ''
 
   try {
     const t0 = performance.now()
-    report.value = await analyzeApkFile(file)
+    const rep = await analyzeApkFile(file)
+    report.value = rep
+    if (rep.appIconPath && !rep.appIconPath.endsWith('.xml')) {
+      const entry = rep.archive.byName.get(rep.appIconPath)
+      if (entry) {
+        try {
+          const bytes = rep.archive.extract(entry)
+          appIconUrl.value = URL.createObjectURL(
+            new Blob([new Uint8Array(bytes)], { type: mimeForImage(rep.appIconPath) }),
+          )
+        } catch {
+          // ignore icon decode failure
+        }
+      }
+    }
     tab.value = 'overview'
     const ms = Math.round(performance.now() - t0)
-    toast(`解析完成（${ms} ms，共 ${report.value.totalEntries} 个文件）`)
+    toast(`解析完成（${ms} ms，共 ${rep.totalEntries} 个文件）`)
   } catch (err) {
     report.value = null
     error.value = err instanceof Error ? err.message : String(err)
@@ -332,17 +359,27 @@ async function copyText(val: string, key: string, label?: string) {
     <template v-else>
       <!-- Top Summary Header -->
       <section class="mb-4 rounded-xl border border-line bg-surface p-4 shadow-card">
-        <div class="flex flex-wrap items-start gap-3">
+        <div class="flex flex-wrap items-center gap-4">
+          <div
+            class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-line bg-surface-2 shadow-xs"
+          >
+            <img v-if="appIconUrl" :src="appIconUrl" :alt="report.appName || report.fileName" class="h-full w-full object-contain" />
+            <Package v-else :size="26" class="text-blue" />
+          </div>
+
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
+              <span v-if="report.appName" class="font-display text-[17px] font-bold text-ink">
+                {{ report.appName }}
+              </span>
               <button
-                class="group inline-flex items-center gap-1.5 font-mono text-[16px] font-bold text-ink hover:text-blue"
+                class="group inline-flex items-center gap-1.5 font-mono text-[14px] font-semibold text-blue hover:underline"
                 title="点击复制包名"
                 @click="copyText(report.manifest.packageName || report.fileName, 'pkg', '包名')"
               >
                 <span>{{ report.manifest.packageName || report.fileName }}</span>
-                <Check v-if="copied === 'pkg'" :size="14" class="text-teal" />
-                <Copy v-else :size="14" class="text-ink-3 opacity-0 transition-opacity group-hover:opacity-100" />
+                <Check v-if="copied === 'pkg'" :size="13" class="text-teal" />
+                <Copy v-else :size="13" class="text-ink-3 opacity-0 transition-opacity group-hover:opacity-100" />
               </button>
               <span
                 v-if="report.manifest.debuggable"
@@ -358,7 +395,7 @@ async function copyText(val: string, key: string, label?: string) {
               </span>
             </div>
 
-            <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[12px] text-ink-2">
+            <div class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[12px] text-ink-2">
               <span>文件：{{ report.fileName }}</span>
               <span v-if="report.manifest.versionName">
                 版本：{{ report.manifest.versionName }} ({{ report.manifest.versionCode || '—' }})
@@ -410,6 +447,36 @@ async function copyText(val: string, key: string, label?: string) {
             </p>
           </div>
         </div>
+
+        <!-- Release Audit Checklist -->
+        <section v-if="report.audits.length" class="rounded-xl border border-line bg-surface p-4 shadow-card">
+          <div class="mb-3 flex items-center gap-2">
+            <ShieldCheck :size="15" class="text-teal" />
+            <span class="font-display text-[13.5px] font-semibold">发版体检报告</span>
+          </div>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <div
+              v-for="(item, idx) in report.audits"
+              :key="idx"
+              class="rounded-lg border px-3 py-2.5"
+              :class="
+                item.level === 'danger'
+                  ? 'border-danger/35 bg-danger-soft/70'
+                  : item.level === 'warn'
+                    ? 'border-amber/35 bg-amber-soft/60'
+                    : 'border-teal/25 bg-teal-soft/50'
+              "
+            >
+              <p
+                class="text-[12.5px] font-semibold"
+                :class="item.level === 'danger' ? 'text-danger' : item.level === 'warn' ? 'text-amber' : 'text-teal'"
+              >
+                {{ item.title }}
+              </p>
+              <p class="mt-0.5 text-[11.5px] leading-relaxed text-ink-2">{{ item.detail }}</p>
+            </div>
+          </div>
+        </section>
 
         <!-- SDK & Framework Fingerprint Detection -->
         <section class="rounded-xl border border-line bg-surface p-4 shadow-card">
@@ -500,18 +567,61 @@ async function copyText(val: string, key: string, label?: string) {
           </div>
         </section>
 
-        <!-- Signing Certificates -->
+        <!-- Signing Certificates (V1 + V2 / V3) -->
         <section class="rounded-xl border border-line bg-surface p-4 shadow-card">
-          <div class="mb-3 flex items-center gap-2">
+          <div class="mb-3 flex flex-wrap items-center gap-2">
             <KeyRound :size="15" class="text-rose" />
-            <span class="font-display text-[13.5px] font-semibold">签名证书指纹（V1 / META-INF）</span>
+            <span class="font-display text-[13.5px] font-semibold">签名方案与证书指纹</span>
+            <div class="ml-auto flex items-center gap-1.5 font-mono text-[11px]">
+              <span
+                class="rounded-full border px-2 py-0.5 font-semibold"
+                :class="report.signing.v1 ? 'border-teal/30 bg-teal-soft text-teal' : 'border-line bg-surface-2 text-ink-3'"
+              >
+                V1 {{ report.signing.v1 ? '✓' : '—' }}
+              </span>
+              <span
+                class="rounded-full border px-2 py-0.5 font-semibold"
+                :class="report.signing.v2 ? 'border-teal/30 bg-teal-soft text-teal' : 'border-line bg-surface-2 text-ink-3'"
+              >
+                V2 {{ report.signing.v2 ? '✓' : '—' }}
+              </span>
+              <span
+                class="rounded-full border px-2 py-0.5 font-semibold"
+                :class="report.signing.v3 ? 'border-teal/30 bg-teal-soft text-teal' : 'border-line bg-surface-2 text-ink-3'"
+              >
+                V3 {{ report.signing.v3 ? '✓' : '—' }}
+              </span>
+            </div>
           </div>
-          <div v-if="!report.certs.length" class="py-3 text-[12.5px] text-ink-3">
-            未在 META-INF 中发现 V1 签名证书（可能仅使用 APK Signature Scheme v2/v3 签名）
+
+          <div
+            v-if="!report.certs.length && !report.signing.v2v3Certs.length"
+            class="py-3 text-[12.5px] text-ink-3"
+          >
+            未检测到 V1 / V2 / V3 签名证书
           </div>
           <div v-else class="space-y-3">
-            <div v-for="cert in report.certs" :key="cert.file" class="space-y-2 rounded-lg border border-line bg-surface-2/40 p-3">
-              <p class="font-mono text-[11px] text-ink-3">{{ cert.file }}</p>
+            <div
+              v-for="cert in [
+                ...report.signing.v2v3Certs.map((c, i) => ({
+                  id: `sig-${c.scheme}-${i}`,
+                  label: `APK Signature Scheme ${c.scheme} (APK Sig Block 42)`,
+                  md5: c.md5,
+                  sha1: c.sha1,
+                  sha256: c.sha256,
+                })),
+                ...report.certs.map((c) => ({
+                  id: `v1-${c.file}`,
+                  label: `V1 JAR 签名 · ${c.file}`,
+                  md5: c.md5,
+                  sha1: c.sha1,
+                  sha256: c.sha256,
+                })),
+              ]"
+              :key="cert.id"
+              class="space-y-2 rounded-lg border border-line bg-surface-2/40 p-3"
+            >
+              <p class="font-mono text-[11px] font-semibold text-ink-2">{{ cert.label }}</p>
               <div
                 v-for="row in [
                   { k: 'MD5', v: cert.md5 },
@@ -525,9 +635,9 @@ async function copyText(val: string, key: string, label?: string) {
                 <span class="min-w-0 flex-1 break-all text-ink">{{ row.v }}</span>
                 <button
                   class="rounded-md border border-line bg-surface px-2 py-0.5 text-[11px] text-ink-2 hover:border-rose/40 hover:text-rose"
-                  @click="copyText(row.v, `${cert.file}-${row.k}`, row.k)"
+                  @click="copyText(row.v, `${cert.id}-${row.k}`, row.k)"
                 >
-                  {{ copied === `${cert.file}-${row.k}` ? '已复制 ✓' : '复制' }}
+                  {{ copied === `${cert.id}-${row.k}` ? '已复制 ✓' : '复制' }}
                 </button>
               </div>
             </div>

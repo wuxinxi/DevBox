@@ -1,0 +1,74 @@
+import { Binary, Type, Braces, Clock, Fingerprint, Wand2, Palette } from 'lucide-vue-next'
+import type { CategoryMeta, CategoryId } from './types'
+
+export const categories: CategoryMeta[] = [
+  {
+    id: 'encoding',
+    name: '编码解码',
+    tagline: 'URL · Base64 · Unicode · 实体转义',
+    icon: Binary,
+    color: 'var(--accent)',
+    soft: 'var(--accent-soft)',
+    order: 1,
+  },
+  {
+    id: 'string',
+    name: '字符串',
+    tagline: '压缩 · 去空格 · 统计 · 正则 · 对比',
+    icon: Type,
+    color: 'var(--teal)',
+    soft: 'var(--teal-soft)',
+    order: 2,
+  },
+  {
+    id: 'json',
+    name: 'JSON',
+    tagline: '格式化 · 校验 · 转换',
+    icon: Braces,
+    color: 'var(--violet)',
+    soft: 'var(--violet-soft)',
+    order: 3,
+  },
+  {
+    id: 'datetime',
+    name: '时间日期',
+    tagline: '时间戳 · Cron · 相对时间',
+    icon: Clock,
+    color: 'var(--blue)',
+    soft: 'var(--blue-soft)',
+    order: 4,
+  },
+  {
+    id: 'hash',
+    name: '哈希加密',
+    tagline: 'MD5 · SHA · JWT',
+    icon: Fingerprint,
+    color: 'var(--rose)',
+    soft: 'var(--rose-soft)',
+    order: 5,
+  },
+  {
+    id: 'generator',
+    name: '生成器',
+    tagline: 'UUID · 强密码 · 占位数据',
+    icon: Wand2,
+    color: 'var(--amber)',
+    soft: 'var(--amber-soft)',
+    order: 6,
+  },
+  {
+    id: 'color',
+    name: '颜色',
+    tagline: 'HEX · RGB · HSL · 色阶',
+    icon: Palette,
+    color: 'var(--pink)',
+    soft: 'var(--pink-soft)',
+    order: 7,
+  },
+]
+
+export const categoryMap = new Map<CategoryId, CategoryMeta>(categories.map((c) => [c.id, c]))
+
+export function getCategory(id: CategoryId): CategoryMeta {
+  return categoryMap.get(id)!
+}

@@ -4,6 +4,7 @@ import { Dices, RefreshCw, Copy, Check } from 'lucide-vue-next'
 import ToolShell from '@/components/tool-kit/ToolShell.vue'
 import IOPanel from '@/components/tool-kit/IOPanel.vue'
 import SegmentedControl from '@/components/tool-kit/SegmentedControl.vue'
+import ToggleSwitch from '@/components/tool-kit/ToggleSwitch.vue'
 import { getTool } from '@/core/registry/tools'
 import { usePersisted } from '@/core/composables/usePersisted'
 
@@ -19,15 +20,27 @@ const COMPANY_PRE = ['云脉', '星链', '智擎', '码上', '青藤', '极光',
 const COMPANY_SUF = ['科技有限公司', '信息技术有限公司', '网络科技股份有限公司', '数据服务有限公司']
 const WORDS = ['设计一套本地优先的工具箱', '数据不出浏览器', '键盘快捷键提升效率', '深浅主题自由切换', '注册表驱动的插件架构', '持续集成与构建优化', '高质量的交付与验证', '工具即插即用', '隐私安全是底线', '小而美的日常工具集']
 
+const UINT32_RANGE = 0x100000000 // 2^32
+
 function randInt(max: number): number {
-  const limit = Math.floor(4294967296 / max) * max
+  const m = Math.floor(max)
+  if (!Number.isFinite(m) || m <= 1) return 0
+  if (m >= UINT32_RANGE) {
+    // Combine two 32-bit draws (53-bit safe integer) so large ranges never loop
+    const buf = new Uint32Array(2)
+    crypto.getRandomValues(buf)
+    const hi = buf[0]! & 0x1fffff // 21 bits
+    const lo = buf[1]! // 32 bits
+    return Math.floor(((hi * UINT32_RANGE + lo) / 9007199254740992) * m)
+  }
+  const limit = Math.floor(UINT32_RANGE / m) * m
   const buf = new Uint32Array(1)
   let v: number
   do {
     crypto.getRandomValues(buf)
-    v = buf[0]
+    v = buf[0]!
   } while (v >= limit)
-  return v % max
+  return v % m
 }
 function pick(arr: readonly string[]): string {
   return arr[randInt(arr.length)]
@@ -40,7 +53,7 @@ function makeName(): string {
   return pickChar(SURNAMES) + pick(GIVEN) + (randInt(3) === 0 ? pick(GIVEN) : '')
 }
 function makePhone(): string {
-  return '1' + pick(['3', '5', '7', '8', '9']) + String(randInt(100000000)).padStart(9, '0').slice(0, 9)
+  return '1' + pick(['3', '5', '7', '8', '9']) + String(randInt(1000000000)).padStart(9, '0')
 }
 function makeEmail(): string {
   const letters = 'abcdefghijklmnopqrstuvwxyz'
@@ -67,26 +80,30 @@ function makeUuid(): string {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
 }
 function makeTime(): string {
-  const now = Date.now() - randInt(90 * 86400000)
-  return new Date(now).toISOString()
+  const offsetMs = randInt(90 * 86400) * 1000 + randInt(1000)
+  return new Date(Date.now() - offsetMs).toISOString()
 }
 function makeSentence(): string {
   const n = 2 + randInt(3)
+  const pool = [...WORDS]
   const parts: string[] = []
-  for (let i = 0; i < n; i++) parts.push(pick(WORDS))
+  for (let i = 0; i < n && pool.length; i++) {
+    const idx = randInt(pool.length)
+    parts.push(pool.splice(idx, 1)[0]!)
+  }
   return parts.join('，') + '。'
 }
 
 const FIELDS = [
-  { id: 'name', label: '姓名', make: makeName },
-  { id: 'phone', label: '手机号', make: makePhone },
-  { id: 'email', label: '邮箱', make: makeEmail },
-  { id: 'company', label: '公司', make: makeCompany },
-  { id: 'address', label: '地址', make: makeAddress },
-  { id: 'ip', label: 'IPv4', make: makeIpv4 },
-  { id: 'uuid', label: 'UUID', make: makeUuid },
-  { id: 'time', label: '时间戳', make: makeTime },
-  { id: 'sentence', label: '一句话', make: makeSentence },
+  { id: 'name', key: 'name', label: '姓名', make: makeName },
+  { id: 'phone', key: 'phone', label: '手机号', make: makePhone },
+  { id: 'email', key: 'email', label: '邮箱', make: makeEmail },
+  { id: 'company', key: 'company', label: '公司', make: makeCompany },
+  { id: 'address', key: 'address', label: '地址', make: makeAddress },
+  { id: 'ip', key: 'ip', label: 'IPv4', make: makeIpv4 },
+  { id: 'uuid', key: 'uuid', label: 'UUID', make: makeUuid },
+  { id: 'time', key: 'timestamp', label: '时间戳', make: makeTime },
+  { id: 'sentence', key: 'sentence', label: '一句话', make: makeSentence },
 ] as const
 type FieldId = (typeof FIELDS)[number]['id']
 
@@ -94,6 +111,7 @@ const state = usePersisted('tool:mock', {
   fields: { name: true, phone: true, email: true, company: false, address: false, ip: false, uuid: false, time: false, sentence: false } as Record<FieldId, boolean>,
   count: 5,
   format: 'json' as 'json' | 'csv' | 'lines',
+  zhKeys: false,
 })
 
 const rows = ref<Record<string, string>[]>([])
@@ -102,14 +120,14 @@ const copied = ref(false)
 function generate() {
   const active = FIELDS.filter((f) => state.fields[f.id])
   if (!active.length) { rows.value = []; return }
-  const n = Math.min(100, Math.max(1, state.count))
+  const n = Math.min(100, Math.max(1, Number(state.count) || 1))
   rows.value = Array.from({ length: n }, () => {
     const row: Record<string, string> = {}
-    for (const f of active) row[f.label] = f.make()
+    for (const f of active) row[state.zhKeys ? f.label : f.key] = f.make()
     return row
   })
 }
-watch(() => [state.count, { ...state.fields }] as const, generate, { immediate: true })
+watch(() => [state.count, state.zhKeys, { ...state.fields }] as const, generate, { immediate: true })
 
 const output = computed(() => {
   if (!rows.value.length) return ''
@@ -172,6 +190,7 @@ async function copyOut() {
           { value: 'lines', label: '纯文本' },
         ]"
       />
+      <ToggleSwitch v-if="state.format !== 'lines'" v-model="state.zhKeys" label="中文键名" />
       <span class="inline-flex items-center gap-1.5 rounded-full border border-amber/25 bg-amber-soft px-3 py-1 font-mono text-[11.5px] font-medium text-amber">
         <Dices :size="13" />
         {{ rows.length }} 条 · {{ FIELDS.filter((f) => state.fields[f.id]).length }} 个字段

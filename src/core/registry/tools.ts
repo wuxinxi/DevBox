@@ -27,6 +27,7 @@ import {
   ArrowLeftRight,
   Image,
   Network,
+  TerminalSquare,
 } from 'lucide-vue-next'
 import type { ToolMeta } from './types'
 import { categories } from './categories'
@@ -283,6 +284,15 @@ export const tools: ToolMeta[] = [
     keywords: ['ip', 'ipv4', 'cidr', 'subnet', 'netmask', 'mask', 'vpc', '子网', '掩码', '网段', '广播', '网络', '拆分'],
     description: 'IPv4 子网掩码计算、32 位二进制网络/主机位可视化、批量 IP 归属检测与子网等分拆解。',
     component: () => import('@/tools/network/IpCidrTool.vue'),
+  },
+  {
+    id: 'curl',
+    name: 'cURL 解析与调试',
+    category: 'network',
+    icon: TerminalSquare,
+    keywords: ['curl', 'http', 'fetch', 'axios', 'python', 'requests', 'go', 'api', 'header', 'cookie', 'postman', '请求', '接口', '调试', '抓包'],
+    description: '解析 Chrome / Postman 复制的 cURL，支持浏览器直连试发请求查看响应，并一键生成 fetch / axios / Python / Go 代码。',
+    component: () => import('@/tools/network/CurlTool.vue'),
   },
 ]
 

@@ -68,7 +68,7 @@ export const categories: CategoryMeta[] = [
   {
     id: 'network',
     name: '网络运维',
-    tagline: 'IP & CIDR · 子网拆解 · 归属检测',
+    tagline: 'IP & CIDR · cURL 解析 · 子网拆解',
     icon: Network,
     color: 'var(--blue)',
     soft: 'var(--blue-soft)',

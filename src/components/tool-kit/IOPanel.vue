@@ -103,7 +103,10 @@ async function paste() {
         </button>
       </div>
     </header>
-    <div class="min-h-0 flex-[1_1_auto]" :class="tall ? 'h-80 sm:h-[26rem]' : 'h-64 sm:h-72'">
+    <div
+      class="min-h-0 flex-[1_1_auto]"
+      :class="tall ? 'h-80 sm:h-[26rem] lg:h-[clamp(26rem,48vh,36rem)]' : 'h-64 sm:h-72 lg:h-[clamp(18rem,36vh,26rem)]'"
+    >
       <CodeEditor
         :model-value="modelValue"
         :readonly="readonly"

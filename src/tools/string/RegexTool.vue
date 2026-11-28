@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { Regex, AlertTriangle } from 'lucide-vue-next'
 import ToolShell from '@/components/tool-kit/ToolShell.vue'
 import IOPanel from '@/components/tool-kit/IOPanel.vue'
@@ -18,60 +18,89 @@ const state = usePersisted('tool:regex', {
   replacement: '',
 })
 
+const debouncedPattern = ref(state.pattern)
+const debouncedText = ref(state.text)
+let debounceTimer: ReturnType<typeof setTimeout> | undefined
+
+watch(
+  () => [state.pattern, state.text] as const,
+  ([p, t]) => {
+    if (debounceTimer) clearTimeout(debounceTimer)
+    debounceTimer = setTimeout(() => {
+      debouncedPattern.value = p
+      debouncedText.value = t
+    }, 100)
+  },
+)
+onBeforeUnmount(() => {
+  if (debounceTimer) clearTimeout(debounceTimer)
+})
+
 const flagStr = computed(() => Object.entries(state.flags).filter(([, v]) => v).map(([k]) => k).join(''))
 
 const compiled = computed<{ re: RegExp | null; error: string }>(() => {
-  if (!state.pattern) return { re: null, error: '' }
+  if (!debouncedPattern.value) return { re: null, error: '' }
   try {
-    return { re: new RegExp(state.pattern, flagStr.value), error: '' }
+    return { re: new RegExp(debouncedPattern.value, flagStr.value), error: '' }
   } catch (e) {
     return { re: null, error: e instanceof Error ? e.message : String(e) }
   }
 })
 
-const matches = computed(() => {
+// Single-pass scan producing both matches and highlight segments
+const analysis = computed(() => {
   const re = compiled.value.re
-  if (!re || !state.text) return []
-  const out: { index: number; text: string; groups: string[] }[] = []
-  if (re.global) {
-    for (const m of state.text.matchAll(re)) {
-      out.push({ index: m.index ?? 0, text: m[0], groups: m.slice(1).map((g) => g ?? '') })
-      if (out.length >= 500) break
-      if (m[0] === '') re.lastIndex++
+  const text = debouncedText.value
+  if (!re || !text) {
+    return {
+      matches: [] as { index: number; text: string; groups: string[] }[],
+      segments: [{ text, hit: false }],
     }
-  } else {
-    const m = re.exec(state.text)
-    if (m) out.push({ index: m.index, text: m[0], groups: m.slice(1).map((g) => g ?? '') })
   }
-  return out
-})
-
-const segments = computed(() => {
-  const re = compiled.value.re
-  if (!re || !state.text) return [{ text: state.text, hit: false }]
-  const segs: { text: string; hit: boolean }[] = []
+  const matches: { index: number; text: string; groups: string[] }[] = []
+  const segments: { text: string; hit: boolean }[] = []
   let last = 0
   const push = (from: number, to: number, hit: boolean) => {
-    if (to > from) segs.push({ text: state.text.slice(from, to), hit })
+    if (to > from) segments.push({ text: text.slice(from, to), hit })
   }
-  const iter = re.global ? state.text.matchAll(re) : (() => { const m = re.exec(state.text); return m ? [m] : [] })()
-  for (const m of iter) {
-    const i = m.index ?? 0
-    push(last, i, false)
-    push(i, i + m[0].length, true)
-    last = i + m[0].length
-    if (m[0] === '') last++
-    if (segs.length > 1000) break
+
+  const reCopy = new RegExp(re.source, re.flags)
+  if (reCopy.global) {
+    let m: RegExpExecArray | null
+    while ((m = reCopy.exec(text)) !== null) {
+      const idx = m.index
+      matches.push({ index: idx, text: m[0], groups: m.slice(1).map((g) => g ?? '') })
+      push(last, idx, false)
+      push(idx, idx + m[0].length, true)
+      last = idx + m[0].length
+      if (m[0] === '') {
+        reCopy.lastIndex++
+        last = Math.max(last, reCopy.lastIndex)
+      }
+      if (matches.length >= 500) break
+    }
+  } else {
+    const m = reCopy.exec(text)
+    if (m) {
+      const idx = m.index
+      matches.push({ index: idx, text: m[0], groups: m.slice(1).map((g) => g ?? '') })
+      push(last, idx, false)
+      push(idx, idx + m[0].length, true)
+      last = idx + m[0].length
+    }
   }
-  push(last, state.text.length, false)
-  return segs
+  push(last, text.length, false)
+  return { matches, segments }
 })
+
+const matches = computed(() => analysis.value.matches)
+const segments = computed(() => analysis.value.segments)
 
 const replaced = computed(() => {
   const re = compiled.value.re
   if (!re || !state.replacement) return ''
   try {
-    return state.text.replace(re, state.replacement)
+    return debouncedText.value.replace(re, state.replacement)
   } catch {
     return ''
   }
@@ -114,7 +143,7 @@ const replaced = computed(() => {
             <span class="font-mono text-[11px] uppercase tracking-widest text-ink-3">匹配高亮</span>
             <span class="ml-auto rounded-full bg-teal-soft px-2 py-0.5 font-mono text-[11px] font-semibold text-teal">{{ matches.length }} 处</span>
           </div>
-          <pre class="max-h-80 flex-1 overflow-auto whitespace-pre-wrap break-words p-4 font-mono text-[13px] leading-relaxed text-ink-2"><template v-for="(s, i) in segments" :key="i"><mark v-if="s.hit" class="rounded-sm bg-teal-soft px-0.5 text-teal ring-1 ring-teal/30">{{ s.text }}</mark><template v-else>{{ s.text }}</template></template></pre>
+          <pre class="min-h-64 flex-1 overflow-auto whitespace-pre-wrap break-words p-4 font-mono text-[13px] leading-relaxed text-ink-2 lg:max-h-[clamp(26rem,48vh,36rem)]"><template v-for="(s, i) in segments" :key="i"><mark v-if="s.hit" class="rounded-sm bg-teal-soft px-0.5 text-teal ring-1 ring-teal/30">{{ s.text }}</mark><template v-else>{{ s.text }}</template></template></pre>
         </div>
       </div>
     </div>

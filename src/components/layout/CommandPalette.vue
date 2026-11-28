@@ -1,19 +1,51 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { Search, CornerDownLeft } from 'lucide-vue-next'
-import { searchTools } from '@/core/registry/tools'
+import { Search, CornerDownLeft, Star, History } from 'lucide-vue-next'
+import { searchTools, tools } from '@/core/registry/tools'
 import { getCategory } from '@/core/registry/categories'
+import { useFavorites } from '@/core/composables/useFavorites'
+import { useRecents } from '@/core/composables/useRecents'
 
 const props = defineProps<{ open: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
 const router = useRouter()
+const { favorites, isFavorite } = useFavorites()
+const { recents } = useRecents()
+
 const query = ref('')
 const cursor = ref(0)
 const inputEl = ref<HTMLInputElement>()
+const listEl = ref<HTMLElement>()
 
-const results = computed(() => searchTools(query.value).slice(0, 8))
+const recentRank = computed(() => new Map(recents.map((id, i) => [id, i])))
+const favSet = computed(() => new Set(favorites))
+
+const results = computed(() => {
+  const q = query.value.trim()
+  if (!q) {
+    // Prioritize recents & favorites when palette opens empty
+    const ranked = [...tools].sort((a, b) => {
+      const aRec = recentRank.value.has(a.id) ? 100 - recentRank.value.get(a.id)! : 0
+      const bRec = recentRank.value.has(b.id) ? 100 - recentRank.value.get(b.id)! : 0
+      const aFav = favSet.value.has(a.id) ? 50 : 0
+      const bFav = favSet.value.has(b.id) ? 50 : 0
+      return bRec + bFav - (aRec + aFav)
+    })
+    return ranked.slice(0, 12)
+  }
+
+  const matched = searchTools(q)
+  // Subtle boost for favorites & recents among matched tools
+  return [...matched]
+    .sort((a, b) => {
+      const aBoost = (favSet.value.has(a.id) ? 2 : 0) + (recentRank.value.has(a.id) ? 1 : 0)
+      const bBoost = (favSet.value.has(b.id) ? 2 : 0) + (recentRank.value.has(b.id) ? 1 : 0)
+      return bBoost - aBoost
+    })
+    .slice(0, 12)
+})
 
 watch(
   () => props.open,
@@ -27,6 +59,11 @@ watch(
   },
 )
 watch(query, () => (cursor.value = 0))
+watch(cursor, async (idx) => {
+  await nextTick()
+  const item = listEl.value?.querySelector<HTMLElement>(`[data-idx="${idx}"]`)
+  item?.scrollIntoView({ block: 'nearest' })
+})
 
 function go(id: string) {
   router.push(`/tool/${id}`)
@@ -34,14 +71,14 @@ function go(id: string) {
 }
 
 function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'ArrowDown') {
+  if (e.key === 'ArrowDown' || (e.ctrlKey && e.key.toLowerCase() === 'n')) {
     e.preventDefault()
-    cursor.value = Math.min(cursor.value + 1, results.value.length - 1)
-  } else if (e.key === 'ArrowUp') {
+    if (results.value.length) cursor.value = (cursor.value + 1) % results.value.length
+  } else if (e.key === 'ArrowUp' || (e.ctrlKey && e.key.toLowerCase() === 'p')) {
     e.preventDefault()
-    cursor.value = Math.max(cursor.value - 1, 0)
+    if (results.value.length) cursor.value = (cursor.value - 1 + results.value.length) % results.value.length
   } else if (e.key === 'Enter' && results.value[cursor.value]) {
-    go(results.value[cursor.value].id)
+    go(results.value[cursor.value]!.id)
   } else if (e.key === 'Escape') {
     emit('close')
   }
@@ -62,17 +99,17 @@ function onKeydown(e: KeyboardEvent) {
             <input
               ref="inputEl"
               v-model="query"
-              class="h-13 flex-1 bg-transparent py-4 text-[15px] outline-none placeholder:text-ink-3"
-              placeholder="搜索工具：base64、编码、unicode…"
+              class="h-13 flex-1 bg-transparent py-4 text-[15px] outline-none focus-visible:outline-none placeholder:text-ink-3"
+              placeholder="搜索工具：base64、编码、markdown…"
               @keydown="onKeydown"
             />
             <kbd class="rounded border border-line-2 bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] text-ink-3">ESC</kbd>
           </div>
-          <ul class="max-h-[50vh] overflow-y-auto p-2">
+          <ul ref="listEl" class="max-h-[52vh] overflow-y-auto p-2">
             <li v-if="!results.length" class="px-3 py-8 text-center text-[13px] text-ink-3">
               没有匹配的工具 — 试试「编码」「url」「json」
             </li>
-            <li v-for="(t, i) in results" :key="t.id">
+            <li v-for="(t, i) in results" :key="t.id" :data-idx="i">
               <button
                 class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors"
                 :class="i === cursor ? 'bg-accent-soft' : 'hover:bg-surface-2'"
@@ -86,7 +123,11 @@ function onKeydown(e: KeyboardEvent) {
                   <component :is="t.icon" :size="15" />
                 </span>
                 <span class="min-w-0 flex-1">
-                  <span class="block text-[13.5px] font-medium" :class="i === cursor ? 'text-accent-ink' : ''">{{ t.name }}</span>
+                  <span class="flex items-center gap-1.5">
+                    <span class="truncate text-[13.5px] font-medium" :class="i === cursor ? 'text-accent-ink' : ''">{{ t.name }}</span>
+                    <Star v-if="isFavorite(t.id)" :size="11" class="shrink-0 text-amber" fill="currentColor" />
+                    <History v-else-if="recentRank.has(t.id)" :size="11" class="shrink-0 text-ink-3" />
+                  </span>
                   <span class="block truncate text-[11.5px] text-ink-3">{{ t.description }}</span>
                 </span>
                 <CornerDownLeft v-if="i === cursor" :size="14" class="shrink-0 text-accent-ink" />
@@ -94,7 +135,7 @@ function onKeydown(e: KeyboardEvent) {
             </li>
           </ul>
           <div class="flex items-center gap-4 border-t border-line px-4 py-2 font-mono text-[10.5px] text-ink-3">
-            <span>↑↓ 选择</span>
+            <span>↑↓ / ^N^P 选择</span>
             <span>↵ 打开</span>
             <span class="ml-auto">{{ results.length }} 个结果</span>
           </div>

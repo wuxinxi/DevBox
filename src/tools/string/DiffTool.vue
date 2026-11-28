@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { GitCompare, Plus, Minus, Equal } from 'lucide-vue-next'
 import ToolShell from '@/components/tool-kit/ToolShell.vue'
 import IOPanel from '@/components/tool-kit/IOPanel.vue'
@@ -15,8 +15,27 @@ const SAMPLE_B = 'function greet(name, lang) {\n  console.log("hi " + name);\n  
 const state = usePersisted('tool:diff', {
   ignoreWs: false,
   ignoreCase: false,
+  onlyChanges: false,
   a: SAMPLE_A,
   b: SAMPLE_B,
+})
+
+const debouncedA = ref(state.a)
+const debouncedB = ref(state.b)
+let debounceTimer: ReturnType<typeof setTimeout> | undefined
+
+watch(
+  () => [state.a, state.b] as const,
+  ([a, b]) => {
+    if (debounceTimer) clearTimeout(debounceTimer)
+    debounceTimer = setTimeout(() => {
+      debouncedA.value = a
+      debouncedB.value = b
+    }, 150)
+  },
+)
+onBeforeUnmount(() => {
+  if (debounceTimer) clearTimeout(debounceTimer)
 })
 
 function norm(s: string): string {
@@ -29,8 +48,8 @@ function norm(s: string): string {
 interface Row { type: 'eq' | 'add' | 'del'; text: string; a: number | null; b: number | null }
 
 const diff = computed<{ rows: Row[]; added: number; removed: number; same: number; truncated: boolean }>(() => {
-  const A = state.a.split('\n')
-  const B = state.b.split('\n')
+  const A = debouncedA.value.split('\n')
+  const B = debouncedB.value.split('\n')
   const truncated = A.length > 1500 || B.length > 1500
   const a = A.slice(0, 1500)
   const b = B.slice(0, 1500)
@@ -57,6 +76,10 @@ const diff = computed<{ rows: Row[]; added: number; removed: number; same: numbe
   return { rows, added, removed, same, truncated }
 })
 
+const visibleRows = computed(() =>
+  state.onlyChanges ? diff.value.rows.filter((r) => r.type !== 'eq') : diff.value.rows,
+)
+
 function swap() {
   const t = state.a
   state.a = state.b
@@ -69,6 +92,7 @@ function swap() {
     <div class="mb-4 flex flex-wrap items-center gap-x-5 gap-y-3">
       <ToggleSwitch v-model="state.ignoreWs" label="忽略空白差异" />
       <ToggleSwitch v-model="state.ignoreCase" label="忽略大小写" />
+      <ToggleSwitch v-model="state.onlyChanges" label="仅看差异行" />
       <span class="inline-flex items-center gap-1.5 rounded-full border border-teal/25 bg-teal-soft px-3 py-1 font-mono text-[11.5px] font-medium text-teal">
         <Plus :size="13" /> {{ diff.added }}
       </span>
@@ -94,9 +118,9 @@ function swap() {
         <span class="font-mono text-[11px] uppercase tracking-widest text-ink-3">逐行对比（LCS）</span>
         <span v-if="diff.truncated" class="ml-auto font-mono text-[11px] text-amber">超过 1500 行已截断</span>
       </div>
-      <div class="max-h-[30rem] overflow-auto font-mono text-[12.5px] leading-relaxed">
+      <div class="max-h-[34rem] overflow-auto font-mono text-[12.5px] leading-relaxed">
         <div
-          v-for="(r, i) in diff.rows"
+          v-for="(r, i) in visibleRows"
           :key="i"
           class="flex items-start gap-0 border-l-2 px-0 py-0.5"
           :class="{
@@ -110,7 +134,9 @@ function swap() {
           <span class="w-5 shrink-0 select-none text-center font-semibold">{{ r.type === 'add' ? '+' : r.type === 'del' ? '-' : '' }}</span>
           <span class="min-w-0 flex-1 whitespace-pre-wrap break-words pr-3">{{ r.text || ' ' }}</span>
         </div>
-        <div v-if="!diff.rows.length" class="py-10 text-center text-[13px] text-ink-3">输入两侧文本开始对比</div>
+        <div v-if="!visibleRows.length" class="py-10 text-center text-[13px] text-ink-3">
+          {{ diff.rows.length ? '两侧文本无差异' : '输入两侧文本开始对比' }}
+        </div>
       </div>
     </div>
     <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">

@@ -1,4 +1,5 @@
 const PREFIX = 'devbox:v1:'
+const MAX_PERSIST_BYTES = 512 * 1024 // 512 KB per key
 
 export function loadPersisted<T>(key: string, fallback: T): T {
   try {
@@ -12,7 +13,9 @@ export function loadPersisted<T>(key: string, fallback: T): T {
 
 export function savePersisted(key: string, value: unknown): void {
   try {
-    localStorage.setItem(PREFIX + key, JSON.stringify(value))
+    const serialized = JSON.stringify(value)
+    if (serialized.length > MAX_PERSIST_BYTES) return
+    localStorage.setItem(PREFIX + key, serialized)
   } catch {
     // storage full or unavailable — tools keep working in-memory
   }

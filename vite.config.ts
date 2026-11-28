@@ -10,4 +10,28 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return
+          if (id.includes('/vue/') || id.includes('/@vue/') || id.includes('/vue-router/')) {
+            return 'vendor-vue'
+          }
+          if (
+            (id.includes('/@codemirror/') && !id.includes('/@codemirror/lang-')) ||
+            id.includes('/codemirror/') ||
+            id.includes('/@lezer/common') ||
+            id.includes('/@lezer/highlight') ||
+            id.includes('/@lezer/lr')
+          ) {
+            return 'vendor-codemirror'
+          }
+          if (id.includes('/lucide-vue-next/')) {
+            return 'vendor-icons'
+          }
+        },
+      },
+    },
+  },
 })

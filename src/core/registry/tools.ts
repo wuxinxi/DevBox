@@ -30,6 +30,7 @@ import {
   TerminalSquare,
   FileCog,
   ShieldCheck,
+  Package,
 } from 'lucide-vue-next'
 import type { ToolMeta } from './types'
 import { categories } from './categories'
@@ -313,6 +314,15 @@ export const tools: ToolMeta[] = [
     keywords: ['aes', 'gcm', 'hmac', 'encrypt', 'decrypt', 'sign', 'verify', 'webhook', 'sha256', '加密', '解密', '签名', '验签'],
     description: '纯本地 Web Crypto：AES-256-GCM 认证加解密（PBKDF2 密钥派生 + AAD）与 HMAC-SHA256/384/512 签名校验。',
     component: () => import('@/tools/hash/CryptoTool.vue'),
+  },
+  {
+    id: 'apk',
+    name: 'APK 离线解析',
+    category: 'network',
+    icon: Package,
+    keywords: ['apk', 'android', 'manifest', 'axml', 'dex', 'drawable', 'vector', 'svg', 'sha1', 'sha256', '反编译', '解包', '资源', '图片提取', '签名', '权限'],
+    description: '纯离线解析 APK：反编译 Manifest 与 Drawable XML（Vector 转 SVG 预览）、图片画廊批量打包提取、证书指纹与 DEX/体积分析。',
+    component: () => import('@/tools/network/ApkTool.vue'),
   },
 ]
 

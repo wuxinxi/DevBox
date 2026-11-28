@@ -12,7 +12,10 @@ function bytesOf(text: string): Uint8Array {
 }
 
 export function md5(text: string): string {
-  const msg = bytesOf(text)
+  return md5Bytes(bytesOf(text))
+}
+
+export function md5Bytes(msg: Uint8Array): string {
   const bitLen = msg.length * 8
   const withPad = new Uint8Array((((msg.length + 8) >> 6) + 1) << 6)
   withPad.set(msg)

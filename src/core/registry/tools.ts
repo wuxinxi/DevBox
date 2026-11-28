@@ -258,11 +258,11 @@ export const tools: ToolMeta[] = [
   },
   {
     id: 'color',
-    name: '颜色转换',
+    name: '配色工作台',
     category: 'color',
     icon: Palette,
-    keywords: ['color', 'hex', 'rgb', 'hsl', '颜色', '色值', '转换', '色阶', '对比度'],
-    description: 'HEX / RGB / HSL / HSV / CMYK 互转，大图预览、明暗色阶、WCAG 对比度与文字色建议。',
+    keywords: ['color', 'hex', 'rgb', 'hsl', 'oklch', 'tailwind', 'palette', '颜色', '色值', '取色器', '吸管', '色阶', '配色', '对比度', '设计系统'],
+    description: '2D 拾色板 + 屏幕吸管 + OKLCH 50–950 品牌色阶生成，实时明暗 UI 组件预览，一键导出 Tailwind v4 / CSS 变量 / JSON。',
     component: () => import('@/tools/color/ColorTool.vue'),
   },
   {

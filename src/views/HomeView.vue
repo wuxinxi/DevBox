@@ -114,11 +114,11 @@ const recentTools = computed(() => recents.map((id) => getTool(id)).filter((t) =
           <div>
             <h3 class="font-display text-[15px] font-bold">即将上线</h3>
             <p class="mt-1 text-[13px] leading-relaxed text-ink-2">
-              开发单位换算、SQL 格式化、Chmod 权限计算。工具注册表架构已就绪，持续扩充中。
+              SQL 格式化、二维码生成与识别、SVG 预览压缩。工具注册表架构已就绪，持续扩充中。
             </p>
             <div class="mt-3 flex flex-wrap gap-2">
               <span
-                v-for="c in ['开发单位换算', 'SQL 格式化', 'Chmod 权限']"
+                v-for="c in ['SQL 格式化', '二维码生成与识别', 'SVG 预览压缩']"
                 :key="c"
                 class="rounded-full border border-line bg-surface-2 px-3 py-1 font-mono text-[11px] text-ink-3"
               >

@@ -28,6 +28,8 @@ import {
   Image,
   Network,
   TerminalSquare,
+  FileCog,
+  ShieldCheck,
 } from 'lucide-vue-next'
 import type { ToolMeta } from './types'
 import { categories } from './categories'
@@ -293,6 +295,24 @@ export const tools: ToolMeta[] = [
     keywords: ['curl', 'http', 'fetch', 'axios', 'python', 'requests', 'go', 'api', 'header', 'cookie', 'postman', '请求', '接口', '调试', '抓包'],
     description: '解析 Chrome / Postman 复制的 cURL，支持浏览器直连试发请求查看响应，并一键生成 fetch / axios / Python / Go 代码。',
     component: () => import('@/tools/network/CurlTool.vue'),
+  },
+  {
+    id: 'json-yaml',
+    name: 'JSON ↔ YAML / .env',
+    category: 'json',
+    icon: FileCog,
+    keywords: ['json', 'yaml', 'yml', 'env', 'dotenv', 'docker', 'k8s', 'config', '配置', '环境变量', '互转', '转换'],
+    description: 'JSON、YAML 与 .env 三向互转，支持双下划线嵌套还原、按键排序、export 前缀与一键导出配置文件。',
+    component: () => import('@/tools/json/ConfigConvertTool.vue'),
+  },
+  {
+    id: 'crypto',
+    name: 'AES / HMAC 加解密',
+    category: 'hash',
+    icon: ShieldCheck,
+    keywords: ['aes', 'gcm', 'hmac', 'encrypt', 'decrypt', 'sign', 'verify', 'webhook', 'sha256', '加密', '解密', '签名', '验签'],
+    description: '纯本地 Web Crypto：AES-256-GCM 认证加解密（PBKDF2 密钥派生 + AAD）与 HMAC-SHA256/384/512 签名校验。',
+    component: () => import('@/tools/hash/CryptoTool.vue'),
   },
 ]
 

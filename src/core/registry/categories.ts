@@ -23,7 +23,7 @@ export const categories: CategoryMeta[] = [
   {
     id: 'json',
     name: 'JSON',
-    tagline: '格式化 · 校验 · 转换',
+    tagline: '格式化 · 校验 · YAML/.env/XML',
     icon: Braces,
     color: 'var(--violet)',
     soft: 'var(--violet-soft)',
@@ -41,7 +41,7 @@ export const categories: CategoryMeta[] = [
   {
     id: 'hash',
     name: '哈希加密',
-    tagline: 'MD5 · SHA · JWT',
+    tagline: 'MD5 · SHA · AES · HMAC · JWT',
     icon: Fingerprint,
     color: 'var(--rose)',
     soft: 'var(--rose-soft)',

@@ -267,11 +267,11 @@ export const tools: ToolMeta[] = [
   },
   {
     id: 'markdown',
-    name: 'Markdown 预览',
+    name: 'Markdown 写作台',
     category: 'string',
     icon: FileText,
-    keywords: ['markdown', 'md', 'preview', 'html', 'gfm', 'commonmark', '预览', '渲染', '文档', '导出'],
-    description: '实时渲染 Markdown（CommonMark + GFM）：表格、任务清单、代码块、引用，DOMPurify 防 XSS，可导出独立 HTML。',
+    keywords: ['markdown', 'md', 'preview', 'html', 'gfm', 'wechat', '公众号', '富文本', '预览', '写作', '排版', '导出', 'pdf'],
+    description: '多主题 Markdown 写作与排版台：语法高亮、大纲目录、同步滚动、Callouts 卡片、盘古排版、一键复制公众号/飞书富文本与 PDF/HTML 导出。',
     component: () => import('@/tools/string/MarkdownTool.vue'),
   },
 ]

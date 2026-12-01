@@ -317,11 +317,11 @@ export const tools: ToolMeta[] = [
   },
   {
     id: 'apk',
-    name: 'APK 离线解析',
+    name: 'APK 离线分析台',
     category: 'network',
     icon: Package,
-    keywords: ['apk', 'android', 'manifest', 'axml', 'dex', 'drawable', 'vector', 'svg', 'sha1', 'sha256', '反编译', '解包', '资源', '图片提取', '签名', '权限'],
-    description: '纯离线解析 APK：反编译 Manifest 与 Drawable XML（Vector 转 SVG 预览）、图片画廊批量打包提取、证书指纹与 DEX/体积分析。',
+    keywords: ['apk', 'android', 'manifest', 'axml', 'arsc', 'dex', 'drawable', 'vector', 'svg', 'sha1', 'sha256', 'v2', 'v3', 'diff', '反编译', '解包', '资源', '图片提取', '签名', '权限', '双包对比'],
+    description: '旗舰级纯离线 APK 工作台：arsc 真图标/资源表、V1/V2/V3 签名、发版体检、Activity 路由、Drawable 矢量转 SVG、DEX 类树/URL 扫描与双包对比。',
     component: () => import('@/tools/network/ApkTool.vue'),
   },
 ]

@@ -29,6 +29,8 @@ import IOPanel from '@/components/tool-kit/IOPanel.vue'
 import SegmentedControl from '@/components/tool-kit/SegmentedControl.vue'
 import ToggleSwitch from '@/components/tool-kit/ToggleSwitch.vue'
 import ApkResourceGallery from './apk/ApkResourceGallery.vue'
+import ApkDexExplorer from './apk/ApkDexExplorer.vue'
+import ApkDiffPanel from './apk/ApkDiffPanel.vue'
 import { analyzeApkFile, decodeAxml, type ApkReport } from './apk/analyzer'
 import { mimeForImage } from './apk/resources'
 import type { ZipEntry } from './apk/zipReader'
@@ -39,11 +41,12 @@ const tool = getTool('apk')!
 const { toast } = useToast()
 
 const TABS = [
-  { value: 'overview', label: '概览与 SDK' },
+  { value: 'overview', label: '概览与体检' },
   { value: 'resources', label: '资源画廊' },
   { value: 'components', label: 'Activity 与权限' },
-  { value: 'manifest', label: 'Manifest 反编译' },
-  { value: 'dex', label: 'DEX 与体积' },
+  { value: 'manifest', label: 'Manifest' },
+  { value: 'dex', label: 'DEX 深度分析' },
+  { value: 'diff', label: '双包对比' },
   { value: 'files', label: '包内文件' },
 ]
 
@@ -68,7 +71,7 @@ const dragging = ref(false)
 const loading = ref(false)
 const error = ref('')
 const report = ref<ApkReport | null>(null)
-const tab = ref<'overview' | 'resources' | 'manifest' | 'components' | 'dex' | 'files'>('overview')
+const tab = ref<'overview' | 'resources' | 'manifest' | 'components' | 'dex' | 'diff' | 'files'>('overview')
 const copied = ref('')
 
 const permQuery = ref('')
@@ -888,8 +891,10 @@ async function copyText(val: string, key: string, label?: string) {
         </div>
       </div>
 
-      <!-- TAB 4: DEX & Largest Files -->
+      <!-- TAB 5: DEX & Largest Files -->
       <div v-else-if="tab === 'dex'" class="space-y-4">
+        <ApkDexExplorer :report="report" />
+
         <section class="rounded-xl border border-line bg-surface p-4 shadow-card">
           <div class="mb-3 flex items-center gap-2">
             <FileCode2 :size="15" class="text-accent-ink" />
@@ -954,7 +959,10 @@ async function copyText(val: string, key: string, label?: string) {
         </section>
       </div>
 
-      <!-- TAB 5: File Explorer -->
+      <!-- TAB 6: Dual APK Diff -->
+      <ApkDiffPanel v-else-if="tab === 'diff'" :base-report="report" />
+
+      <!-- TAB 7: File Explorer -->
       <div v-else class="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <section class="flex flex-col rounded-xl border border-line bg-surface p-4 shadow-card lg:col-span-5">
           <div class="mb-2.5 flex items-center gap-2">

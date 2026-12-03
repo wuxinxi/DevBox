@@ -23,24 +23,19 @@ jobs:
           sudo mv /tmp/cloudflared /usr/local/bin/cloudflared
       - name: Set up SSH via tunnel
         run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_actions
-          chmod 600 ~/.ssh/id_actions
-          cat > ~/.ssh/config <<'EOF'
-          Host vps-tunnel
-            HostName ssh.xxstudy.cn
-            User ubuntu
-            Port 22
-            IdentityFile ~/.ssh/id_actions
-            StrictHostKeyChecking no
-            UserKnownHostsFile /dev/null
-            ProxyCommand cloudflared access ssh --hostname %h
-          EOF
+          mkdir -p $HOME/.ssh
+          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" > $HOME/.ssh/id_actions
+          chmod 600 $HOME/.ssh/id_actions
+          printf '%s\n' 'Host vps-tunnel' '  HostName ssh.xxstudy.cn' '  User ubuntu' '  Port 22' '  IdentityFile /home/runner/.ssh/id_actions' '  StrictHostKeyChecking no' '  UserKnownHostsFile /dev/null' '  ProxyCommand cloudflared access ssh --hostname %h' > $HOME/.ssh/config
+          ls -la $HOME/.ssh/
+          grep -v IdentityFile $HOME/.ssh/config
+      - name: Test SSH through tunnel
+        run: ssh -F $HOME/.ssh/config vps-tunnel 'echo SSH_OK && whoami && hostname'
       - name: Sync dist to VPS
-        run: rsync -az --delete -e "ssh -F ~/.ssh/config" dist/ vps-tunnel:/var/www/devbox/
+        run: rsync -az --delete -e "ssh -F $HOME/.ssh/config" dist/ vps-tunnel:/var/www/devbox/
       - name: Configure nginx and reload
         run: |
-          ssh -F ~/.ssh/config vps-tunnel 'sudo tee /etc/nginx/sites-available/devbox > /dev/null <<EOF
+          ssh -F $HOME/.ssh/config vps-tunnel 'sudo tee /etc/nginx/sites-available/devbox > /dev/null <<EOF
           server {
               listen 80;
               listen [::]:80;
@@ -48,7 +43,7 @@ jobs:
               root /var/www/devbox;
               index index.html;
               location / {
-                  try_files $uri $uri/ /index.html;
+                  try_files \$uri \$uri/ /index.html;
               }
           }
           EOF

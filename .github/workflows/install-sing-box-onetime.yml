@@ -25,7 +25,11 @@ jobs:
         run: timeout 90 ssh -F $HOME/.ssh/config vps-tunnel 'echo SSH_OK && whoami && hostname'
       - name: Download latest sing-box .deb
         run: |
-          DEB_URL=$(curl -s -H "Authorization: Bearer $GITHUB_TOKEN" https://api.github.com/repos/SagerNet/sing-box/releases/latest | grep browser_download_url | grep 'linux_amd64\.deb"' | head -1 | cut -d'"' -f4)
+          DEB_URL=$(gh api repos/SagerNet/sing-box/releases/latest --jq '.assets[] | select(.name | endswith("linux_amd64.deb")) | .browser_download_url' | head -1)
+          if [ -z "$DEB_URL" ]; then
+            echo "gh api returned nothing, falling back to direct URL for v1.14.7"
+            DEB_URL="https://github.com/SagerNet/sing-box/releases/download/v1.14.7/sing-box_1.14.7_linux_amd64.deb"
+          fi
           echo "DEB_URL=$DEB_URL"
           test -n "$DEB_URL"
           curl -fsSL "$DEB_URL" -o /tmp/sing-box.deb

@@ -1,0 +1,72 @@
+name: Build and Deploy DevBox
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-devbox
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_PATH: /var/www/devbox
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Configure SSH key
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/devbox_deploy
+          chmod 600 ~/.ssh/devbox_deploy
+
+      - name: Deploy dist via rsync
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          SSH_OPTS="-i ~/.ssh/devbox_deploy -p ${SSH_PORT} -o StrictHostKeyChecking=accept-new -o BatchMode=yes"
+          ssh ${SSH_OPTS} "${SSH_USER}@${SSH_HOST}" "mkdir -p ${DEPLOY_PATH}"
+          rsync -avz --delete -e "ssh ${SSH_OPTS}" dist/ "${SSH_USER}@${SSH_HOST}:${DEPLOY_PATH}/"
+
+      - name: Reload Nginx if running
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          SSH_OPTS="-i ~/.ssh/devbox_deploy -p ${SSH_PORT} -o StrictHostKeyChecking=accept-new -o BatchMode=yes"
+          ssh ${SSH_OPTS} "${SSH_USER}@${SSH_HOST}" '
+            if command -v nginx >/dev/null 2>&1 && pgrep -x nginx >/dev/null 2>&1; then
+              nginx -t && nginx -s reload
+              echo "Nginx reloaded successfully."
+            else
+              echo "Nginx is not installed or not running; skipped reload."
+            fi
+          '
+
+      - name: Cleanup SSH key
+        if: always()
+        run: rm -f ~/.ssh/devbox_deploy

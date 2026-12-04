@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Search, ShieldCheck, Zap, Star, History, X } from 'lucide-vue-next'
+import { Search, ShieldCheck, Zap, Star, History, X, QrCode, ExternalLink } from 'lucide-vue-next'
 import ToolCard from '@/components/layout/ToolCard.vue'
 import { tools, toolsByCategory, searchTools, getTool } from '@/core/registry/tools'
 import { useCategoryOrder } from '@/core/composables/useCategoryOrder'
@@ -106,28 +106,65 @@ const recentTools = computed(() => recents.map((id) => getTool(id)).filter((t) =
         </div>
       </section>
 
-      <section class="rise-in mt-2 rounded-2xl border border-line bg-surface p-6 shadow-card">
-        <div class="flex items-start gap-3">
-          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-ink">
-            <Zap :size="17" />
-          </span>
-          <div>
-            <h3 class="font-display text-[15px] font-bold">即将上线</h3>
-            <p class="mt-1 text-[13px] leading-relaxed text-ink-2">
-              SQL 格式化、二维码生成与识别、SVG 预览压缩。工具注册表架构已就绪，持续扩充中。
-            </p>
-            <div class="mt-3 flex flex-wrap gap-2">
-              <span
-                v-for="c in ['SQL 格式化', '二维码生成与识别', 'SVG 预览压缩']"
-                :key="c"
-                class="rounded-full border border-line bg-surface-2 px-3 py-1 font-mono text-[11px] text-ink-3"
-              >
-                {{ c }}
-              </span>
+      <div class="rise-in mt-2 grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <section class="flex flex-col justify-between rounded-2xl border border-line bg-surface p-6 shadow-card lg:col-span-5">
+          <div class="flex items-start gap-3">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-ink">
+              <Zap :size="17" />
+            </span>
+            <div>
+              <h3 class="font-display text-[15px] font-bold">即将上线</h3>
+              <p class="mt-1 text-[13px] leading-relaxed text-ink-2">
+                SQL 格式化、二维码生成与识别、SVG 预览压缩。工具注册表架构已就绪，持续扩充中。
+              </p>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <span
+                  v-for="c in ['SQL 格式化', '二维码生成与识别', 'SVG 预览压缩']"
+                  :key="c"
+                  class="rounded-full border border-line bg-surface-2 px-3 py-1 font-mono text-[11px] text-ink-3"
+                >
+                  {{ c }}
+                </span>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+
+        <section class="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-6 shadow-card sm:flex-row sm:items-center lg:col-span-7">
+          <div class="min-w-0 flex-1">
+            <p class="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft px-2.5 py-0.5 font-mono text-[10.5px] font-medium text-accent-ink">
+              <QrCode :size="11" />
+              关于作者 · 微信公众号
+            </p>
+            <h3 class="mt-2.5 font-display text-[17px] font-bold tracking-tight text-ink">
+              唐人的 Console
+            </h3>
+            <p class="mt-1.5 text-[13px] leading-relaxed text-ink-2">
+              专注开发者效率工具、全栈实践与技术干货分享。如果你有想加的新工具或优化建议，欢迎微信扫码关注交流。
+            </p>
+            <div class="mt-3.5 flex flex-wrap items-center gap-2">
+              <a
+                href="https://github.com/wuxinxi/DevBox"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-3 py-1.5 font-mono text-[11.5px] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
+              >
+                GitHub 仓库
+                <ExternalLink :size="12" />
+              </a>
+            </div>
+          </div>
+
+          <div class="mx-auto w-32 shrink-0 rounded-2xl border border-line bg-white p-2 shadow-card sm:mx-0">
+            <img
+              src="/wechat-qr.jpg"
+              alt="唐人的 Console 微信公众号二维码"
+              class="h-full w-full rounded-xl object-contain"
+              loading="lazy"
+            />
+          </div>
+        </section>
+      </div>
     </template>
   </div>
 </template>

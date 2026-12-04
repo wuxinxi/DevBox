@@ -14,6 +14,7 @@ import {
   ChevronsDownUp,
   ChevronsUpDown,
   GripVertical,
+  QrCode,
 } from 'lucide-vue-next'
 import { toolsByCategory, getTool } from '@/core/registry/tools'
 import type { CategoryId, ToolMeta } from '@/core/registry/types'
@@ -23,7 +24,7 @@ import { usePersisted } from '@/core/composables/usePersisted'
 import { useCategoryOrder } from '@/core/composables/useCategoryOrder'
 
 defineProps<{ open: boolean }>()
-const emit = defineEmits<{ close: []; openPalette: [] }>()
+const emit = defineEmits<{ close: []; openPalette: []; openAuthor: [] }>()
 
 const route = useRoute()
 const { favorites } = useFavorites()
@@ -296,7 +297,23 @@ function onAfter(el: Element) {
       </p>
     </nav>
 
-    <div class="border-t border-line px-4 py-3">
+    <div class="space-y-2.5 border-t border-line px-4 py-3">
+      <button
+        class="group flex w-full items-center gap-2.5 rounded-xl border border-line bg-surface-2/60 px-3 py-2 text-left transition-all hover:border-accent/40 hover:bg-accent-soft/50"
+        title="查看作者与公众号二维码"
+        @click="emit('openAuthor')"
+      >
+        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-ink transition-colors group-hover:bg-accent group-hover:text-white">
+          <QrCode :size="14" />
+        </span>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate font-display text-[12.5px] font-semibold text-ink group-hover:text-accent-ink">
+            唐人的 Console
+          </span>
+          <span class="block font-mono text-[10px] text-ink-3">关注公众号 · 交流反馈</span>
+        </span>
+      </button>
+
       <div class="flex items-center justify-between">
         <span class="flex items-center gap-1.5 font-mono text-[10.5px] text-ink-3">
           <HardDrive :size="12" />

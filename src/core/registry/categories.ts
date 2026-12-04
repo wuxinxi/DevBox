@@ -1,4 +1,4 @@
-import { Binary, Type, Braces, Clock, Fingerprint, Wand2, Palette, Network } from 'lucide-vue-next'
+import { Binary, Type, Braces, Clock, Fingerprint, Wand2, Palette, Network, Smartphone } from 'lucide-vue-next'
 import type { CategoryMeta, CategoryId } from './types'
 
 export const categories: CategoryMeta[] = [
@@ -22,8 +22,8 @@ export const categories: CategoryMeta[] = [
   },
   {
     id: 'json',
-    name: 'JSON',
-    tagline: '格式化 · 校验 · YAML/.env/XML',
+    name: '数据与格式',
+    tagline: 'JSON · SQL · YAML · XML · .env',
     icon: Braces,
     color: 'var(--violet)',
     soft: 'var(--violet-soft)',
@@ -68,11 +68,20 @@ export const categories: CategoryMeta[] = [
   {
     id: 'network',
     name: '网络运维',
-    tagline: 'IP & CIDR · cURL 调试 · APK 离线解析',
+    tagline: 'IP & CIDR · cURL 调试',
     icon: Network,
     color: 'var(--blue)',
     soft: 'var(--blue-soft)',
     order: 8,
+  },
+  {
+    id: 'mobile',
+    name: '移动开发',
+    tagline: 'APK 离线分析 · 资源与 DEX',
+    icon: Smartphone,
+    color: 'var(--teal)',
+    soft: 'var(--teal-soft)',
+    order: 9,
   },
 ]
 

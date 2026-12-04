@@ -14,7 +14,7 @@ const props = withDefaults(
     sample?: string
     error?: string
     accent?: boolean
-    lang?: 'text' | 'json' | 'ts'
+    lang?: 'text' | 'json' | 'ts' | 'sql'
     lineNumbers?: boolean
     lint?: boolean
     fold?: boolean

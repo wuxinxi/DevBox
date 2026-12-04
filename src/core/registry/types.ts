@@ -1,7 +1,7 @@
 import type { Component } from 'vue'
 import type { LucideIcon } from 'lucide-vue-next'
 
-export type CategoryId = 'encoding' | 'string' | 'json' | 'datetime' | 'hash' | 'generator' | 'color' | 'network'
+export type CategoryId = 'encoding' | 'string' | 'json' | 'datetime' | 'hash' | 'generator' | 'color' | 'network' | 'mobile'
 
 export interface CategoryMeta {
   id: CategoryId

@@ -31,6 +31,7 @@ import {
   FileCog,
   ShieldCheck,
   Package,
+  Database,
 } from 'lucide-vue-next'
 import type { ToolMeta } from './types'
 import { categories } from './categories'
@@ -318,11 +319,20 @@ export const tools: ToolMeta[] = [
   {
     id: 'apk',
     name: 'APK 离线分析台',
-    category: 'network',
+    category: 'mobile',
     icon: Package,
     keywords: ['apk', 'android', 'manifest', 'axml', 'arsc', 'dex', 'drawable', 'vector', 'svg', 'sha1', 'sha256', 'v2', 'v3', 'diff', '反编译', '解包', '资源', '图片提取', '签名', '权限', '双包对比'],
     description: '旗舰级纯离线 APK 工作台：arsc 真图标/资源表、V1/V2/V3 签名、发版体检、Activity 路由、Drawable 矢量转 SVG、DEX 类树/URL 扫描与双包对比。',
     component: () => import('@/tools/network/ApkTool.vue'),
+  },
+  {
+    id: 'sql-format',
+    name: 'SQL 格式化',
+    category: 'json',
+    icon: Database,
+    keywords: ['sql', 'mysql', 'postgresql', 'postgres', 'sqlite', 'tsql', 'format', 'minify', 'query', 'ddl', '数据库', '格式化', '压缩', '美化'],
+    description: '多方言 SQL 美化与单行压缩（MySQL / PostgreSQL / SQLite / T-SQL），语法高亮、表名提取、注释清理与高危无 WHERE 预警。',
+    component: () => import('@/tools/network/SqlFormatTool.vue'),
   },
 ]
 

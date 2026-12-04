@@ -27,7 +27,7 @@ const props = withDefaults(
     readonly?: boolean
     placeholder?: string
     wrap?: boolean
-    lang?: 'text' | 'json' | 'ts'
+    lang?: 'text' | 'json' | 'ts' | 'sql'
     lineNumbers?: boolean
     lint?: boolean
     fold?: boolean
@@ -40,6 +40,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 const host = ref<HTMLElement>()
 let view: EditorView | undefined
 const readonlyComp = new Compartment()
+const langComp = new Compartment()
 
 const highlight = HighlightStyle.define([
   { tag: tags.propertyName, color: 'var(--blue)' },
@@ -114,13 +115,20 @@ onMounted(() => {
     }),
   ]
   if (props.lang !== 'text') extensions.push(syntaxHighlighting(highlight))
-  if (props.lang === 'json') extensions.push(json())
-  if (props.lang === 'ts') extensions.push(javascript({ typescript: true }))
+  if (props.lang === 'json') extensions.push(langComp.of(json()))
+  else if (props.lang === 'ts') extensions.push(langComp.of(javascript({ typescript: true })))
+  else extensions.push(langComp.of([]))
   if (props.lint && props.lang === 'json') extensions.push(linter(jsonParseLinter()), lintGutter())
   if (props.lineNumbers) extensions.push(lineNumbers())
   if (props.fold) extensions.push(codeFolding(), foldGutter())
 
   view = new EditorView({ parent: host.value!, state: EditorState.create({ doc: props.modelValue, extensions }) })
+
+  if (props.lang === 'sql') {
+    import('@codemirror/lang-sql').then(({ sql }) => {
+      view?.dispatch({ effects: langComp.reconfigure(sql()) })
+    })
+  }
 })
 
 watch(

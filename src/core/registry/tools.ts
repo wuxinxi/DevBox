@@ -32,6 +32,7 @@ import {
   ShieldCheck,
   Package,
   Database,
+  QrCode,
 } from 'lucide-vue-next'
 import type { ToolMeta } from './types'
 import { categories } from './categories'
@@ -261,6 +262,15 @@ export const tools: ToolMeta[] = [
     keywords: ['mock', 'fake', 'dummy', 'placeholder', '占位', '假数据', '测试数据', '姓名', '手机号'],
     description: '按字段批量生成中文占位数据：姓名、手机号、邮箱、公司、地址、IP、UUID 等，JSON / CSV 导出。',
     component: () => import('@/tools/generator/MockTool.vue'),
+  },
+  {
+    id: 'qr',
+    name: '二维码生成与识别',
+    category: 'generator',
+    icon: QrCode,
+    keywords: ['qr', 'qrcode', 'scan', 'camera', 'wifi', 'vcard', 'otp', '2fa', 'svg', 'binary', 'hex', 'byte', '二维码', '扫码', '识别', '生成', '摄像头', '二进制'],
+    description: '100% 本地二维码生成与识别：支持文本/Wi-Fi/名片/原始二进制 Byte 模式、中心 Logo、矢量 SVG 导出，以及截图粘贴与摄像头实时扫码。',
+    component: () => import('@/tools/generator/QrTool.vue'),
   },
   {
     id: 'color',

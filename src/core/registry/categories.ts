@@ -50,7 +50,7 @@ export const categories: CategoryMeta[] = [
   {
     id: 'generator',
     name: '生成器',
-    tagline: 'UUID · 强密码 · 占位数据',
+    tagline: 'UUID · 强密码 · 占位数据 · 二维码',
     icon: Wand2,
     color: 'var(--amber)',
     soft: 'var(--amber-soft)',

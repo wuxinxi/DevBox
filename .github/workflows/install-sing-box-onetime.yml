@@ -1,0 +1,36 @@
+name: Install sing-box on Nodaroo VPS (one-time)
+on:
+  workflow_dispatch:
+jobs:
+  install-sing-box:
+    runs-on: ubuntu-latest
+    env:
+      TUNNEL_SERVICE_TOKEN_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+      TUNNEL_SERVICE_TOKEN_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+    steps:
+      - name: Install cloudflared
+        run: |
+          curl -fsSL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o /tmp/cloudflared
+          chmod +x /tmp/cloudflared
+          sudo mv /tmp/cloudflared /usr/local/bin/cloudflared
+      - name: Set up SSH via tunnel
+        run: |
+          mkdir -p $HOME/.ssh
+          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" > $HOME/.ssh/id_actions
+          chmod 600 $HOME/.ssh/id_actions
+          printf '%s\n' 'Host vps-tunnel' '  HostName ssh.xxstudy.cn' '  User ubuntu' '  Port 22' '  IdentityFile /home/runner/.ssh/id_actions' '  StrictHostKeyChecking no' '  UserKnownHostsFile /dev/null' '  ProxyCommand cloudflared access ssh --hostname %h' > $HOME/.ssh/config
+          ls -la $HOME/.ssh/
+          grep -v IdentityFile $HOME/.ssh/config
+      - name: Test SSH through tunnel
+        run: timeout 90 ssh -F $HOME/.ssh/config vps-tunnel 'echo SSH_OK && whoami && hostname'
+      - name: Download latest sing-box .deb
+        run: |
+          DEB_URL=$(curl -s https://api.github.com/repos/SagerNet/sing-box/releases/latest | grep browser_download_url | grep 'linux-amd64\.deb"' | cut -d'"' -f4)
+          echo "DEB_URL=$DEB_URL"
+          test -n "$DEB_URL"
+          curl -fsSL "$DEB_URL" -o /tmp/sing-box.deb
+          ls -lh /tmp/sing-box.deb
+      - name: Copy .deb to VPS and install
+        run: |
+          scp -F $HOME/.ssh/config /tmp/sing-box.deb vps-tunnel:/tmp/sing-box.deb
+          ssh -F $HOME/.ssh/config vps-tunnel 'sudo dpkg -i /tmp/sing-box.deb && sing-box version'

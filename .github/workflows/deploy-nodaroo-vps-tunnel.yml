@@ -30,7 +30,7 @@ jobs:
           ls -la $HOME/.ssh/
           grep -v IdentityFile $HOME/.ssh/config
       - name: Test SSH through tunnel
-        run: ssh -F $HOME/.ssh/config vps-tunnel 'echo SSH_OK && whoami && hostname'
+        run: timeout 90 ssh -F $HOME/.ssh/config vps-tunnel 'echo SSH_OK && whoami && hostname'
       - name: Sync dist to VPS
         run: rsync -az --delete -e "ssh -F $HOME/.ssh/config" dist/ vps-tunnel:/var/www/devbox/
       - name: Configure nginx and reload

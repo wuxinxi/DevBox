@@ -115,11 +115,11 @@ const recentTools = computed(() => recents.map((id) => getTool(id)).filter((t) =
             <div>
               <h3 class="font-display text-[15px] font-bold">即将上线</h3>
               <p class="mt-1 text-[13px] leading-relaxed text-ink-2">
-                SVG 预览压缩、Chmod 权限计算。工具注册表架构已就绪，持续扩充中。
+                Chmod 权限计算、Proto / OpenAPI 解析等更多开发者顺手工具持续扩充中。
               </p>
               <div class="mt-3 flex flex-wrap gap-2">
                 <span
-                  v-for="c in ['SVG 预览压缩', 'Chmod 权限']"
+                  v-for="c in ['Chmod 权限', 'Protobuf 解析', '更多工具规划中']"
                   :key="c"
                   class="rounded-full border border-line bg-surface-2 px-3 py-1 font-mono text-[11px] text-ink-3"
                 >

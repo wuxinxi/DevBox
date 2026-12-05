@@ -5,7 +5,7 @@ export const categories: CategoryMeta[] = [
   {
     id: 'encoding',
     name: '编码解码',
-    tagline: 'URL · Base64 · Unicode · 实体转义',
+    tagline: 'URL · Base64 · Unicode · SVG 压缩',
     icon: Binary,
     color: 'var(--accent)',
     soft: 'var(--accent-soft)',

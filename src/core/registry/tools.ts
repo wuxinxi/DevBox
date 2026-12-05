@@ -35,6 +35,7 @@ import {
   QrCode,
   Layers,
   Gauge,
+  PenTool,
 } from 'lucide-vue-next'
 import type { ToolMeta } from './types'
 import { categories } from './categories'
@@ -75,6 +76,15 @@ export const tools: ToolMeta[] = [
     keywords: ['html', 'entity', 'entities', 'escape', '转义', '实体', '&amp;', 'xss'],
     description: 'HTML 特殊字符与命名实体互转，可选转义全部非 ASCII 字符，粘贴即还原。',
     component: () => import('@/tools/encoding/HtmlEntityTool.vue'),
+  },
+  {
+    id: 'svg',
+    name: 'SVG 预览与压缩',
+    category: 'encoding',
+    icon: PenTool,
+    keywords: ['svg', 'vector', 'icon', 'compress', 'optimize', 'vue', 'react', 'tsx', 'android', 'drawable', 'png', '矢量', '图标', '压缩', '组件'],
+    description: '100% 本地 SVG 预览、去冗余压缩与 currentColor 改色，一键转 Vue 3 / React TSX / Android VectorDrawable XML / CSS Data URI 及多倍 PNG 导出。',
+    component: () => import('@/tools/encoding/SvgTool.vue'),
   },
   {
     id: 'stats',

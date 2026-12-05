@@ -33,6 +33,8 @@ import {
   Package,
   Database,
   QrCode,
+  Layers,
+  Gauge,
 } from 'lucide-vue-next'
 import type { ToolMeta } from './types'
 import { categories } from './categories'
@@ -334,6 +336,24 @@ export const tools: ToolMeta[] = [
     keywords: ['apk', 'android', 'manifest', 'axml', 'arsc', 'dex', 'drawable', 'vector', 'svg', 'sha1', 'sha256', 'v2', 'v3', 'diff', '反编译', '解包', '资源', '图片提取', '签名', '权限', '双包对比'],
     description: '旗舰级纯离线 APK 工作台：arsc 真图标/资源表、V1/V2/V3 签名、发版体检、Activity 路由、Drawable 矢量转 SVG、DEX 类树/URL 扫描与双包对比。',
     component: () => import('@/tools/network/ApkTool.vue'),
+  },
+  {
+    id: 'compose-stability',
+    name: 'Compose 重组分析台',
+    category: 'mobile',
+    icon: Layers,
+    keywords: ['compose', 'jetpack', 'android', 'kotlin', 'recomposition', 'skippable', 'restartable', 'stable', 'unstable', 'metrics', 'compiler', '重组', '稳定性', '卡顿', '优化'],
+    description: '离线解析 Compose Compiler 报告（composables.txt / classes.txt）：定位高危不可跳过函数、双向溯源 Unstable 字段、智能修复建议与优化前后 Diff。',
+    component: () => import('@/tools/mobile/ComposeAnalyzerTool.vue'),
+  },
+  {
+    id: 'jank-anr',
+    name: '卡顿与 ANR 分析台',
+    category: 'mobile',
+    icon: Gauge,
+    keywords: ['android', 'jank', 'anr', 'gfxinfo', 'framestats', 'fps', 'traces', 'deadlock', '卡顿', '掉帧', '帧率', '死锁', '主线程', '堆栈', '性能'],
+    description: '离线解析 dumpsys gfxinfo framestats（逐帧 6 阶段耗时瀑布图、60/90/120FPS 警戒线）与 ANR traces.txt（主线程卡死诊断、锁竞争/死锁链自动追踪）。',
+    component: () => import('@/tools/mobile/JankAnrTool.vue'),
   },
   {
     id: 'sql-format',

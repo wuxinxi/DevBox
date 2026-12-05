@@ -6,16 +6,16 @@ import {
   Code2,
   Copy,
   Download,
-  Eye,
+  FileArchive,
   FileCode2,
   Image as ImageIcon,
   SlidersHorizontal,
+  Smartphone,
   Sparkles,
   Trash2,
   Upload,
 } from 'lucide-vue-next'
 import ToolShell from '@/components/tool-kit/ToolShell.vue'
-import ToggleSwitch from '@/components/tool-kit/ToggleSwitch.vue'
 import { getTool } from '@/core/registry/tools'
 import { usePersisted } from '@/core/composables/usePersisted'
 import {
@@ -27,6 +27,14 @@ import {
   svgToReactTsx,
   svgToVueSfc,
 } from './svg/svgEngine'
+import {
+  exportAndroidDrawableZip,
+  exportIosImagesetZip,
+  svgToComposeImageVector,
+  svgToSwiftUiShape,
+  toPascalCase,
+  toSnakeCase,
+} from './svg/mobileExport'
 
 const tool = getTool('svg')!
 
@@ -40,18 +48,25 @@ const state = usePersisted('tool:svg', {
   useCurrentColor: false,
   minifyWhitespace: false,
   componentName: 'DevIcon',
+  baseSize: 24,
 })
 
 const previewBg = ref<'checker' | 'light' | 'dark'>('checker')
 const previewZoom = ref<'fit' | '1x' | '2x' | '4x'>('fit')
 const previewTint = ref('#ea580c')
-const outputTab = ref<'svg' | 'vue' | 'react' | 'android' | 'css'>('svg')
+const exportPlatform = ref<'android' | 'ios' | 'web'>('android')
+const outputTab = ref<'compose' | 'android' | 'swiftui' | 'svg' | 'vue' | 'react' | 'css'>('compose')
+const iosPackMode = ref<'png-3x' | 'single-svg'>('png-3x')
 const pngScale = ref<1 | 2 | 3 | 4>(2)
 const isDragging = ref(false)
 const copiedKey = ref('')
 const exportError = ref('')
+const busyExport = ref<'' | 'android-zip' | 'ios-zip' | 'png'>('')
 
 const fileInputRef = ref<HTMLInputElement | null>(null)
+
+const baseSizes = [24, 32, 48, 64]
+const tintSwatches = ['#111827', '#ea580c', '#0d9488', '#2563eb', '#e11d48', '#ffffff']
 
 function flashCopy(key: string) {
   copiedKey.value = key
@@ -69,6 +84,21 @@ async function copyText(text: string, key: string) {
   }
 }
 
+function triggerDownload(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+const pascalName = computed(() => toPascalCase(state.componentName))
+const androidFileBase = computed(() => {
+  const snake = toSnakeCase(state.componentName)
+  return snake.startsWith('ic_') ? snake : `ic_${snake}`
+})
+
 const result = computed(() =>
   optimizeSvg(state.rawSvg, {
     removeComments: state.removeComments,
@@ -84,12 +114,26 @@ const result = computed(() =>
 const outputCode = computed(() => {
   if (!result.value.meta.valid) return ''
   const svg = result.value.svg
+  if (outputTab.value === 'compose') return svgToComposeImageVector(svg, state.componentName, state.baseSize)
+  if (outputTab.value === 'android') return svgToAndroidVector(svg)
+  if (outputTab.value === 'swiftui') return svgToSwiftUiShape(svg, state.componentName)
   if (outputTab.value === 'svg') return svg
   if (outputTab.value === 'vue') return svgToVueSfc(svg, state.componentName)
   if (outputTab.value === 'react') return svgToReactTsx(svg, state.componentName)
-  if (outputTab.value === 'android') return svgToAndroidVector(svg)
   return svgToCssDataUri(svg)
 })
+
+const outputFilename = computed(() => {
+  if (outputTab.value === 'compose') return `${pascalName.value}Icon.kt`
+  if (outputTab.value === 'android') return `${androidFileBase.value}.xml`
+  if (outputTab.value === 'swiftui') return `${pascalName.value}Shape.swift`
+  if (outputTab.value === 'svg') return `${androidFileBase.value}.svg`
+  if (outputTab.value === 'vue') return `${pascalName.value}.vue`
+  if (outputTab.value === 'react') return `${pascalName.value}.tsx`
+  return `${androidFileBase.value}.css`
+})
+
+const outputLineCount = computed(() => (outputCode.value ? outputCode.value.split('\n').length : 0))
 
 const previewBoxStyle = computed(() => {
   const style: Record<string, string> = {}
@@ -102,8 +146,8 @@ const previewBoxStyle = computed(() => {
     style.height = '180px'
   } else {
     const mult = previewZoom.value === '1x' ? 1 : previewZoom.value === '2x' ? 2 : 4
-    style.width = `${Math.min(360, Math.max(16, Math.round(m.width * mult)))}px`
-    style.height = `${Math.min(360, Math.max(16, Math.round(m.height * mult)))}px`
+    style.width = `${Math.min(320, Math.max(20, Math.round(m.width * mult)))}px`
+    style.height = `${Math.min(320, Math.max(20, Math.round(m.height * mult)))}px`
   }
   return style
 })
@@ -133,160 +177,183 @@ function onDropFile(e: DragEvent) {
   if (file) void handleFile(file)
 }
 
-function downloadOutput() {
+function downloadOutputCode() {
   if (!outputCode.value) return
-  const extMap = {
-    svg: { ext: 'svg', mime: 'image/svg+xml;charset=utf-8' },
-    vue: { ext: 'vue', mime: 'text/plain;charset=utf-8' },
-    react: { ext: 'tsx', mime: 'text/plain;charset=utf-8' },
-    android: { ext: 'xml', mime: 'application/xml;charset=utf-8' },
-    css: { ext: 'css', mime: 'text/css;charset=utf-8' },
-  } as const
-  const cfg = extMap[outputTab.value]
-  const base = (state.componentName || 'icon').replace(/[^a-zA-Z0-9_-]/g, '') || 'icon'
-  const filename = outputTab.value === 'android' ? `ic_${base.toLowerCase()}.xml` : `${base}.${cfg.ext}`
-  const blob = new Blob([outputCode.value], { type: cfg.mime })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  a.click()
-  URL.revokeObjectURL(url)
+  const blob = new Blob([outputCode.value], { type: 'text/plain;charset=utf-8' })
+  triggerDownload(blob, outputFilename.value)
+}
+
+function downloadOptimizedSvg() {
+  if (!result.value.meta.valid) return
+  const blob = new Blob([result.value.svg], { type: 'image/svg+xml;charset=utf-8' })
+  triggerDownload(blob, `${androidFileBase.value}.svg`)
+}
+
+function downloadAndroidXmlOnly() {
+  if (!result.value.meta.valid) return
+  const xml = svgToAndroidVector(result.value.svg)
+  const blob = new Blob([xml], { type: 'application/xml;charset=utf-8' })
+  triggerDownload(blob, `${androidFileBase.value}.xml`)
+}
+
+async function downloadAndroidZip() {
+  if (!result.value.meta.valid) return
+  exportError.value = ''
+  busyExport.value = 'android-zip'
+  try {
+    const blob = await exportAndroidDrawableZip(result.value.svg, state.componentName, state.baseSize)
+    triggerDownload(blob, `${androidFileBase.value}-android-res.zip`)
+  } catch (err) {
+    exportError.value = err instanceof Error ? err.message : 'Android 资源包导出失败'
+  } finally {
+    busyExport.value = ''
+  }
+}
+
+async function downloadIosZip() {
+  if (!result.value.meta.valid) return
+  exportError.value = ''
+  busyExport.value = 'ios-zip'
+  try {
+    const blob = await exportIosImagesetZip(
+      result.value.svg,
+      state.componentName,
+      state.baseSize,
+      iosPackMode.value,
+      state.useCurrentColor,
+    )
+    triggerDownload(blob, `${pascalName.value}.imageset.zip`)
+  } catch (err) {
+    exportError.value = err instanceof Error ? err.message : 'iOS imageset 导出失败'
+  } finally {
+    busyExport.value = ''
+  }
 }
 
 async function downloadPng() {
   if (!result.value.meta.valid) return
   exportError.value = ''
+  busyExport.value = 'png'
   try {
     const blob = await exportSvgToPngBlob(
       result.value.svg,
-      result.value.meta.width,
-      result.value.meta.height,
+      state.baseSize,
+      state.baseSize,
       pngScale.value,
     )
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    const base = (state.componentName || 'icon').replace(/[^a-zA-Z0-9_-]/g, '') || 'icon'
-    a.download = `${base}@${pngScale.value}x.png`
-    a.click()
-    URL.revokeObjectURL(url)
+    triggerDownload(blob, `${androidFileBase.value}@${pngScale.value}x.png`)
   } catch (err) {
     exportError.value = err instanceof Error ? err.message : 'PNG 导出失败'
+  } finally {
+    busyExport.value = ''
   }
 }
+
+const optChips = [
+  { key: 'removeComments', label: '去注释' },
+  { key: 'removeMetadata', label: '清元数据' },
+  { key: 'collapseGroups', label: '折叠 <g>' },
+  { key: 'useCurrentColor', label: 'currentColor' },
+  { key: 'removeDimensions', label: '去宽高' },
+  { key: 'minifyWhitespace', label: '单行压缩' },
+] as const
+
+const codeTabs = [
+  { id: 'compose', label: 'Compose Vector' },
+  { id: 'android', label: 'Android XML' },
+  { id: 'swiftui', label: 'SwiftUI Shape' },
+  { id: 'svg', label: '优化 SVG' },
+  { id: 'vue', label: 'Vue 3' },
+  { id: 'react', label: 'React TSX' },
+  { id: 'css', label: 'CSS URI' },
+] as const
 </script>
 
 <template>
   <ToolShell :tool="tool">
-    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
-      <!-- ==================== LEFT: INPUT & OPTIMIZE OPTIONS ==================== -->
-      <div class="space-y-4 lg:col-span-6">
+    <div class="space-y-4">
+      <!-- ==================== UNIFIED TOP BAR ==================== -->
+      <section class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-2.5 shadow-card">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2">
+            <span class="text-[12px] text-ink-3">资源名</span>
+            <input
+              v-model="state.componentName"
+              class="w-32 rounded-lg border border-line bg-surface-2 px-2.5 py-1 font-mono text-[12.5px] font-medium text-ink outline-none focus:border-accent/50"
+              placeholder="DevIcon"
+            />
+          </div>
+
+          <div class="h-4 w-px bg-line" />
+
+          <div class="flex items-center gap-1.5">
+            <span class="text-[12px] text-ink-3">基准</span>
+            <div class="flex rounded-lg border border-line bg-surface-2 p-0.5 font-mono text-[11px]">
+              <button
+                v-for="sz in baseSizes"
+                :key="sz"
+                class="rounded-md px-2 py-0.5 transition-colors"
+                :class="
+                  state.baseSize === sz
+                    ? 'bg-surface font-semibold text-ink shadow-sm'
+                    : 'text-ink-3 hover:text-ink'
+                "
+                @click="state.baseSize = sz"
+              >
+                {{ sz }}
+              </button>
+            </div>
+            <span class="font-mono text-[11px] text-ink-3">dp/pt</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <input
+            ref="fileInputRef"
+            type="file"
+            accept=".svg,image/svg+xml"
+            class="hidden"
+            @change="onFileChange"
+          />
+          <button
+            class="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-[12px] font-medium text-white shadow-sm hover:opacity-90"
+            @click="fileInputRef?.click()"
+          >
+            <Upload :size="13" />
+            上传 .svg
+          </button>
+          <button
+            v-for="s in SAMPLE_SVGS"
+            :key="s.id"
+            class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-[11.5px] text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
+            @click="state.rawSvg = s.svg"
+          >
+            <Sparkles v-if="s.id === 'figma'" :size="11" />
+            {{ s.label }}
+          </button>
+          <button
+            v-if="state.rawSvg"
+            class="rounded-lg border border-line bg-surface-2 p-1.5 text-ink-3 hover:border-rose/40 hover:text-rose"
+            title="清空"
+            @click="state.rawSvg = ''"
+          >
+            <Trash2 :size="13" />
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== HERO ROW: PREVIEW + CLEAN EXPORT PANEL ==================== -->
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <!-- Left 7 cols: Warm Paper Preview Stage -->
         <section
-          class="rounded-2xl border bg-surface p-4 shadow-card transition-colors"
-          :class="isDragging ? 'border-accent bg-accent-soft/30' : 'border-line'"
+          class="flex flex-col overflow-hidden rounded-2xl border bg-surface shadow-card transition-colors lg:col-span-7 lg:h-[368px]"
+          :class="isDragging ? 'border-accent ring-2 ring-accent/20' : 'border-line'"
           @dragover.prevent="isDragging = true"
           @dragleave.prevent="isDragging = false"
           @drop.prevent="onDropFile"
         >
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <input
-                ref="fileInputRef"
-                type="file"
-                accept=".svg,image/svg+xml"
-                class="hidden"
-                @change="onFileChange"
-              />
-              <button
-                class="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-[12px] font-medium text-white hover:opacity-90"
-                @click="fileInputRef?.click()"
-              >
-                <Upload :size="13" />
-                上传 .svg
-              </button>
-              <button
-                v-for="s in SAMPLE_SVGS"
-                :key="s.id"
-                class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-[11.5px] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
-                @click="state.rawSvg = s.svg"
-              >
-                <Sparkles v-if="s.id === 'figma'" :size="11" />
-                {{ s.label }}
-              </button>
-            </div>
-            <button
-              v-if="state.rawSvg"
-              class="inline-flex items-center gap-1 text-[11.5px] text-ink-3 hover:text-rose"
-              @click="state.rawSvg = ''"
-            >
-              <Trash2 :size="12" /> 清空
-            </button>
-          </div>
-
-          <textarea
-            v-model="state.rawSvg"
-            rows="11"
-            spellcheck="false"
-            class="w-full resize-y rounded-xl border border-line bg-surface-2 p-3 font-mono text-[12px] leading-relaxed text-ink outline-none placeholder:text-ink-3 focus:border-accent/50"
-            placeholder="粘贴 SVG 源码，或直接将 .svg 文件拖到这里…"
-          />
-
-          <div class="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-ink-3">
-            <span>原始体积 {{ formatBytes(result.meta.rawBytes) }}</span>
-            <span v-if="result.meta.valid">
-              viewBox="{{ result.meta.viewBox }}" · {{ result.meta.nodeCount }} 节点 / {{ result.meta.pathCount }} 图形
-            </span>
-          </div>
-        </section>
-
-        <!-- Optimize Options -->
-        <section class="rounded-2xl border border-line bg-surface p-4 shadow-card">
-          <div class="mb-3 flex items-center justify-between">
-            <h3 class="flex items-center gap-1.5 font-display text-[13.5px] font-bold text-ink">
-              <SlidersHorizontal :size="14" class="text-accent" />
-              压缩与清洗选项
-            </h3>
-            <div class="flex items-center gap-1.5 text-[11.5px]">
-              <span class="text-ink-3">小数精度</span>
-              <button
-                v-for="p in [1, 2, 3, 4]"
-                :key="p"
-                class="rounded-md border px-2 py-0.5 font-mono text-[11px] transition-colors"
-                :class="
-                  state.precision === p
-                    ? 'border-accent/50 bg-accent-soft text-accent-ink'
-                    : 'border-line bg-surface-2 text-ink-2 hover:text-ink'
-                "
-                @click="state.precision = p"
-              >
-                {{ p }}位
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <ToggleSwitch v-model="state.removeComments" label="移除注释与 XML 声明" />
-            <ToggleSwitch v-model="state.removeMetadata" label="清理 Figma/Sketch 元数据" />
-            <ToggleSwitch v-model="state.collapseGroups" label="折叠空/无属性 <g>" />
-            <ToggleSwitch v-model="state.useCurrentColor" label="颜色转为 currentColor" />
-            <ToggleSwitch v-model="state.removeDimensions" label="移除固定宽高（仅留 viewBox）" />
-            <ToggleSwitch v-model="state.minifyWhitespace" label="单行极限压缩" />
-          </div>
-        </section>
-      </div>
-
-      <!-- ==================== RIGHT: PREVIEW & MULTI-TARGET CODE ==================== -->
-      <div class="space-y-4 lg:col-span-6">
-        <!-- Live Preview Canvas -->
-        <section class="rounded-2xl border border-line bg-surface p-4 shadow-card">
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h3 class="flex items-center gap-1.5 font-display text-[13.5px] font-bold text-ink">
-              <Eye :size="14" class="text-teal" />
-              实时预览
-            </h3>
-
-            <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2">
+            <div class="flex items-center gap-2">
               <div class="flex rounded-lg border border-line bg-surface-2 p-0.5 text-[11px]">
                 <button
                   v-for="bg in [
@@ -296,7 +363,7 @@ async function downloadPng() {
                   ]"
                   :key="bg.id"
                   class="rounded-md px-2 py-0.5 transition-colors"
-                  :class="previewBg === bg.id ? 'bg-surface font-medium text-ink shadow-sm' : 'text-ink-3'"
+                  :class="previewBg === bg.id ? 'bg-surface font-medium text-ink shadow-sm' : 'text-ink-3 hover:text-ink'"
                   @click="previewBg = bg.id as typeof previewBg"
                 >
                   {{ bg.label }}
@@ -308,36 +375,43 @@ async function downloadPng() {
                   v-for="z in (['fit', '1x', '2x', '4x'] as const)"
                   :key="z"
                   class="rounded-md px-2 py-0.5 transition-colors"
-                  :class="previewZoom === z ? 'bg-surface font-medium text-ink shadow-sm' : 'text-ink-3'"
+                  :class="previewZoom === z ? 'bg-surface font-medium text-ink shadow-sm' : 'text-ink-3 hover:text-ink'"
                   @click="previewZoom = z"
                 >
                   {{ z === 'fit' ? '适应' : z }}
                 </button>
               </div>
-
-              <label
-                v-if="state.useCurrentColor"
-                class="flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2 py-0.5 text-[11px]"
-                title="预览 currentColor 染色效果"
-              >
-                <input v-model="previewTint" type="color" class="h-4 w-4 cursor-pointer border-0 bg-transparent p-0" />
-                <span class="font-mono text-ink-3">染色</span>
-              </label>
             </div>
+
+            <div v-if="state.useCurrentColor" class="flex items-center gap-1.5">
+              <span class="text-[11px] text-ink-3">染色</span>
+              <button
+                v-for="c in tintSwatches"
+                :key="c"
+                class="h-4 w-4 rounded-full border border-black/15 transition-transform hover:scale-110"
+                :class="{ 'ring-2 ring-accent ring-offset-1': previewTint === c }"
+                :style="{ background: c }"
+                @click="previewTint = c"
+              />
+              <input v-model="previewTint" type="color" class="h-4 w-4 cursor-pointer border-0 bg-transparent p-0" />
+            </div>
+            <span v-else-if="result.meta.valid" class="font-mono text-[11px] text-ink-3">
+              viewBox="{{ result.meta.viewBox }}"
+            </span>
           </div>
 
           <div
-            class="flex min-h-[220px] items-center justify-center overflow-auto rounded-xl border border-line p-5"
+            class="flex min-h-[260px] flex-1 items-center justify-center overflow-auto p-6"
             :class="
               previewBg === 'checker'
-                ? 'svg-checkerboard'
+                ? 'svg-warm-checker'
                 : previewBg === 'dark'
-                  ? 'bg-slate-900'
+                  ? 'bg-neutral-900'
                   : 'bg-white'
             "
           >
             <div v-if="!state.rawSvg.trim()" class="text-center text-[13px] text-ink-3">
-              粘贴或拖入 SVG 源码即可实时预览
+              拖入 .svg 文件或粘贴源码即可实时预览
             </div>
             <div v-else-if="!result.meta.valid" class="max-w-xs text-center text-[12.5px] text-rose">
               <AlertTriangle :size="22" class="mx-auto mb-1.5" />
@@ -345,124 +419,326 @@ async function downloadPng() {
             </div>
             <div
               v-else
-              class="svg-preview-box flex items-center justify-center"
+              class="svg-preview-box flex items-center justify-center transition-all"
               :style="previewBoxStyle"
               v-html="result.safePreviewSvg"
             />
           </div>
 
-          <!-- Compression Stats & Quick PNG Export -->
           <div
             v-if="result.meta.valid"
-            class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface-2/70 px-3.5 py-2.5"
+            class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2 font-mono text-[11px]"
           >
-            <div class="flex flex-wrap items-center gap-2 font-mono text-[12px]">
-              <span class="text-ink-3">{{ formatBytes(result.meta.rawBytes) }}</span>
-              <span class="text-ink-3">→</span>
-              <span class="font-bold text-ink">{{ formatBytes(result.meta.optimizedBytes) }}</span>
+            <span class="text-ink-3">
+              {{ result.meta.nodeCount }} 节点 · {{ result.meta.pathCount }} 图形 · {{ Math.round(result.meta.width) }}×{{ Math.round(result.meta.height) }}
+            </span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-ink-3">{{ formatBytes(result.meta.rawBytes) }} →</span>
+              <span class="font-semibold text-ink">{{ formatBytes(result.meta.optimizedBytes) }}</span>
               <span
-                class="rounded-full px-2 py-0.5 text-[11px] font-semibold"
-                :class="
-                  result.meta.savedPercent > 0
-                    ? 'bg-teal-soft text-teal'
-                    : 'bg-surface text-ink-3'
-                "
+                class="rounded-full px-2 py-0.5 text-[10.5px] font-semibold"
+                :class="result.meta.savedPercent > 0 ? 'bg-accent-soft text-accent-ink' : 'bg-surface-2 text-ink-3'"
               >
-                {{ result.meta.savedPercent > 0 ? `-${result.meta.savedPercent}%` : '0%' }}
+                {{ result.meta.savedPercent > 0 ? `-${result.meta.savedPercent}%` : '已最简' }}
               </span>
             </div>
+          </div>
+        </section>
 
-            <div class="flex items-center gap-1.5">
-              <select
-                v-model.number="pngScale"
-                class="rounded-lg border border-line bg-surface px-2 py-1 font-mono text-[11.5px] text-ink outline-none"
-              >
-                <option :value="1">1x PNG</option>
-                <option :value="2">2x PNG</option>
-                <option :value="3">3x PNG</option>
-                <option :value="4">4x PNG</option>
-              </select>
+        <!-- Right 5 cols: Unified Cohesive Asset Export Card (locked height to prevent tab switch jump) -->
+        <section class="flex min-h-[360px] flex-col rounded-2xl border border-line bg-surface p-4 shadow-card lg:col-span-5 lg:h-[368px]">
+          <!-- Platform Segmented Tabs -->
+          <div class="flex shrink-0 items-center justify-between gap-2 border-b border-line pb-3">
+            <h3 class="flex items-center gap-1.5 font-display text-[14px] font-bold text-ink">
+              <Smartphone :size="15" class="text-accent" />
+              资源包导出
+            </h3>
+            <div class="flex rounded-lg border border-line bg-surface-2 p-0.5 text-[11.5px]">
               <button
-                class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[11.5px] font-medium text-ink-2 hover:border-accent/40 hover:text-accent-ink"
-                @click="downloadPng"
+                v-for="p in [
+                  { id: 'android', label: 'Android' },
+                  { id: 'ios', label: 'iOS' },
+                  { id: 'web', label: 'SVG / PNG' },
+                ]"
+                :key="p.id"
+                class="rounded-md px-2.5 py-1 font-medium transition-colors"
+                :class="
+                  exportPlatform === p.id
+                    ? 'bg-surface text-accent-ink shadow-sm'
+                    : 'text-ink-3 hover:text-ink'
+                "
+                @click="exportPlatform = p.id as typeof exportPlatform"
               >
-                <ImageIcon :size="12" />
-                导出 PNG
+                {{ p.label }}
               </button>
             </div>
           </div>
-          <p v-if="exportError" class="mt-2 text-[12px] text-rose">{{ exportError }}</p>
+
+          <!-- Android Panel -->
+          <div v-if="exportPlatform === 'android'" class="mt-4 flex flex-1 flex-col gap-3">
+            <div>
+              <p class="text-[13px] font-semibold text-ink">Android Drawable 多密度资源包</p>
+              <p class="mt-0.5 text-[12px] text-ink-3">
+                按 <span class="font-mono text-ink">{{ state.baseSize }}dp</span> 基准自动切出 5 套密度 PNG，并附带 VectorDrawable XML。
+              </p>
+            </div>
+
+            <div class="rounded-xl border border-line bg-surface-2/70 p-3 font-mono text-[11px] leading-6 text-ink-2">
+              <div class="flex items-center justify-between">
+                <span>res/drawable/{{ androidFileBase }}.xml</span>
+                <span class="text-ink-3">矢量 XML</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span>res/drawable-mdpi ~ xxxhdpi/</span>
+                <span class="text-ink-3">{{ state.baseSize }}px – {{ state.baseSize * 4 }}px</span>
+              </div>
+            </div>
+
+            <div class="mt-auto flex items-center gap-2">
+              <button
+                :disabled="!result.meta.valid || busyExport === 'android-zip'"
+                class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent px-3.5 py-2.5 text-[12.5px] font-medium text-white shadow-sm hover:opacity-90 disabled:opacity-45"
+                @click="downloadAndroidZip"
+              >
+                <FileArchive :size="14" />
+                {{ busyExport === 'android-zip' ? '打包中…' : '下载 res-drawable.zip' }}
+              </button>
+              <button
+                :disabled="!result.meta.valid"
+                class="inline-flex items-center gap-1 rounded-xl border border-line bg-surface-2 px-3 py-2.5 text-[12px] font-medium text-ink-2 hover:border-accent/40 hover:text-accent-ink disabled:opacity-45"
+                @click="downloadAndroidXmlOnly"
+              >
+                <Download :size="13" />
+                仅 XML
+              </button>
+            </div>
+          </div>
+
+          <!-- iOS Panel -->
+          <div v-else-if="exportPlatform === 'ios'" class="mt-4 flex flex-1 flex-col gap-3">
+            <div>
+              <p class="text-[13px] font-semibold text-ink">iOS Xcode .imageset 资源包</p>
+              <p class="mt-0.5 text-[12px] text-ink-3">
+                内含规范 <code class="font-mono">Contents.json</code>，解压后直接拖入 <code class="font-mono">Assets.xcassets</code> 即可使用。
+              </p>
+            </div>
+
+            <div class="flex rounded-xl border border-line bg-surface-2 p-1 text-[12px]">
+              <button
+                class="flex-1 rounded-lg py-1.5 font-medium transition-colors"
+                :class="iosPackMode === 'png-3x' ? 'bg-surface text-ink shadow-sm' : 'text-ink-3 hover:text-ink'"
+                @click="iosPackMode = 'png-3x'"
+              >
+                @1x / @2x / @3x PNG
+              </button>
+              <button
+                class="flex-1 rounded-lg py-1.5 font-medium transition-colors"
+                :class="iosPackMode === 'single-svg' ? 'bg-surface text-ink shadow-sm' : 'text-ink-3 hover:text-ink'"
+                @click="iosPackMode = 'single-svg'"
+              >
+                Xcode 矢量 SVG
+              </button>
+            </div>
+
+            <div class="rounded-xl border border-line bg-surface-2/70 p-3 font-mono text-[11px] leading-6 text-ink-2">
+              <div class="flex items-center justify-between">
+                <span>{{ pascalName }}.imageset/Contents.json</span>
+                <span class="text-ink-3">{{ state.useCurrentColor ? 'Template' : 'Original' }}</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span>
+                  {{
+                    iosPackMode === 'single-svg'
+                      ? `${pascalName}.svg (Single Scale)`
+                      : `${pascalName}.png / @2x / @3x`
+                  }}
+                </span>
+                <span class="text-ink-3">
+                  {{ iosPackMode === 'single-svg' ? '矢量保真' : `${state.baseSize}–${state.baseSize * 3}px` }}
+                </span>
+              </div>
+            </div>
+
+            <button
+              :disabled="!result.meta.valid || busyExport === 'ios-zip'"
+              class="mt-auto inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-accent px-3.5 py-2.5 text-[12.5px] font-medium text-white shadow-sm hover:opacity-90 disabled:opacity-45"
+              @click="downloadIosZip"
+            >
+              <FileArchive :size="14" />
+              {{ busyExport === 'ios-zip' ? '打包中…' : `下载 ${pascalName}.imageset.zip` }}
+            </button>
+          </div>
+
+          <!-- Web / Single Asset Panel -->
+          <div v-else class="mt-4 flex flex-1 flex-col gap-3">
+            <div>
+              <p class="text-[13px] font-semibold text-ink">单文件导出（SVG / 高清 PNG）</p>
+              <p class="mt-0.5 text-[12px] text-ink-3">
+                导出清洗压缩后的矢量 SVG，或按基准尺寸导出 1x–4x 透明背景 PNG。
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                v-for="s in ([1, 2, 3, 4] as const)"
+                :key="s"
+                class="flex-1 rounded-xl border py-2 font-mono text-[12px] transition-colors"
+                :class="
+                  pngScale === s
+                    ? 'border-accent/50 bg-accent-soft font-semibold text-accent-ink'
+                    : 'border-line bg-surface-2 text-ink-2 hover:text-ink'
+                "
+                @click="pngScale = s"
+              >
+                {{ s }}x · {{ state.baseSize * s }}px
+              </button>
+            </div>
+
+            <div class="mt-auto flex items-center gap-2">
+              <button
+                :disabled="!result.meta.valid || busyExport === 'png'"
+                class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent px-3.5 py-2.5 text-[12.5px] font-medium text-white shadow-sm hover:opacity-90 disabled:opacity-45"
+                @click="downloadPng"
+              >
+                <ImageIcon :size="14" />
+                导出 {{ pngScale }}x PNG
+              </button>
+              <button
+                :disabled="!result.meta.valid"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-[12px] font-medium text-ink-2 hover:border-accent/40 hover:text-accent-ink disabled:opacity-45"
+                @click="downloadOptimizedSvg"
+              >
+                <Download :size="13" />
+                优化 .svg
+              </button>
+            </div>
+          </div>
+
+          <p
+            v-if="exportError"
+            class="mt-3 shrink-0 rounded-xl border border-rose/30 bg-rose/10 px-3 py-2 text-[12px] text-rose"
+          >
+            {{ exportError }}
+          </p>
+          <p v-else class="mt-3 shrink-0 border-t border-line pt-2.5 font-mono text-[11px] text-ink-3">
+            提示：下方代码区可直接复制 Compose ImageVector / SwiftUI Shape 源码
+          </p>
+        </section>
+      </div>
+
+      <!-- ==================== LOWER WORKBENCH: UNIFIED SOURCE & OUTPUT ==================== -->
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <!-- Left 5 cols: Source + Optimize Chips -->
+        <section class="flex flex-col rounded-2xl border border-line bg-surface p-4 shadow-card lg:col-span-5">
+          <div class="mb-2.5 flex items-center justify-between">
+            <h3 class="flex items-center gap-1.5 font-display text-[13.5px] font-bold text-ink">
+              <SlidersHorizontal :size="14" class="text-accent" />
+              SVG 源码与清洗
+            </h3>
+            <div class="flex items-center gap-1 text-[11px]">
+              <span class="text-ink-3">精度</span>
+              <button
+                v-for="p in [1, 2, 3, 4]"
+                :key="p"
+                class="rounded border px-1.5 py-0.5 font-mono text-[10.5px] transition-colors"
+                :class="
+                  state.precision === p
+                    ? 'border-accent/50 bg-accent-soft text-accent-ink'
+                    : 'border-line bg-surface-2 text-ink-3 hover:text-ink'
+                "
+                @click="state.precision = p"
+              >
+                {{ p }}位
+              </button>
+            </div>
+          </div>
+
+          <div class="mb-3 flex flex-wrap gap-1.5">
+            <button
+              v-for="chip in optChips"
+              :key="chip.key"
+              class="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11.5px] font-medium transition-colors"
+              :class="
+                state[chip.key]
+                  ? 'border-accent/40 bg-accent-soft text-accent-ink'
+                  : 'border-line bg-surface-2 text-ink-3 hover:text-ink'
+              "
+              @click="state[chip.key] = !state[chip.key]"
+            >
+              <Check v-if="state[chip.key]" :size="11" />
+              {{ chip.label }}
+            </button>
+          </div>
+
+          <textarea
+            v-model="state.rawSvg"
+            rows="13"
+            spellcheck="false"
+            class="w-full flex-1 resize-y rounded-xl border border-line bg-surface-2 p-3 font-mono text-[11.5px] leading-relaxed text-ink outline-none placeholder:text-ink-3 focus:border-accent/50"
+            placeholder="粘贴 SVG 源码，或直接将 .svg 文件拖到上方预览区…"
+          />
         </section>
 
-        <!-- Multi-Target Code Converter -->
-        <section class="rounded-2xl border border-line bg-surface p-4 shadow-card">
+        <!-- Right 7 cols: Cohesive Warm-Surface Multi-Target Code Viewer -->
+        <section class="flex flex-col rounded-2xl border border-line bg-surface p-4 shadow-card lg:col-span-7">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap gap-1.5">
+            <div class="flex flex-wrap gap-1">
               <button
-                v-for="tab in [
-                  { id: 'svg', label: '优化 SVG' },
-                  { id: 'vue', label: 'Vue 3' },
-                  { id: 'react', label: 'React TSX' },
-                  { id: 'android', label: 'Android XML' },
-                  { id: 'css', label: 'CSS URI' },
-                ]"
+                v-for="tab in codeTabs"
                 :key="tab.id"
-                class="rounded-lg border px-2.5 py-1 text-[12px] font-medium transition-colors"
+                class="rounded-lg border px-2.5 py-1 text-[11.5px] font-medium transition-colors"
                 :class="
                   outputTab === tab.id
                     ? 'border-accent/40 bg-accent-soft text-accent-ink'
-                    : 'border-line bg-surface-2 text-ink-2 hover:text-ink'
+                    : 'border-transparent bg-surface-2/60 text-ink-2 hover:bg-surface-2 hover:text-ink'
                 "
-                @click="outputTab = tab.id as typeof outputTab"
+                @click="outputTab = tab.id"
               >
                 {{ tab.label }}
               </button>
             </div>
+          </div>
 
-            <div class="flex items-center gap-1.5">
-              <button
-                :disabled="!outputCode"
-                class="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-[11.5px] font-medium text-white hover:opacity-90 disabled:opacity-45"
-                @click="copyText(outputCode, 'out')"
-              >
-                <Check v-if="copiedKey === 'out'" :size="12" />
-                <Copy v-else :size="12" />
-                {{ copiedKey === 'out' ? '已复制' : '复制' }}
-              </button>
-              <button
-                :disabled="!outputCode"
-                class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[11.5px] text-ink-2 hover:border-accent/40 hover:text-accent-ink disabled:opacity-45"
-                @click="downloadOutput"
-              >
-                <Download :size="12" />
-                下载
-              </button>
+          <div class="flex flex-1 flex-col overflow-hidden rounded-xl border border-line bg-surface-2">
+            <div class="flex items-center justify-between border-b border-line bg-surface/60 px-3.5 py-2 text-[11.5px]">
+              <div class="flex items-center gap-2 font-mono">
+                <Code2 :size="13" class="text-accent" />
+                <span class="font-semibold text-ink">{{ outputFilename }}</span>
+                <span v-if="outputLineCount" class="text-ink-3">· {{ outputLineCount }} 行</span>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button
+                  :disabled="!outputCode"
+                  class="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-[11px] font-medium text-white hover:opacity-90 disabled:opacity-40"
+                  @click="copyText(outputCode, 'out')"
+                >
+                  <Check v-if="copiedKey === 'out'" :size="12" />
+                  <Copy v-else :size="12" />
+                  {{ copiedKey === 'out' ? '已复制' : '复制' }}
+                </button>
+                <button
+                  :disabled="!outputCode"
+                  class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] text-ink-2 hover:border-accent/40 hover:text-accent-ink disabled:opacity-40"
+                  @click="downloadOutputCode"
+                >
+                  <Download :size="12" />
+                  下载
+                </button>
+              </div>
             </div>
-          </div>
 
-          <div
-            v-if="outputTab === 'vue' || outputTab === 'react'"
-            class="mb-2.5 flex items-center gap-2 text-[12px]"
-          >
-            <Code2 :size="13" class="text-ink-3" />
-            <span class="text-ink-2">组件名</span>
-            <input
-              v-model="state.componentName"
-              class="w-44 rounded-lg border border-line bg-surface-2 px-2.5 py-1 font-mono text-[12px] text-ink outline-none focus:border-accent/50"
-              placeholder="DevIcon"
-            />
-          </div>
-
-          <pre
-            v-if="outputCode"
-            class="max-h-72 overflow-auto whitespace-pre-wrap break-all rounded-xl border border-line bg-surface-2 p-3 font-mono text-[11.5px] leading-relaxed text-ink"
-          >{{ outputCode }}</pre>
-          <div
-            v-else
-            class="flex h-36 flex-col items-center justify-center rounded-xl border border-dashed border-line bg-surface-2/40 text-[12.5px] text-ink-3"
-          >
-            <FileCode2 :size="20" class="mb-1 opacity-40" />
-            输入有效 SVG 后自动生成目标代码
+            <pre
+              v-if="outputCode"
+              class="max-h-[340px] flex-1 overflow-auto whitespace-pre p-3.5 font-mono text-[12px] leading-relaxed text-ink"
+            >{{ outputCode }}</pre>
+            <div
+              v-else
+              class="flex h-56 flex-col items-center justify-center text-[12.5px] text-ink-3"
+            >
+              <FileCode2 :size="20" class="mb-1 opacity-45" />
+              输入有效 SVG 后自动生成目标代码
+            </div>
           </div>
         </section>
       </div>
@@ -471,13 +747,13 @@ async function downloadPng() {
 </template>
 
 <style scoped>
-.svg-checkerboard {
-  background-color: #f8fafc;
+.svg-warm-checker {
+  background-color: #faf8f5;
   background-image:
-    linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
-    linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
-    linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+    linear-gradient(45deg, #eeebe5 25%, transparent 25%),
+    linear-gradient(-45deg, #eeebe5 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #eeebe5 75%),
+    linear-gradient(-45deg, transparent 75%, #eeebe5 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
 }

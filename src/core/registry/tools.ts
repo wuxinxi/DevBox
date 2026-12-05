@@ -79,11 +79,11 @@ export const tools: ToolMeta[] = [
   },
   {
     id: 'svg',
-    name: 'SVG 预览与压缩',
+    name: 'SVG 预览与多端导出',
     category: 'encoding',
     icon: PenTool,
-    keywords: ['svg', 'vector', 'icon', 'compress', 'optimize', 'vue', 'react', 'tsx', 'android', 'drawable', 'png', '矢量', '图标', '压缩', '组件'],
-    description: '100% 本地 SVG 预览、去冗余压缩与 currentColor 改色，一键转 Vue 3 / React TSX / Android VectorDrawable XML / CSS Data URI 及多倍 PNG 导出。',
+    keywords: ['svg', 'vector', 'icon', 'compress', 'optimize', 'compose', 'imagevector', 'swiftui', 'xcode', 'imageset', 'android', 'drawable', 'vue', 'react', 'tsx', 'png', '矢量', '图标', '压缩', '组件', '切图'],
+    description: 'SVG 预览、压缩与移动端资源工作台：一键生成 Compose ImageVector、SwiftUI Shape、Android Drawable 多密度 ZIP、Xcode .imageset 与 Vue/React 组件。',
     component: () => import('@/tools/encoding/SvgTool.vue'),
   },
   {

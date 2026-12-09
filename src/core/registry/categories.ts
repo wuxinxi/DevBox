@@ -41,7 +41,7 @@ export const categories: CategoryMeta[] = [
   {
     id: 'hash',
     name: '哈希加密',
-    tagline: 'MD5 · SHA · AES · HMAC · JWT',
+    tagline: 'MD5 · SHA · AES · JWT · X.509 / JWK',
     icon: Fingerprint,
     color: 'var(--rose)',
     soft: 'var(--rose-soft)',

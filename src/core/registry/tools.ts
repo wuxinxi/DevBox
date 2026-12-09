@@ -36,6 +36,7 @@ import {
   Layers,
   Gauge,
   PenTool,
+  FileKey2,
 } from 'lucide-vue-next'
 import type { ToolMeta } from './types'
 import { categories } from './categories'
@@ -316,8 +317,8 @@ export const tools: ToolMeta[] = [
     name: 'cURL 解析与调试',
     category: 'network',
     icon: TerminalSquare,
-    keywords: ['curl', 'http', 'fetch', 'axios', 'python', 'requests', 'go', 'api', 'header', 'cookie', 'postman', '请求', '接口', '调试', '抓包'],
-    description: '解析 Chrome / Postman 复制的 cURL，支持浏览器直连试发请求查看响应，并一键生成 fetch / axios / Python / Go 代码。',
+    keywords: ['curl', 'http', 'raw', 'charles', 'burp', 'proxyman', 'fetch', 'axios', 'okhttp', 'kotlin', 'swift', 'python', 'requests', 'go', 'api', 'header', 'cookie', 'jwt', 'postman', '请求', '接口', '调试', '抓包', '报文', '去噪', '脱敏'],
+    description: 'cURL ↔ HTTP 原始报文双向互转与可视化请求工作台：支持一键去噪脱敏、JWT/Basic 自动解码、8 种语言代码生成、浏览器直连试发与本地历史。',
     component: () => import('@/tools/network/CurlTool.vue'),
   },
   {
@@ -337,6 +338,15 @@ export const tools: ToolMeta[] = [
     keywords: ['aes', 'gcm', 'hmac', 'encrypt', 'decrypt', 'sign', 'verify', 'webhook', 'sha256', '加密', '解密', '签名', '验签'],
     description: '纯本地 Web Crypto：AES-256-GCM 认证加解密（PBKDF2 密钥派生 + AAD）与 HMAC-SHA256/384/512 签名校验。',
     component: () => import('@/tools/hash/CryptoTool.vue'),
+  },
+  {
+    id: 'cert',
+    name: 'X.509 证书 / PEM / JWK',
+    category: 'hash',
+    icon: FileKey2,
+    keywords: ['x509', 'x.509', 'cert', 'certificate', 'pem', 'der', 'csr', 'jwk', 'jwks', 'ssl', 'tls', 'https', 'asn1', 'asn.1', 'spki', 'pkcs8', 'pkcs1', 'san', 'kid', '证书', '公钥', '私钥', '证书链', '指纹', '配对'],
+    description: '100% 离线解析 X.509 证书链与 CSR（SAN/有效期/指纹/ASN.1 原始树），支持 PEM ↔ JWK/JWKS 双向互转与证书私钥配对校验。',
+    component: () => import('@/tools/hash/CertTool.vue'),
   },
   {
     id: 'apk',

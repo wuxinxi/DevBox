@@ -40,6 +40,7 @@ import {
   Bot,
   Shapes,
   Radio,
+  FileSearch,
 } from 'lucide-vue-next'
 import type { ToolMeta } from './types'
 import { categories } from './categories'
@@ -368,6 +369,15 @@ export const tools: ToolMeta[] = [
     keywords: ['x509', 'x.509', 'cert', 'certificate', 'pem', 'der', 'csr', 'jwk', 'jwks', 'ssl', 'tls', 'https', 'asn1', 'asn.1', 'spki', 'pkcs8', 'pkcs1', 'san', 'kid', '证书', '公钥', '私钥', '证书链', '指纹', '配对'],
     description: '100% 离线解析 X.509 证书链与 CSR（SAN/有效期/指纹/ASN.1 原始树），支持 PEM ↔ JWK/JWKS 双向互转与证书私钥配对校验。',
     component: () => import('@/tools/hash/CertTool.vue'),
+  },
+  {
+    id: 'r8-retrace',
+    name: 'R8 混淆映射反解',
+    category: 'mobile',
+    icon: FileSearch,
+    keywords: ['r8', 'proguard', 'retrace', 'mapping', 'mapping.txt', 'android', 'crash', 'stacktrace', 'obfuscate', 'inline', 'sourcefile', 'bugly', 'crashlytics', '混淆', '反混淆', '反解', '堆栈', '崩溃', '还原', '映射'],
+    description: '100% 离线 R8 / ProGuard mapping.txt 反解台（专为 50MB–150MB 大文件做 Web Worker 惰性索引，支持 .gz/.zip）：还原崩溃堆栈、展开 R8 内联帧与 SourceFile、支持映射表正反双向检索。',
+    component: () => import('@/tools/mobile/R8RetraceTool.vue'),
   },
   {
     id: 'apk',

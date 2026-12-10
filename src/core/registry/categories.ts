@@ -77,7 +77,7 @@ export const categories: CategoryMeta[] = [
   {
     id: 'mobile',
     name: '移动开发',
-    tagline: 'APK 分析 · Compose 重组 · 卡顿与 ANR',
+    tagline: 'R8 混淆反解 · APK 分析 · Compose · ANR',
     icon: Smartphone,
     color: 'var(--teal)',
     soft: 'var(--teal-soft)',

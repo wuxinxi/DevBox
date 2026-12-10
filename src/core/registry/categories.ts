@@ -59,7 +59,7 @@ export const categories: CategoryMeta[] = [
   {
     id: 'color',
     name: '颜色',
-    tagline: 'HEX · RGB · HSL · 色阶',
+    tagline: '多端色值 · 透明度速算 · 截图取色',
     icon: Palette,
     color: 'var(--pink)',
     soft: 'var(--pink-soft)',

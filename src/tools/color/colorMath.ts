@@ -203,20 +203,63 @@ export function formatOklch(r: number, g: number, b: number, a = 1): string {
   return a < 0.999 ? `oklch(${base} / ${Math.round(a * 100)}%)` : `oklch(${base})`
 }
 
-export function parseColor(raw: string): Rgba | null {
+export type Hex8Order = 'rgba' | 'argb'
+
+export function parseColor(raw: string, hex8Order: Hex8Order = 'rgba'): Rgba | null {
   const s = raw.trim().toLowerCase()
   if (!s) return null
 
-  // HEX 3 / 4 / 6 / 8
-  let m = s.match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/)
+  // Compose / Flutter Color(0xAARRGGBB) or 0xAARRGGBB / 0xRRGGBB
+  let m = s.match(/^(?:color\(\s*)?0x([0-9a-f]{6}|[0-9a-f]{8})(?:l)?(?:\s*\))?(?:\.toint\(\))?$/)
   if (m) {
-    let h = m[1]!
-    if (h.length <= 4) h = [...h].map((c) => c + c).join('')
+    const h = m[1]!
+    if (h.length === 8) {
+      return {
+        a: Math.round((parseInt(h.slice(0, 2), 16) / 255) * 1000) / 1000,
+        r: parseInt(h.slice(2, 4), 16),
+        g: parseInt(h.slice(4, 6), 16),
+        b: parseInt(h.slice(6, 8), 16),
+      }
+    }
     return {
       r: parseInt(h.slice(0, 2), 16),
       g: parseInt(h.slice(2, 4), 16),
       b: parseInt(h.slice(4, 6), 16),
-      a: h.length >= 8 ? Math.round((parseInt(h.slice(6, 8), 16) / 255) * 100) / 100 : 1,
+      a: 1,
+    }
+  }
+
+  // SwiftUI / UIKit: Color(red: 1.0, green: 0.3, blue: 0.0) / UIColor(red:..., green:..., blue:..., alpha:...)
+  m = s.match(
+    /^(?:ui)?color\(\s*red:\s*([\d.]+)\s*,\s*green:\s*([\d.]+)\s*,\s*blue:\s*([\d.]+)(?:\s*,\s*(?:alpha|opacity):\s*([\d.]+))?\s*\)(?:\.opacity\(\s*([\d.]+)\s*\))?$/,
+  )
+  if (m) {
+    const r = clamp(Math.round(+m[1]! * 255), 0, 255)
+    const g = clamp(Math.round(+m[2]! * 255), 0, 255)
+    const b = clamp(Math.round(+m[3]! * 255), 0, 255)
+    const aRaw = m[4] ?? m[5]
+    const a = aRaw !== undefined ? clamp(parseFloat(aRaw), 0, 1) : 1
+    return { r, g, b, a }
+  }
+
+  // HEX 3 / 4 / 6 / 8
+  m = s.match(/^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/)
+  if (m) {
+    let h = m[1]!
+    if (h.length <= 4) h = [...h].map((c) => c + c).join('')
+    if (h.length === 8 && hex8Order === 'argb') {
+      return {
+        a: Math.round((parseInt(h.slice(0, 2), 16) / 255) * 1000) / 1000,
+        r: parseInt(h.slice(2, 4), 16),
+        g: parseInt(h.slice(4, 6), 16),
+        b: parseInt(h.slice(6, 8), 16),
+      }
+    }
+    return {
+      r: parseInt(h.slice(0, 2), 16),
+      g: parseInt(h.slice(2, 4), 16),
+      b: parseInt(h.slice(4, 6), 16),
+      a: h.length >= 8 ? Math.round((parseInt(h.slice(6, 8), 16) / 255) * 1000) / 1000 : 1,
     }
   }
 
@@ -417,4 +460,238 @@ export function randomPleasingColor(): string {
   const c = 0.14 + Math.random() * 0.09
   const [r, g, b] = oklchToRgb(l, c, h)
   return toHex(r, g, b)
+}
+
+// ---------------------------------------------------------------------------
+// Multi-platform color code formatters & Alpha Hex calculator
+// ---------------------------------------------------------------------------
+
+export function alphaPctToHex(pct: number): string {
+  return clamp(Math.round((clamp(pct, 0, 100) / 100) * 255), 0, 255)
+    .toString(16)
+    .padStart(2, '0')
+    .toUpperCase()
+}
+
+export type AlphaCopyMode = 'css-hex8' | 'android-argb' | 'compose' | 'hex-only'
+
+export function formatColorWithAlphaPct(rgba: Rgba, pct: number, mode: AlphaCopyMode): string {
+  const rr = clamp(Math.round(rgba.r), 0, 255).toString(16).padStart(2, '0')
+  const gg = clamp(Math.round(rgba.g), 0, 255).toString(16).padStart(2, '0')
+  const bb = clamp(Math.round(rgba.b), 0, 255).toString(16).padStart(2, '0')
+  const aa = alphaPctToHex(pct)
+  const rgbLower = `${rr}${gg}${bb}`
+  const rgbUpper = rgbLower.toUpperCase()
+
+  switch (mode) {
+    case 'css-hex8':
+      return `#${rgbLower}${aa.toLowerCase()}`
+    case 'android-argb':
+      return `#${aa}${rgbUpper}`
+    case 'compose':
+      return `Color(0x${aa}${rgbUpper})`
+    case 'hex-only':
+      return aa
+  }
+}
+
+export interface PlatformSnippet {
+  id: string
+  label: string
+  value: string
+  hint?: string
+}
+
+export interface PlatformSnippetGroup {
+  group: string
+  tag: string
+  items: PlatformSnippet[]
+}
+
+export function buildPlatformSnippets(rgba: Rgba): PlatformSnippetGroup[] {
+  const { r, g, b, a } = rgba
+  const [h, s, l] = rgbToHsl(r, g, b)
+  const rr = clamp(Math.round(r), 0, 255).toString(16).padStart(2, '0')
+  const gg = clamp(Math.round(g), 0, 255).toString(16).padStart(2, '0')
+  const bb = clamp(Math.round(b), 0, 255).toString(16).padStart(2, '0')
+  const aa = clamp(Math.round(a * 255), 0, 255).toString(16).padStart(2, '0')
+  const rgbLower = `${rr}${gg}${bb}`
+  const rgbUpper = rgbLower.toUpperCase()
+  const aaUpper = aa.toUpperCase()
+  const alphaPct = Math.round(a * 100)
+  const hasAlpha = a < 0.999
+
+  const rf = (r / 255).toFixed(3)
+  const gf = (g / 255).toFixed(3)
+  const bf = (b / 255).toFixed(3)
+  const af = a.toFixed(2)
+  const nearestTw = findNearestTailwind(r, g, b)
+
+  return [
+    {
+      group: 'Web / CSS',
+      tag: 'RGBA 顺序',
+      items: [
+        { id: 'web-hex', label: 'HEX', value: `#${rgbLower}` },
+        { id: 'web-hex8', label: 'HEX8 (CSS)', value: `#${rgbLower}${aa}`, hint: 'RRGGBBAA' },
+        {
+          id: 'web-rgb',
+          label: hasAlpha ? 'RGBA' : 'RGB',
+          value: hasAlpha ? `rgb(${r} ${g} ${b} / ${alphaPct}%)` : `rgb(${r}, ${g}, ${b})`,
+        },
+        {
+          id: 'web-hsl',
+          label: hasAlpha ? 'HSLA' : 'HSL',
+          value: hasAlpha ? `hsl(${h} ${s}% ${l}% / ${alphaPct}%)` : `hsl(${h}, ${s}%, ${l}%)`,
+        },
+        { id: 'web-oklch', label: 'OKLCH', value: formatOklch(r, g, b, a) },
+        { id: 'web-tw', label: 'Tailwind 近似', value: nearestTw, hint: `bg-${nearestTw}` },
+      ],
+    },
+    {
+      group: 'Android / Flutter',
+      tag: 'ARGB 顺序',
+      items: [
+        { id: 'and-compose', label: 'Compose', value: `Color(0x${aaUpper}${rgbUpper})` },
+        { id: 'and-xml', label: 'Android XML', value: `#${aaUpper}${rgbUpper}`, hint: 'AARRGGBB' },
+        { id: 'and-int', label: 'Kotlin Int', value: `0x${aaUpper}${rgbUpper}.toInt()` },
+        { id: 'and-flutter', label: 'Flutter', value: `Color(0x${aaUpper}${rgbUpper})` },
+      ],
+    },
+    {
+      group: 'iOS / Swift',
+      tag: '0.0 – 1.0',
+      items: [
+        {
+          id: 'ios-swiftui',
+          label: 'SwiftUI',
+          value: hasAlpha
+            ? `Color(red: ${rf}, green: ${gf}, blue: ${bf}).opacity(${af})`
+            : `Color(red: ${rf}, green: ${gf}, blue: ${bf})`,
+        },
+        {
+          id: 'ios-uicolor',
+          label: 'UIColor',
+          value: `UIColor(red: ${rf}, green: ${gf}, blue: ${bf}, alpha: ${af})`,
+        },
+      ],
+    },
+  ]
+}
+
+// ---------------------------------------------------------------------------
+// Dominant Color Extraction from ImageData (Pure TS K-Means++)
+// ---------------------------------------------------------------------------
+
+export interface ExtractedColor {
+  r: number
+  g: number
+  b: number
+  hex: string
+  ratio: number // 0..100 percentage
+}
+
+export function extractDominantColors(imageData: ImageData, k = 8): ExtractedColor[] {
+  const { data, width, height } = imageData
+  const totalPixels = width * height
+  // Sample up to ~8000 pixels for instant <10ms clustering
+  const stride = Math.max(1, Math.floor(totalPixels / 8000))
+  const samples: [number, number, number][] = []
+
+  for (let i = 0; i < totalPixels; i += stride) {
+    const off = i * 4
+    const a = data[off + 3]!
+    if (a < 128) continue
+    samples.push([data[off]!, data[off + 1]!, data[off + 2]!])
+  }
+
+  if (samples.length === 0) return []
+  const clusterCount = Math.min(k, samples.length)
+
+  // Deterministic K-Means++ initialization (seeded by farthest-point distance)
+  const centroids: [number, number, number][] = [samples[Math.floor(samples.length / 2)]!]
+  const distSq = (p: [number, number, number], q: [number, number, number]) => {
+    const dr = p[0] - q[0]
+    const dg = p[1] - q[1]
+    const db = p[2] - q[2]
+    return dr * dr + dg * dg + db * db
+  }
+
+  while (centroids.length < clusterCount) {
+    let farthestIdx = 0
+    let maxMinDist = -1
+    for (let i = 0; i < samples.length; i++) {
+      const p = samples[i]!
+      let minD = Infinity
+      for (const c of centroids) {
+        const d = distSq(p, c)
+        if (d < minD) minD = d
+      }
+      if (minD > maxMinDist) {
+        maxMinDist = minD
+        farthestIdx = i
+      }
+    }
+    if (maxMinDist <= 16) break
+    centroids.push([...samples[farthestIdx]!])
+  }
+
+  const counts = new Int32Array(centroids.length)
+  for (let iter = 0; iter < 8; iter++) {
+    const sumR = new Float64Array(centroids.length)
+    const sumG = new Float64Array(centroids.length)
+    const sumB = new Float64Array(centroids.length)
+    counts.fill(0)
+
+    for (let i = 0; i < samples.length; i++) {
+      const p = samples[i]!
+      let best = 0
+      let bestD = Infinity
+      for (let c = 0; c < centroids.length; c++) {
+        const d = distSq(p, centroids[c]!)
+        if (d < bestD) {
+          bestD = d
+          best = c
+        }
+      }
+      sumR[best]! += p[0]
+      sumG[best]! += p[1]
+      sumB[best]! += p[2]
+      counts[best]!++
+    }
+
+    for (let c = 0; c < centroids.length; c++) {
+      if (counts[c]! > 0) {
+        centroids[c] = [
+          Math.round(sumR[c]! / counts[c]!),
+          Math.round(sumG[c]! / counts[c]!),
+          Math.round(sumB[c]! / counts[c]!),
+        ]
+      }
+    }
+  }
+
+  const totalCount = counts.reduce((acc, v) => acc + v, 0) || 1
+  const raw: ExtractedColor[] = centroids
+    .map((c, idx) => ({
+      r: c[0],
+      g: c[1],
+      b: c[2],
+      hex: toHex(c[0], c[1], c[2]),
+      ratio: (counts[idx]! / totalCount) * 100,
+    }))
+    .filter((c) => c.ratio > 0.3)
+    .sort((a, b) => b.ratio - a.ratio)
+
+  // Deduplicate very similar hex results
+  const merged: ExtractedColor[] = []
+  for (const item of raw) {
+    const dup = merged.find((m) => distSq([m.r, m.g, m.b], [item.r, item.g, item.b]) < 320)
+    if (dup) {
+      dup.ratio += item.ratio
+    } else {
+      merged.push({ ...item })
+    }
+  }
+  return merged.sort((a, b) => b.ratio - a.ratio).slice(0, k)
 }

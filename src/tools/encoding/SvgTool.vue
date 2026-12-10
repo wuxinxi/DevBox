@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import {
   AlertTriangle,
   Check,
@@ -9,15 +9,18 @@ import {
   FileArchive,
   FileCode2,
   Image as ImageIcon,
+  PanelRightOpen,
   SlidersHorizontal,
   Smartphone,
   Sparkles,
   Trash2,
   Upload,
+  X,
 } from 'lucide-vue-next'
 import ToolShell from '@/components/tool-kit/ToolShell.vue'
 import { getTool } from '@/core/registry/tools'
 import { usePersisted } from '@/core/composables/usePersisted'
+import { useToast } from '@/core/composables/useToast'
 import {
   SAMPLE_SVGS,
   exportSvgToPngBlob,
@@ -37,6 +40,7 @@ import {
 } from './svg/mobileExport'
 
 const tool = getTool('svg')!
+const { toast } = useToast()
 
 const state = usePersisted('tool:svg', {
   rawSvg: SAMPLE_SVGS[0].svg,
@@ -63,24 +67,77 @@ const copiedKey = ref('')
 const exportError = ref('')
 const busyExport = ref<'' | 'android-zip' | 'ios-zip' | 'png'>('')
 
+const drawerOpen = ref(false)
+const drawerTab = ref<'source' | 'code'>('source')
+
 const fileInputRef = ref<HTMLInputElement | null>(null)
+const sourceTextareaRef = ref<HTMLTextAreaElement | null>(null)
 
 const baseSizes = [24, 32, 48, 64]
 const tintSwatches = ['#111827', '#ea580c', '#0d9488', '#2563eb', '#e11d48', '#ffffff']
 
-function flashCopy(key: string) {
+function openDrawer(tab: 'source' | 'code' = 'source', focusSource = false) {
+  drawerTab.value = tab
+  drawerOpen.value = true
+  if (tab === 'source' && focusSource) {
+    void nextTick(() => {
+      sourceTextareaRef.value?.focus()
+    })
+  }
+}
+
+function closeDrawer() {
+  drawerOpen.value = false
+}
+
+function onKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && drawerOpen.value) {
+    closeDrawer()
+  }
+}
+
+function onGlobalPaste(e: ClipboardEvent) {
+  const active = document.activeElement
+  if (
+    active &&
+    (active.tagName === 'INPUT' ||
+      active.tagName === 'TEXTAREA' ||
+      (active as HTMLElement).isContentEditable)
+  ) {
+    return
+  }
+  const text = e.clipboardData?.getData('text/plain')?.trim() ?? ''
+  if (/<svg[\s>]/i.test(text)) {
+    e.preventDefault()
+    state.rawSvg = text
+    toast('已从剪贴板导入 SVG 源码')
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
+  window.addEventListener('paste', onGlobalPaste)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('paste', onGlobalPaste)
+})
+
+function flashCopy(key: string, msg = '已复制到剪贴板') {
   copiedKey.value = key
+  toast(msg)
   setTimeout(() => {
     if (copiedKey.value === key) copiedKey.value = ''
   }, 1500)
 }
 
-async function copyText(text: string, key: string) {
+async function copyText(text: string, key: string, msg = '已复制到剪贴板') {
   try {
     await navigator.clipboard.writeText(text)
-    flashCopy(key)
+    flashCopy(key, msg)
   } catch {
-    // ignore
+    toast('复制失败', 'error')
   }
 }
 
@@ -90,7 +147,7 @@ function triggerDownload(blob: Blob, filename: string) {
   a.href = url
   a.download = filename
   a.click()
-  URL.revokeObjectURL(url)
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 const pascalName = computed(() => toPascalCase(state.componentName))
@@ -142,12 +199,20 @@ const previewBoxStyle = computed(() => {
   }
   const m = result.value.meta
   if (previewZoom.value === 'fit') {
-    style.width = '180px'
-    style.height = '180px'
+    style.width = '210px'
+    style.height = '210px'
   } else {
     const mult = previewZoom.value === '1x' ? 1 : previewZoom.value === '2x' ? 2 : 4
-    style.width = `${Math.min(320, Math.max(20, Math.round(m.width * mult)))}px`
-    style.height = `${Math.min(320, Math.max(20, Math.round(m.height * mult)))}px`
+    style.width = `${Math.min(340, Math.max(20, Math.round(m.width * mult)))}px`
+    style.height = `${Math.min(340, Math.max(20, Math.round(m.height * mult)))}px`
+  }
+  return style
+})
+
+const miniPreviewStyle = computed(() => {
+  const style: Record<string, string> = { width: '36px', height: '36px' }
+  if (state.useCurrentColor) {
+    style.color = previewTint.value
   }
   return style
 })
@@ -162,6 +227,7 @@ async function handleFile(file: File) {
   state.rawSvg = text
   const baseName = file.name.replace(/\.svg$/i, '')
   if (baseName) state.componentName = baseName
+  toast(`已载入 ${file.name}`)
 }
 
 function onFileChange(e: Event) {
@@ -331,6 +397,24 @@ const codeTabs = [
             <Sparkles v-if="s.id === 'figma'" :size="11" />
             {{ s.label }}
           </button>
+
+          <div class="mx-0.5 h-4 w-px bg-line" />
+
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-accent/40 bg-accent-soft px-3 py-1.5 text-[0.75rem] font-medium text-accent-ink transition-colors hover:bg-accent/15"
+            @click="openDrawer('source', true)"
+          >
+            <PanelRightOpen :size="14" />
+            源码与代码
+            <span
+              v-if="result.meta.valid"
+              class="rounded-full bg-surface/80 px-1.5 py-0.5 font-mono text-[0.625rem] text-ink-2"
+            >
+              {{ formatBytes(result.meta.optimizedBytes) }}
+            </span>
+          </button>
+
           <button
             v-if="state.rawSvg"
             class="rounded-lg border border-line bg-surface-2 p-1.5 text-ink-3 hover:border-rose/40 hover:text-rose"
@@ -342,17 +426,17 @@ const codeTabs = [
         </div>
       </section>
 
-      <!-- ==================== HERO ROW: PREVIEW + CLEAN EXPORT PANEL ==================== -->
+      <!-- ==================== MAIN STAGE: LARGE PREVIEW + ASSET EXPORT ==================== -->
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <!-- Left 7 cols: Warm Paper Preview Stage -->
+        <!-- Left 7 cols: Spacious Preview Stage -->
         <section
-          class="flex flex-col overflow-hidden rounded-2xl border bg-surface shadow-card transition-colors lg:col-span-7 lg:h-[368px]"
+          class="flex flex-col overflow-hidden rounded-2xl border bg-surface shadow-card transition-colors lg:col-span-7 lg:min-h-[480px]"
           :class="isDragging ? 'border-accent ring-2 ring-accent/20' : 'border-line'"
           @dragover.prevent="isDragging = true"
           @dragleave.prevent="isDragging = false"
           @drop.prevent="onDropFile"
         >
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
             <div class="flex items-center gap-2">
               <div class="flex rounded-lg border border-line bg-surface-2 p-0.5 text-[0.6875rem]">
                 <button
@@ -401,7 +485,7 @@ const codeTabs = [
           </div>
 
           <div
-            class="flex min-h-[260px] flex-1 items-center justify-center overflow-auto p-6"
+            class="flex min-h-[340px] flex-1 items-center justify-center p-8"
             :class="
               previewBg === 'checker'
                 ? 'svg-warm-checker'
@@ -410,12 +494,29 @@ const codeTabs = [
                   : 'bg-white'
             "
           >
-            <div v-if="!state.rawSvg.trim()" class="text-center text-[0.8125rem] text-ink-3">
-              拖入 .svg 文件或粘贴源码即可实时预览
+            <div v-if="!state.rawSvg.trim()" class="flex flex-col items-center gap-3 text-center">
+              <p class="text-[0.8438rem] text-ink-3">
+                拖入 .svg 文件、按 <kbd class="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[0.7188rem] text-ink-2">⌘/Ctrl+V</kbd> 直接粘贴 SVG，或点击编辑源码
+              </p>
+              <button
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-accent/40 bg-accent-soft px-3.5 py-2 text-[0.7813rem] font-medium text-accent-ink hover:bg-accent/15"
+                @click="openDrawer('source', true)"
+              >
+                <Code2 :size="14" />
+                打开源码侧边栏
+              </button>
             </div>
             <div v-else-if="!result.meta.valid" class="max-w-xs text-center text-[0.7813rem] text-rose">
-              <AlertTriangle :size="22" class="mx-auto mb-1.5" />
-              {{ result.meta.error }}
+              <AlertTriangle :size="24" class="mx-auto mb-2" />
+              <p>{{ result.meta.error }}</p>
+              <button
+                type="button"
+                class="mt-3 inline-flex items-center gap-1 rounded-lg border border-rose/40 bg-rose/10 px-3 py-1.5 text-[0.75rem] font-medium text-rose hover:bg-rose/15"
+                @click="openDrawer('source', true)"
+              >
+                去源码侧边栏修复
+              </button>
             </div>
             <div
               v-else
@@ -427,12 +528,12 @@ const codeTabs = [
 
           <div
             v-if="result.meta.valid"
-            class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2 font-mono text-[0.6875rem]"
+            class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2.5 font-mono text-[0.6875rem]"
           >
             <span class="text-ink-3">
               {{ result.meta.nodeCount }} 节点 · {{ result.meta.pathCount }} 图形 · {{ Math.round(result.meta.width) }}×{{ Math.round(result.meta.height) }}
             </span>
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-2">
               <span class="text-ink-3">{{ formatBytes(result.meta.rawBytes) }} →</span>
               <span class="font-semibold text-ink">{{ formatBytes(result.meta.optimizedBytes) }}</span>
               <span
@@ -441,12 +542,20 @@ const codeTabs = [
               >
                 {{ result.meta.savedPercent > 0 ? `-${result.meta.savedPercent}%` : '已最简' }}
               </span>
+              <button
+                type="button"
+                class="ml-1 inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-0.5 text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
+                @click="openDrawer('source', true)"
+              >
+                <SlidersHorizontal :size="11" />
+                清洗 / 源码
+              </button>
             </div>
           </div>
         </section>
 
-        <!-- Right 5 cols: Unified Cohesive Asset Export Card (locked height to prevent tab switch jump) -->
-        <section class="flex min-h-[360px] flex-col rounded-2xl border border-line bg-surface p-4 shadow-card lg:col-span-5 lg:h-[368px]">
+        <!-- Right 5 cols: Unified Asset Export Card -->
+        <section class="flex flex-col rounded-2xl border border-line bg-surface p-4 shadow-card lg:col-span-5 lg:min-h-[480px]">
           <!-- Platform Segmented Tabs -->
           <div class="flex shrink-0 items-center justify-between gap-2 border-b border-line pb-3">
             <h3 class="flex items-center gap-1.5 font-display text-[0.875rem] font-bold text-ink">
@@ -620,129 +729,286 @@ const codeTabs = [
           >
             {{ exportError }}
           </p>
-          <p v-else class="mt-3 shrink-0 border-t border-line pt-2.5 font-mono text-[0.6875rem] text-ink-3">
-            提示：下方代码区可直接复制 Compose ImageVector / SwiftUI Shape 源码
-          </p>
-        </section>
-      </div>
 
-      <!-- ==================== LOWER WORKBENCH: UNIFIED SOURCE & OUTPUT ==================== -->
-      <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <!-- Left 5 cols: Source + Optimize Chips -->
-        <section class="flex flex-col rounded-2xl border border-line bg-surface p-4 shadow-card lg:col-span-5">
-          <div class="mb-2.5 flex items-center justify-between">
-            <h3 class="flex items-center gap-1.5 font-display text-[0.8438rem] font-bold text-ink">
-              <SlidersHorizontal :size="14" class="text-accent" />
-              SVG 源码与清洗
-            </h3>
-            <div class="flex items-center gap-1 text-[0.6875rem]">
-              <span class="text-ink-3">精度</span>
-              <button
-                v-for="p in [1, 2, 3, 4]"
-                :key="p"
-                class="rounded border px-1.5 py-0.5 font-mono text-[0.6875rem] transition-colors"
-                :class="
-                  state.precision === p
-                    ? 'border-accent/50 bg-accent-soft text-accent-ink'
-                    : 'border-line bg-surface-2 text-ink-3 hover:text-ink'
-                "
-                @click="state.precision = p"
-              >
-                {{ p }}位
-              </button>
-            </div>
-          </div>
-
-          <div class="mb-3 flex flex-wrap gap-1.5">
+          <!-- Quick Drawer Triggers for Source & Target Code -->
+          <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">
             <button
-              v-for="chip in optChips"
-              :key="chip.key"
-              class="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[0.7188rem] font-medium transition-colors"
-              :class="
-                state[chip.key]
-                  ? 'border-accent/40 bg-accent-soft text-accent-ink'
-                  : 'border-line bg-surface-2 text-ink-3 hover:text-ink'
-              "
-              @click="state[chip.key] = !state[chip.key]"
+              type="button"
+              class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-2/70 px-3 py-2 text-[0.75rem] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
+              @click="openDrawer('source', true)"
             >
-              <Check v-if="state[chip.key]" :size="11" />
-              {{ chip.label }}
+              <SlidersHorizontal :size="13" />
+              编辑 SVG 源码
             </button>
-          </div>
-
-          <textarea
-            v-model="state.rawSvg"
-            rows="13"
-            spellcheck="false"
-            class="w-full flex-1 resize-y rounded-xl border border-line bg-surface-2 p-3 font-mono text-[0.7188rem] leading-relaxed text-ink outline-none placeholder:text-ink-3 focus:border-accent/50"
-            placeholder="粘贴 SVG 源码，或直接将 .svg 文件拖到上方预览区…"
-          />
-        </section>
-
-        <!-- Right 7 cols: Cohesive Warm-Surface Multi-Target Code Viewer -->
-        <section class="flex flex-col rounded-2xl border border-line bg-surface p-4 shadow-card lg:col-span-7">
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap gap-1">
-              <button
-                v-for="tab in codeTabs"
-                :key="tab.id"
-                class="rounded-lg border px-2.5 py-1 text-[0.7188rem] font-medium transition-colors"
-                :class="
-                  outputTab === tab.id
-                    ? 'border-accent/40 bg-accent-soft text-accent-ink'
-                    : 'border-transparent bg-surface-2/60 text-ink-2 hover:bg-surface-2 hover:text-ink'
-                "
-                @click="outputTab = tab.id"
-              >
-                {{ tab.label }}
-              </button>
-            </div>
-          </div>
-
-          <div class="flex flex-1 flex-col overflow-hidden rounded-xl border border-line bg-surface-2">
-            <div class="flex items-center justify-between border-b border-line bg-surface/60 px-3.5 py-2 text-[0.7188rem]">
-              <div class="flex items-center gap-2 font-mono">
-                <Code2 :size="13" class="text-accent" />
-                <span class="font-semibold text-ink">{{ outputFilename }}</span>
-                <span v-if="outputLineCount" class="text-ink-3">· {{ outputLineCount }} 行</span>
-              </div>
-
-              <div class="flex items-center gap-1.5">
-                <button
-                  :disabled="!outputCode"
-                  class="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-[0.6875rem] font-medium text-white hover:opacity-90 disabled:opacity-40"
-                  @click="copyText(outputCode, 'out')"
-                >
-                  <Check v-if="copiedKey === 'out'" :size="12" />
-                  <Copy v-else :size="12" />
-                  {{ copiedKey === 'out' ? '已复制' : '复制' }}
-                </button>
-                <button
-                  :disabled="!outputCode"
-                  class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.6875rem] text-ink-2 hover:border-accent/40 hover:text-accent-ink disabled:opacity-40"
-                  @click="downloadOutputCode"
-                >
-                  <Download :size="12" />
-                  下载
-                </button>
-              </div>
-            </div>
-
-            <pre
-              v-if="outputCode"
-              class="max-h-[340px] flex-1 overflow-auto whitespace-pre p-3.5 font-mono text-[0.75rem] leading-relaxed text-ink"
-            >{{ outputCode }}</pre>
-            <div
-              v-else
-              class="flex h-56 flex-col items-center justify-center text-[0.7813rem] text-ink-3"
+            <button
+              type="button"
+              class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-accent/35 bg-accent-soft/70 px-3 py-2 text-[0.75rem] font-medium text-accent-ink transition-colors hover:bg-accent/15"
+              @click="openDrawer('code')"
             >
-              <FileCode2 :size="20" class="mb-1 opacity-45" />
-              输入有效 SVG 后自动生成目标代码
-            </div>
+              <Code2 :size="13" />
+              查看多端代码
+            </button>
           </div>
         </section>
       </div>
     </div>
+
+    <!-- ==================== RIGHT SLIDE-OVER DRAWER: SOURCE & MULTI-TARGET CODE ==================== -->
+    <Teleport to="body">
+      <Transition name="svg-drawer-fade">
+        <div
+          v-if="drawerOpen"
+          class="fixed inset-0 z-50 flex justify-end bg-black/25 backdrop-blur-[1px]"
+          @click.self="closeDrawer"
+        >
+          <aside class="svg-drawer-panel flex h-full w-full max-w-[540px] flex-col border-l border-line bg-surface shadow-2xl">
+            <!-- Drawer Top Header -->
+            <div class="flex shrink-0 items-center justify-between gap-2 border-b border-line px-5 py-3.5">
+              <div class="flex items-center gap-2">
+                <Code2 :size="16" class="text-accent" />
+                <h2 class="font-display text-[0.9375rem] font-bold text-ink">
+                  SVG 源码与多端代码
+                </h2>
+              </div>
+              <button
+                type="button"
+                class="rounded-lg p-1.5 text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
+                title="关闭 (Esc)"
+                @click="closeDrawer"
+              >
+                <X :size="17" />
+              </button>
+            </div>
+
+            <!-- Compact Mini Live Preview Strip (Always visible while editing source) -->
+            <div class="flex shrink-0 items-center gap-3 border-b border-line/80 bg-surface-2/40 px-5 py-2.5">
+              <div
+                class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line"
+                :class="
+                  previewBg === 'checker'
+                    ? 'svg-warm-checker'
+                    : previewBg === 'dark'
+                      ? 'bg-neutral-900'
+                      : 'bg-white'
+                "
+              >
+                <AlertTriangle v-if="!result.meta.valid" :size="18" class="text-rose" />
+                <div
+                  v-else
+                  class="svg-preview-box flex items-center justify-center"
+                  :style="miniPreviewStyle"
+                  v-html="result.safePreviewSvg"
+                />
+              </div>
+
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="truncate font-mono text-[0.7813rem] font-semibold text-ink">
+                    {{ state.componentName || 'DevIcon' }}
+                  </span>
+                  <span
+                    v-if="result.meta.valid"
+                    class="rounded-full px-2 py-0.5 font-mono text-[0.625rem] font-semibold"
+                    :class="result.meta.savedPercent > 0 ? 'bg-accent-soft text-accent-ink' : 'bg-surface-2 text-ink-3'"
+                  >
+                    {{ result.meta.savedPercent > 0 ? `-${result.meta.savedPercent}%` : '已最简' }}
+                  </span>
+                </div>
+                <p v-if="!result.meta.valid" class="mt-0.5 truncate text-[0.6875rem] text-rose">
+                  {{ result.meta.error || '请输入有效的 SVG 源码' }}
+                </p>
+                <p v-else class="mt-0.5 truncate font-mono text-[0.6875rem] text-ink-3">
+                  {{ formatBytes(result.meta.rawBytes) }} → {{ formatBytes(result.meta.optimizedBytes) }} · {{ Math.round(result.meta.width) }}×{{ Math.round(result.meta.height) }}
+                </p>
+              </div>
+
+              <button
+                v-if="result.meta.valid"
+                type="button"
+                class="inline-flex shrink-0 items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[0.6875rem] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
+                @click="copyText(result.svg, 'mini-svg', '已复制优化后的 SVG')"
+              >
+                <Check v-if="copiedKey === 'mini-svg'" :size="12" class="text-accent" />
+                <Copy v-else :size="12" />
+                复制 SVG
+              </button>
+            </div>
+
+            <!-- Drawer Mode Tabs (Source vs Multi-Target Code) -->
+            <div class="flex shrink-0 border-b border-line px-5">
+              <button
+                type="button"
+                class="flex-1 border-b-2 py-2.5 text-center text-[0.8125rem] font-medium transition-colors"
+                :class="
+                  drawerTab === 'source'
+                    ? 'border-accent text-accent-ink'
+                    : 'border-transparent text-ink-2 hover:text-ink'
+                "
+                @click="drawerTab = 'source'"
+              >
+                SVG 源码与清洗
+              </button>
+              <button
+                type="button"
+                class="flex-1 border-b-2 py-2.5 text-center text-[0.8125rem] font-medium transition-colors"
+                :class="
+                  drawerTab === 'code'
+                    ? 'border-accent text-accent-ink'
+                    : 'border-transparent text-ink-2 hover:text-ink'
+                "
+                @click="drawerTab = 'code'"
+              >
+                多端目标代码
+              </button>
+            </div>
+
+            <!-- Single Clean Scrollable Body -->
+            <div class="flex-1 overflow-y-auto px-5 py-4">
+              <!-- TAB 1: SVG SOURCE & OPTIMIZATION -->
+              <div v-if="drawerTab === 'source'" class="space-y-4">
+                <div class="rounded-xl border border-line bg-surface-2/40 p-3">
+                  <div class="mb-2.5 flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-1.5 text-[0.75rem] font-semibold text-ink">
+                      <SlidersHorizontal :size="13" class="text-accent" />
+                      清洗与优化规则
+                    </span>
+                    <div class="flex items-center gap-1 text-[0.6875rem]">
+                      <span class="text-ink-3">坐标精度</span>
+                      <button
+                        v-for="p in [1, 2, 3, 4]"
+                        :key="p"
+                        class="rounded border px-1.5 py-0.5 font-mono text-[0.6875rem] transition-colors"
+                        :class="
+                          state.precision === p
+                            ? 'border-accent/50 bg-accent-soft text-accent-ink'
+                            : 'border-line bg-surface text-ink-3 hover:text-ink'
+                        "
+                        @click="state.precision = p"
+                      >
+                        {{ p }}位
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap gap-1.5">
+                    <button
+                      v-for="chip in optChips"
+                      :key="chip.key"
+                      class="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[0.7188rem] font-medium transition-colors"
+                      :class="
+                        state[chip.key]
+                          ? 'border-accent/40 bg-accent-soft text-accent-ink'
+                          : 'border-line bg-surface text-ink-3 hover:text-ink'
+                      "
+                      @click="state[chip.key] = !state[chip.key]"
+                    >
+                      <Check v-if="state[chip.key]" :size="11" />
+                      {{ chip.label }}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="mb-2 flex items-center justify-between">
+                    <span class="font-mono text-[0.7188rem] font-medium text-ink-2">原始 SVG 源码</span>
+                    <div class="flex items-center gap-1.5">
+                      <button
+                        v-if="state.rawSvg"
+                        type="button"
+                        class="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-0.5 text-[0.6875rem] text-ink-2 hover:text-ink"
+                        @click="copyText(state.rawSvg, 'raw', '已复制原始 SVG')"
+                      >
+                        <Check v-if="copiedKey === 'raw'" :size="11" class="text-accent" />
+                        <Copy v-else :size="11" />
+                        复制原码
+                      </button>
+                      <button
+                        v-if="state.rawSvg"
+                        type="button"
+                        class="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-0.5 text-[0.6875rem] text-ink-3 hover:border-rose/40 hover:text-rose"
+                        @click="state.rawSvg = ''"
+                      >
+                        <Trash2 :size="11" />
+                        清空
+                      </button>
+                    </div>
+                  </div>
+                  <textarea
+                    ref="sourceTextareaRef"
+                    v-model="state.rawSvg"
+                    rows="18"
+                    spellcheck="false"
+                    class="w-full resize-y rounded-xl border border-line bg-surface-2 p-3 font-mono text-[0.75rem] leading-relaxed text-ink outline-none placeholder:text-ink-3 focus:border-accent/50 focus:bg-surface"
+                    placeholder="粘贴 SVG 源码，顶部迷你预览区与主画布会实时同步渲染…"
+                  />
+                </div>
+              </div>
+
+              <!-- TAB 2: MULTI-TARGET EXPORT CODE -->
+              <div v-else class="space-y-3">
+                <div class="flex flex-wrap gap-1.5">
+                  <button
+                    v-for="tab in codeTabs"
+                    :key="tab.id"
+                    class="rounded-lg border px-2.5 py-1 text-[0.7188rem] font-medium transition-colors"
+                    :class="
+                      outputTab === tab.id
+                        ? 'border-accent/40 bg-accent-soft text-accent-ink'
+                        : 'border-line bg-surface-2/60 text-ink-2 hover:bg-surface-2 hover:text-ink'
+                    "
+                    @click="outputTab = tab.id"
+                  >
+                    {{ tab.label }}
+                  </button>
+                </div>
+
+                <div class="overflow-hidden rounded-xl border border-line bg-surface-2">
+                  <div class="flex items-center justify-between border-b border-line bg-surface/70 px-3.5 py-2 text-[0.7188rem]">
+                    <div class="flex items-center gap-2 font-mono">
+                      <Code2 :size="13" class="text-accent" />
+                      <span class="font-semibold text-ink">{{ outputFilename }}</span>
+                      <span v-if="outputLineCount" class="text-ink-3">· {{ outputLineCount }} 行</span>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                      <button
+                        :disabled="!outputCode"
+                        class="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-[0.6875rem] font-medium text-white hover:opacity-90 disabled:opacity-40"
+                        @click="copyText(outputCode, 'out', '已复制代码')"
+                      >
+                        <Check v-if="copiedKey === 'out'" :size="12" />
+                        <Copy v-else :size="12" />
+                        {{ copiedKey === 'out' ? '已复制' : '复制' }}
+                      </button>
+                      <button
+                        :disabled="!outputCode"
+                        class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.6875rem] text-ink-2 hover:border-accent/40 hover:text-accent-ink disabled:opacity-40"
+                        @click="downloadOutputCode"
+                      >
+                        <Download :size="12" />
+                        下载
+                      </button>
+                    </div>
+                  </div>
+
+                  <pre
+                    v-if="outputCode"
+                    class="overflow-x-auto whitespace-pre p-3.5 font-mono text-[0.75rem] leading-relaxed text-ink"
+                  >{{ outputCode }}</pre>
+                  <div
+                    v-else
+                    class="flex h-56 flex-col items-center justify-center text-[0.7813rem] text-ink-3"
+                  >
+                    <FileCode2 :size="20" class="mb-1 opacity-45" />
+                    输入有效 SVG 后自动生成目标代码
+                  </div>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </Transition>
+    </Teleport>
   </ToolShell>
 </template>
 
@@ -762,5 +1028,22 @@ const codeTabs = [
   width: 100%;
   height: 100%;
   display: block;
+}
+
+.svg-drawer-fade-enter-active,
+.svg-drawer-fade-leave-active {
+  transition: opacity 0.18s ease;
+}
+.svg-drawer-fade-enter-active .svg-drawer-panel,
+.svg-drawer-fade-leave-active .svg-drawer-panel {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.svg-drawer-fade-enter-from,
+.svg-drawer-fade-leave-to {
+  opacity: 0;
+}
+.svg-drawer-fade-enter-from .svg-drawer-panel,
+.svg-drawer-fade-leave-to .svg-drawer-panel {
+  transform: translateX(100%);
 }
 </style>

@@ -2,11 +2,9 @@
 import { computed, ref } from 'vue'
 import { Check, Code2, Contrast, Copy, Layers, Moon, Sparkles, Sun } from 'lucide-vue-next'
 import SegmentedControl from '@/components/tool-kit/SegmentedControl.vue'
-import CodeEditor from '@/components/tool-kit/CodeEditor.vue'
 import { toHex, type Rgba } from './colorMath'
 import {
   buildTintedShadow,
-  exportSemanticTheme,
   generateSemanticTheme,
   type SemanticExportFormat,
   type ShadowElevation,
@@ -16,26 +14,32 @@ import { useToast } from '@/core/composables/useToast'
 
 const props = defineProps<{
   rgba: Rgba
+  tintStrength: number
+  shadowElevation: ShadowElevation
+  exportFormat: SemanticExportFormat
+}>()
+
+const emit = defineEmits<{
+  'update:tintStrength': [value: number]
+  'update:shadowElevation': [value: ShadowElevation]
+  'open-export': []
 }>()
 
 const { toast } = useToast()
 
-const prefs = usePersisted('tool:color:semantic', {
-  tintStrength: 60,
+const prefs = usePersisted('tool:color:semantic:view', {
   previewMode: 'light' as 'light' | 'dark',
-  exportFormat: 'css' as SemanticExportFormat,
-  shadowElevation: 'md' as ShadowElevation,
 })
 
 const greyscalePreview = ref(false)
 const copied = ref('')
 
-const EXPORT_OPTS = [
-  { value: 'css', label: 'CSS 变量' },
-  { value: 'tailwind', label: 'Tailwind v4' },
-  { value: 'compose', label: 'Compose' },
-  { value: 'swiftui', label: 'SwiftUI' },
-]
+const EXPORT_LABELS: Record<SemanticExportFormat, string> = {
+  css: 'CSS 变量',
+  tailwind: 'Tailwind v4',
+  compose: 'Compose',
+  swiftui: 'SwiftUI',
+}
 
 const ELEVATION_OPTS = [
   { value: 'sm', label: 'SM 轻浮' },
@@ -43,16 +47,16 @@ const ELEVATION_OPTS = [
   { value: 'lg', label: 'LG 弹窗' },
 ]
 
+const elevationModel = computed({
+  get: () => props.shadowElevation,
+  set: (v: ShadowElevation) => emit('update:shadowElevation', v),
+})
+
 const brandHex = computed(() => toHex(props.rgba.r, props.rgba.g, props.rgba.b))
-const theme = computed(() => generateSemanticTheme(props.rgba, prefs.tintStrength))
+const theme = computed(() => generateSemanticTheme(props.rgba, props.tintStrength))
 const activeTokens = computed(() => (prefs.previewMode === 'dark' ? theme.value.dark : theme.value.light))
 const activePureGrey = computed(() => (prefs.previewMode === 'dark' ? theme.value.pureGreyDark : theme.value.pureGreyLight))
-const shadow = computed(() => buildTintedShadow(props.rgba, prefs.shadowElevation))
-const themeCode = computed(() => exportSemanticTheme(theme.value, prefs.exportFormat))
-
-const editorLang = computed<'text' | 'ts'>(() =>
-  prefs.exportFormat === 'compose' || prefs.exportFormat === 'swiftui' ? 'ts' : 'text',
-)
+const shadow = computed(() => buildTintedShadow(props.rgba, props.shadowElevation))
 
 const semanticSwatches = computed(() => {
   const t = activeTokens.value
@@ -110,14 +114,15 @@ async function copyText(text: string, key: string, label?: string) {
         <div class="flex items-center gap-2 border-l border-line pl-3">
           <span class="font-mono text-[0.7188rem] text-ink-2">中性灰微染</span>
           <input
-            v-model.number="prefs.tintStrength"
+            :value="props.tintStrength"
             type="range"
             min="0"
             max="100"
             step="5"
             class="h-1.5 w-28 accent-pink"
+            @input="emit('update:tintStrength', Number(($event.target as HTMLInputElement).value))"
           />
-          <span class="w-9 font-mono text-[0.7188rem] text-ink-3">{{ prefs.tintStrength }}%</span>
+          <span class="w-9 font-mono text-[0.7188rem] text-ink-3">{{ props.tintStrength }}%</span>
         </div>
       </div>
 
@@ -145,6 +150,15 @@ async function copyText(text: string, key: string, label?: string) {
           <Moon v-if="prefs.previewMode === 'dark'" :size="13" />
           <Sun v-else :size="13" />
           {{ prefs.previewMode === 'dark' ? '暗色模式（降饱和）' : '浅色模式' }}
+        </button>
+
+        <button
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-pink/35 bg-pink-soft px-3 py-1 text-[0.75rem] font-medium text-pink transition-colors hover:bg-pink/15"
+          @click="emit('open-export')"
+        >
+          <Code2 :size="13" />
+          导出主题代码
         </button>
       </div>
     </div>
@@ -266,7 +280,7 @@ async function copyText(text: string, key: string, label?: string) {
             :style="{ background: activeTokens.bgCanvas, borderColor: activeTokens.border }"
           >
             <span class="font-mono text-[0.6875rem] font-semibold uppercase tracking-wider" :style="{ color: activeTokens.textSecondary }">
-              品牌微染灰（{{ prefs.tintStrength }}%）
+              品牌微染灰（{{ props.tintStrength }}%）
             </span>
             <div
               class="mt-2 rounded-lg border p-2.5"
@@ -300,7 +314,7 @@ async function copyText(text: string, key: string, label?: string) {
             用环境色相深色替代发脏的纯黑阴影
           </span>
         </div>
-        <SegmentedControl v-model="prefs.shadowElevation" :options="ELEVATION_OPTS" />
+        <SegmentedControl v-model="elevationModel" :options="ELEVATION_OPTS" />
       </div>
 
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -332,49 +346,35 @@ async function copyText(text: string, key: string, label?: string) {
           </div>
         </div>
 
-        <!-- Multi-Platform Shadow Snippet -->
-        <div class="flex flex-col justify-between gap-2 rounded-xl border border-line/80 bg-surface-2/40 p-3.5 lg:col-span-6">
+        <!-- Multi-Platform Shadow Snippet + Full Export Trigger -->
+        <div class="flex flex-col justify-between gap-2.5 rounded-xl border border-line/80 bg-surface-2/40 p-3.5 lg:col-span-6">
           <div class="flex items-center justify-between gap-2">
             <span class="font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-ink-3">
-              当前格式阴影代码（{{ EXPORT_OPTS.find((o) => o.value === prefs.exportFormat)?.label }}）
+              当前格式阴影代码（{{ EXPORT_LABELS[props.exportFormat] }}）
             </span>
-            <button
-              type="button"
-              class="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2.5 py-1 font-mono text-[0.7188rem] text-ink-2 hover:border-pink/40 hover:text-pink"
-              @click="copyText(shadow.snippets[prefs.exportFormat], 'shadow-code', '染色阴影代码')"
-            >
-              <Check v-if="copied === 'shadow-code'" :size="12" class="text-teal" />
-              <Copy v-else :size="12" />
-              复制阴影
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                class="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2.5 py-1 font-mono text-[0.7188rem] text-ink-2 hover:border-pink/40 hover:text-pink"
+                @click="copyText(shadow.snippets[props.exportFormat], 'shadow-code', '染色阴影代码')"
+              >
+                <Check v-if="copied === 'shadow-code'" :size="12" class="text-teal" />
+                <Copy v-else :size="12" />
+                复制阴影
+              </button>
+              <button
+                type="button"
+                class="inline-flex items-center gap-1 rounded-md border border-pink/35 bg-pink-soft px-2.5 py-1 font-mono text-[0.7188rem] text-pink hover:bg-pink/15"
+                @click="emit('open-export')"
+              >
+                <Code2 :size="12" />
+                全部主题代码
+              </button>
+            </div>
           </div>
-          <pre class="overflow-x-auto rounded-lg border border-line bg-surface p-2.5 font-mono text-[0.7188rem] leading-relaxed text-ink">{{ shadow.snippets[prefs.exportFormat] }}</pre>
+          <pre class="overflow-x-auto rounded-lg border border-line bg-surface p-2.5 font-mono text-[0.7188rem] leading-relaxed text-ink">{{ shadow.snippets[props.exportFormat] }}</pre>
         </div>
       </div>
-    </section>
-
-    <!-- Section 3: Full Semantic Theme Multi-Platform Code Export -->
-    <section class="rounded-xl border border-line bg-surface p-4 shadow-card">
-      <div class="mb-3 flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex items-center gap-2">
-          <Code2 :size="15" class="text-pink" />
-          <span class="font-display text-[0.8438rem] font-semibold text-ink">导出明暗双模式语义主题</span>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <SegmentedControl v-model="prefs.exportFormat" :options="EXPORT_OPTS" />
-          <button
-            type="button"
-            class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-3 py-1.5 font-mono text-[0.75rem] font-medium text-ink-2 transition-colors hover:border-pink/40 hover:text-pink"
-            @click="copyText(themeCode, 'theme-export', '完整主题代码')"
-          >
-            <Check v-if="copied === 'theme-export'" :size="13" class="text-teal" />
-            <Copy v-else :size="13" />
-            复制代码
-          </button>
-        </div>
-      </div>
-
-      <CodeEditor :model-value="themeCode" :lang="editorLang" readonly />
     </section>
   </div>
 </template>

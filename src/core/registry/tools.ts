@@ -287,11 +287,11 @@ export const tools: ToolMeta[] = [
   },
   {
     id: 'color',
-    name: '颜色转换与截图取色',
+    name: '颜色转换与语义主题台',
     category: 'color',
     icon: Palette,
-    keywords: ['color', 'hex', 'hex8', 'argb', 'rgba', 'rgb', 'hsl', 'oklch', 'compose', 'android', 'swiftui', 'flutter', 'alpha', 'opacity', 'eyedropper', 'screenshot', 'palette', '颜色', '色值', '取色器', '吸管', '透明度', '截图取色', '主色提取'],
-    description: '多端色值秒转（Web / Compose / Android ARGB / SwiftUI / Flutter）、透明度 16 进制速算，以及粘贴截图放大镜取色与主色板自动提取。',
+    keywords: ['color', 'hex', 'hex8', 'argb', 'rgba', 'rgb', 'hsl', 'oklch', 'compose', 'android', 'swiftui', 'flutter', 'tailwind', 'alpha', 'opacity', 'eyedropper', 'screenshot', 'greyscale', 'shadow', 'semantic', 'tokens', '颜色', '色值', '取色器', '吸管', '透明度', '截图取色', '灰度检验', '微染灰', '染色阴影', '语义主题'],
+    description: '多端色值秒转与透明度 16 进制速算、粘贴截图放大镜取色与灰度检验，以及品牌微染灰、5 态交互色与染色阴影生成（导出 CSS / Tailwind v4 / Compose / SwiftUI）。',
     component: () => import('@/tools/color/ColorTool.vue'),
   },
   {

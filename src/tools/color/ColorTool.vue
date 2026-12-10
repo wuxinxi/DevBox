@@ -13,6 +13,7 @@ import ToolShell from '@/components/tool-kit/ToolShell.vue'
 import SegmentedControl from '@/components/tool-kit/SegmentedControl.vue'
 import ColorPickerPad from './ColorPickerPad.vue'
 import ImageColorExtractor from './ImageColorExtractor.vue'
+import SemanticTokenPanel from './SemanticTokenPanel.vue'
 import {
   alphaPctToHex,
   buildPlatformSnippets,
@@ -38,7 +39,7 @@ const tool = getTool('color')!
 const { toast } = useToast()
 
 const state = usePersisted('tool:color:v3', {
-  tab: 'convert' as 'convert' | 'image',
+  tab: 'convert' as 'convert' | 'image' | 'semantic',
   input: '#ff4d00',
   hex8Order: 'rgba' as Hex8Order,
   alphaMode: 'css-hex8' as AlphaCopyMode,
@@ -48,7 +49,8 @@ const state = usePersisted('tool:color:v3', {
 
 const MAIN_TABS = [
   { value: 'convert', label: '多端色值与透明度' },
-  { value: 'image', label: '截图取色与提取主色' },
+  { value: 'image', label: '截图取色与灰度检验' },
+  { value: 'semantic', label: '语义主题与染色阴影' },
 ]
 
 const HEX8_ORDERS = [
@@ -439,9 +441,9 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- ================================================================== -->
-    <!-- TAB 2: Screenshot Pixel Loupe & Dominant Color Extractor           -->
+    <!-- TAB 2: Screenshot Pixel Loupe & Greyscale Test                     -->
     <!-- ================================================================== -->
-    <div v-else class="flex flex-col gap-4">
+    <div v-else-if="state.tab === 'image'" class="flex flex-col gap-4">
       <ImageColorExtractor :external-file="pastedImageFile" @pick="onImagePick" />
 
       <!-- Live Multi-Platform Bar for Picked Color -->
@@ -484,5 +486,10 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </div>
+
+    <!-- ================================================================== -->
+    <!-- TAB 3: Semantic Tokens, Tinted Greys & Tinted Shadow               -->
+    <!-- ================================================================== -->
+    <SemanticTokenPanel v-else :rgba="activeRgba" />
   </ToolShell>
 </template>

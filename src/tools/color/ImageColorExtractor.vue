@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { Check, ClipboardPaste, Copy, ImagePlus, Pipette, Sparkles, Trash2 } from 'lucide-vue-next'
+import { Check, ClipboardPaste, Contrast, Copy, ImagePlus, Pipette, Sparkles, Trash2 } from 'lucide-vue-next'
 import { extractDominantColors, toHex, type ExtractedColor } from './colorMath'
 import { useToast } from '@/core/composables/useToast'
 
@@ -19,6 +19,7 @@ const loupeCanvasRef = ref<HTMLCanvasElement | null>(null)
 const hasImage = ref(false)
 const imageMeta = ref({ name: '', width: 0, height: 0 })
 const dragging = ref(false)
+const greyscaleTest = ref(false)
 const dominantColors = ref<ExtractedColor[]>([])
 const copiedHex = ref('')
 
@@ -313,8 +314,22 @@ function clearImage() {
               移动鼠标放大镜取色 · 点击像素即可复制并同步到多端代码
             </span>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span class="inline-flex items-center gap-1 font-mono text-[11px] text-ink-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              class="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[12px] font-medium transition-colors"
+              :class="
+                greyscaleTest
+                  ? 'border-ink bg-ink text-surface'
+                  : 'border-line bg-surface-2 text-ink-2 hover:border-line-strong hover:text-ink'
+              "
+              title="将画面转为黑白灰度，检验明度层级是否清晰（点击像素仍提取原图色值）"
+              @click="greyscaleTest = !greyscaleTest"
+            >
+              <Contrast :size="12" />
+              {{ greyscaleTest ? '灰度检验中' : '灰度检验' }}
+            </button>
+            <span class="hidden items-center gap-1 font-mono text-[11px] text-ink-3 sm:inline-flex">
               <ClipboardPaste :size="12" />
               随时 ⌘V 换图
             </span>
@@ -344,7 +359,8 @@ function clearImage() {
           <div class="relative inline-block max-h-[460px] max-w-full">
             <canvas
               ref="canvasRef"
-              class="block max-h-[460px] max-w-full cursor-crosshair object-contain"
+              class="block max-h-[460px] max-w-full cursor-crosshair object-contain transition-[filter] duration-200"
+              :class="greyscaleTest ? 'grayscale' : ''"
               @mousemove="onCanvasMove"
               @mouseleave="hoverActive = false"
               @click="onCanvasClick"
@@ -370,6 +386,13 @@ function clearImage() {
             </div>
           </div>
         </div>
+
+        <p
+          v-if="greyscaleTest"
+          class="mt-2 rounded-lg border border-line bg-surface-2/70 px-3 py-1.5 font-mono text-[11px] text-ink-2"
+        >
+          灰度检验已开启：如果黑白状态下主按钮、标题、次要文本的层级依然清晰，说明明度对比合理（点击画布仍取原图色值）。
+        </p>
       </div>
 
       <!-- Extracted Dominant Palette -->
@@ -413,6 +436,13 @@ function clearImage() {
             </div>
           </button>
         </div>
+
+        <p
+          v-if="greyscaleTest"
+          class="mt-2 rounded-lg border border-line bg-surface-2/70 px-3 py-1.5 font-mono text-[11px] text-ink-2"
+        >
+          灰度检验已开启：如果黑白状态下主按钮、标题、次要文本的层级依然清晰，说明明度对比合理（点击画布仍取原图色值）。
+        </p>
       </div>
     </template>
   </div>

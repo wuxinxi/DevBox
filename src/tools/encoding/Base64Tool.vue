@@ -94,7 +94,7 @@ function swap() {
         />
       </div>
     </div>
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       按 UTF-8 字节编码，兼容中文与 Emoji；解码自动识别标准与 URL-safe 变体、自动补齐 =。
     </p>
   </ToolShell>

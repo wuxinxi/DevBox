@@ -363,7 +363,7 @@ onBeforeUnmount(() => {
       <div class="mb-2.5 flex flex-wrap items-center gap-2">
         <SegmentedControl v-model="state.mode" :options="MODES" />
 
-        <div class="hidden items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-[11px] text-ink-3 sm:inline-flex">
+        <div class="hidden items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-[0.6875rem] text-ink-3 sm:inline-flex">
           <span>{{ stats.words }} 字</span>
           <span>·</span>
           <span>{{ stats.lines }} 行</span>
@@ -373,7 +373,7 @@ onBeforeUnmount(() => {
 
         <div class="ml-auto flex flex-wrap items-center gap-1.5">
           <button
-            class="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[12px] font-medium transition-all"
+            class="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[0.75rem] font-medium transition-all"
             :class="
               state.showToc
                 ? 'border-accent/40 bg-accent-soft text-accent-ink'
@@ -384,12 +384,12 @@ onBeforeUnmount(() => {
           >
             <ListTree :size="14" />
             <span class="hidden sm:inline">大纲</span>
-            <span v-if="toc.length" class="font-mono text-[10.5px] opacity-75">{{ toc.length }}</span>
+            <span v-if="toc.length" class="font-mono text-[0.6875rem] opacity-75">{{ toc.length }}</span>
           </button>
 
           <button
             v-if="state.mode === 'split'"
-            class="hidden items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[12px] font-medium transition-all lg:inline-flex"
+            class="hidden items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[0.75rem] font-medium transition-all lg:inline-flex"
             :class="
               state.syncScroll
                 ? 'border-teal/40 bg-teal-soft text-teal'
@@ -403,7 +403,7 @@ onBeforeUnmount(() => {
           </button>
 
           <button
-            class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[12px] font-medium text-ink-2 transition-all hover:border-violet/40 hover:text-violet"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[0.75rem] font-medium text-ink-2 transition-all hover:border-violet/40 hover:text-violet"
             title="中英文与数字之间自动加空格（跳过代码块与链接）"
             @click="applyPangu"
           >
@@ -412,7 +412,7 @@ onBeforeUnmount(() => {
           </button>
 
           <button
-            class="inline-flex items-center gap-1.5 rounded-lg border border-accent/35 bg-accent-soft px-3 py-1.5 text-[12px] font-semibold text-accent-ink transition-all hover:border-accent hover:bg-accent hover:text-white disabled:opacity-40"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-accent/35 bg-accent-soft px-3 py-1.5 text-[0.75rem] font-semibold text-accent-ink transition-all hover:border-accent hover:bg-accent hover:text-white disabled:opacity-40"
             :disabled="!html"
             title="复制带内联样式的富文本，可直接粘贴到公众号、飞书、知乎或邮件"
             @click="copyRichText"
@@ -425,7 +425,7 @@ onBeforeUnmount(() => {
           <!-- Export & More Dropdown -->
           <div ref="exportMenuRef" class="relative">
             <button
-              class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[12px] font-medium text-ink-2 transition-all hover:border-line-2 hover:text-ink"
+              class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[0.75rem] font-medium text-ink-2 transition-all hover:border-line-2 hover:text-ink"
               @click.stop="exportMenuOpen = !exportMenuOpen"
             >
               <Download :size="14" />
@@ -437,7 +437,7 @@ onBeforeUnmount(() => {
               class="absolute right-0 z-30 mt-1.5 w-48 overflow-hidden rounded-xl border border-line bg-surface p-1 shadow-lift"
             >
               <button
-                class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink disabled:opacity-40"
+                class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[0.7813rem] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink disabled:opacity-40"
                 :disabled="!html"
                 @click="copyRawHtml"
               >
@@ -445,7 +445,7 @@ onBeforeUnmount(() => {
                 复制 HTML 源码
               </button>
               <button
-                class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink disabled:opacity-40"
+                class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[0.7813rem] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink disabled:opacity-40"
                 :disabled="!html"
                 @click="exportHtml"
               >
@@ -453,7 +453,7 @@ onBeforeUnmount(() => {
                 导出独立 .html
               </button>
               <button
-                class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink disabled:opacity-40"
+                class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[0.7813rem] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink disabled:opacity-40"
                 :disabled="!state.input.trim()"
                 @click="exportMarkdown"
               >
@@ -461,7 +461,7 @@ onBeforeUnmount(() => {
                 导出 .md 源文件
               </button>
               <button
-                class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink disabled:opacity-40"
+                class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[0.7813rem] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink disabled:opacity-40"
                 :disabled="!html"
                 @click="exportPdf"
               >
@@ -470,14 +470,14 @@ onBeforeUnmount(() => {
               </button>
               <div class="my-1 border-t border-line" />
               <button
-                class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
+                class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[0.7813rem] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
                 @click="loadSample"
               >
                 <Sparkles :size="14" />
                 载入示例文档
               </button>
               <button
-                class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-danger transition-colors hover:bg-danger-soft disabled:opacity-40"
+                class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[0.7813rem] text-danger transition-colors hover:bg-danger-soft disabled:opacity-40"
                 :disabled="!state.input"
                 @click="clearDoc"
               >
@@ -591,7 +591,7 @@ onBeforeUnmount(() => {
 
             <div class="ml-auto flex shrink-0 items-center gap-1">
               <button
-                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
+                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[0.7188rem] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
                 title="导入本地 .md 文件（也支持直接拖拽）"
                 @click="triggerFileImport"
               >
@@ -642,14 +642,14 @@ onBeforeUnmount(() => {
           <div class="flex flex-wrap items-center gap-2 border-b border-line bg-surface-2/40 px-3.5 py-1.5">
             <div class="flex items-center gap-1.5">
               <Eye :size="14" class="text-ink-3" />
-              <span class="font-display text-[12.5px] font-semibold tracking-wide">预览</span>
+              <span class="font-display text-[0.7813rem] font-semibold tracking-wide">预览</span>
             </div>
 
             <div class="ml-auto flex items-center gap-1 rounded-lg bg-surface-2 p-0.5">
               <button
                 v-for="t in PREVIEW_THEMES"
                 :key="t.id"
-                class="rounded-md px-2 py-0.5 text-[11.5px] font-medium transition-all"
+                class="rounded-md px-2 py-0.5 text-[0.7188rem] font-medium transition-all"
                 :class="
                   state.theme === t.id
                     ? 'bg-surface text-ink shadow-xs'
@@ -670,17 +670,17 @@ onBeforeUnmount(() => {
               class="hidden w-52 shrink-0 flex-col border-r border-line bg-surface-2/25 p-3 sm:flex"
             >
               <div class="mb-2 flex items-center justify-between">
-                <span class="font-mono text-[10.5px] font-semibold uppercase tracking-widest text-ink-3">文档大纲</span>
-                <span class="font-mono text-[10px] text-ink-3">{{ toc.length }}</span>
+                <span class="font-mono text-[0.6875rem] font-semibold uppercase tracking-widest text-ink-3">文档大纲</span>
+                <span class="font-mono text-[0.6875rem] text-ink-3">{{ toc.length }}</span>
               </div>
-              <div v-if="!toc.length" class="py-6 text-center text-[12px] text-ink-3">
+              <div v-if="!toc.length" class="py-6 text-center text-[0.75rem] text-ink-3">
                 添加 # 标题后自动生成目录
               </div>
               <nav v-else class="min-h-0 flex-1 space-y-0.5 overflow-auto pr-1">
                 <button
                   v-for="item in toc"
                   :key="item.id"
-                  class="block w-full truncate rounded-md py-1 text-left text-[12px] transition-colors"
+                  class="block w-full truncate rounded-md py-1 text-left text-[0.75rem] transition-colors"
                   :style="{ paddingLeft: `${(item.level - 1) * 10 + 8}px`, paddingRight: '8px' }"
                   :class="
                     activeHeadingId === item.id
@@ -696,9 +696,9 @@ onBeforeUnmount(() => {
             </aside>
 
             <!-- Preview Content -->
-            <div v-if="!html" class="flex flex-1 flex-col items-center justify-center gap-2 text-[13px] text-ink-3">
+            <div v-if="!html" class="flex flex-1 flex-col items-center justify-center gap-2 text-[0.8125rem] text-ink-3">
               <p>在左侧输入 Markdown，这里实时渲染</p>
-              <p class="font-mono text-[11px] opacity-80">支持拖拽 .md 文件 · 粘贴截图 · GitHub Callouts</p>
+              <p class="font-mono text-[0.6875rem] opacity-80">支持拖拽 .md 文件 · 粘贴截图 · GitHub Callouts</p>
             </div>
             <div
               v-else
@@ -708,7 +708,7 @@ onBeforeUnmount(() => {
               @click="onPreviewClick"
             >
               <article
-                class="md-body mx-auto max-w-[760px] text-[14.5px]"
+                class="md-body mx-auto max-w-[760px] text-[0.9063rem]"
                 :class="`md-theme-${state.theme}`"
                 v-html="html"
               />

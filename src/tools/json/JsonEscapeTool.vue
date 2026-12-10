@@ -73,7 +73,7 @@ function swap() {
         <IOPanel :model-value="result.text" label="输出" readonly accent :error="result.error" placeholder="结果实时生成…" />
       </div>
     </div>
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       转义生成可直接嵌入 JSON 的字符串字面量（\n \t \" \\ \uXXXX）；还原支持带引号与不带引号两种输入。
     </p>
   </ToolShell>

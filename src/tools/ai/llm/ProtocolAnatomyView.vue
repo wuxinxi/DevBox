@@ -125,7 +125,7 @@ async function copyText(text: string, key: string, label = '已复制') {
             v-for="sc in LEARN_SCENARIOS"
             :key="sc.id"
             type="button"
-            class="rounded-lg border px-2.5 py-1 text-[12px] font-medium transition-colors"
+            class="rounded-lg border px-2.5 py-1 text-[0.75rem] font-medium transition-colors"
             :class="
               scenarioId === sc.id
                 ? 'border-violet/40 bg-violet-soft text-violet'
@@ -140,7 +140,7 @@ async function copyText(text: string, key: string, label = '已复制') {
 
       <button
         type="button"
-        class="inline-flex items-center gap-1.5 rounded-lg bg-violet px-3.5 py-1.5 text-[12.5px] font-semibold text-white shadow-xs transition-opacity hover:opacity-90"
+        class="inline-flex items-center gap-1.5 rounded-lg bg-violet px-3.5 py-1.5 text-[0.7813rem] font-semibold text-white shadow-xs transition-opacity hover:opacity-90"
         @click="emit('watch-stream', protocol, mappedSimScenario())"
       >
         <Play :size="12" />
@@ -151,7 +151,7 @@ async function copyText(text: string, key: string, label = '已复制') {
     <!-- One-sentence Mental Model Banner -->
     <div class="flex items-start gap-2.5 rounded-xl border border-violet/25 bg-violet-soft/35 px-4 py-3">
       <Lightbulb :size="16" class="mt-0.5 shrink-0 text-violet" />
-      <div class="min-w-0 flex-1 text-[12.5px] leading-relaxed">
+      <div class="min-w-0 flex-1 text-[0.7813rem] leading-relaxed">
         <p class="font-semibold text-ink">{{ anatomy.tagline }}</p>
         <p class="mt-0.5 text-ink-2">{{ anatomy.mentalModel }}</p>
       </div>
@@ -160,7 +160,7 @@ async function copyText(text: string, key: string, label = '已复制') {
     <!-- Step Switcher -->
     <div class="flex flex-wrap items-center justify-between gap-2">
       <SegmentedControl v-model="subView" :options="SUB_VIEWS" />
-      <span v-if="subView !== 'compare'" class="font-mono text-[11px] text-ink-3">
+      <span v-if="subView !== 'compare'" class="font-mono text-[0.6875rem] text-ink-3">
         点击左侧任意结构要点，右侧自动高亮对应 JSON 字段
       </span>
     </div>
@@ -185,15 +185,15 @@ async function copyText(text: string, key: string, label = '已复制') {
           @click="activePointId = pt.id"
         >
           <div class="flex items-center justify-between gap-2">
-            <span class="font-display text-[13.5px] font-semibold text-ink">{{ pt.title }}</span>
-            <span class="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[10.5px] text-violet">
+            <span class="font-display text-[0.8438rem] font-semibold text-ink">{{ pt.title }}</span>
+            <span class="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.6875rem] text-violet">
               {{ pt.field }}
             </span>
           </div>
-          <p class="mt-1.5 text-[12.5px] leading-relaxed text-ink-2">{{ pt.summary }}</p>
+          <p class="mt-1.5 text-[0.7813rem] leading-relaxed text-ink-2">{{ pt.summary }}</p>
           <div
             v-if="pt.pitfall"
-            class="mt-2 flex items-start gap-1.5 rounded-lg border border-amber/30 bg-amber-soft/50 px-2.5 py-1.5 text-[11.5px] text-amber"
+            class="mt-2 flex items-start gap-1.5 rounded-lg border border-amber/30 bg-amber-soft/50 px-2.5 py-1.5 text-[0.7188rem] text-amber"
           >
             <AlertCircle :size="13" class="mt-0.5 shrink-0" />
             <span>{{ pt.pitfall }}</span>
@@ -204,7 +204,7 @@ async function copyText(text: string, key: string, label = '已复制') {
       <!-- Right: Highlighted JSON Viewer -->
       <div class="flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-card lg:col-span-7">
         <div class="flex items-center justify-between border-b border-line bg-surface-2/40 px-4 py-2.5">
-          <span class="flex items-center gap-1.5 font-mono text-[11.5px] font-semibold text-ink-2">
+          <span class="flex items-center gap-1.5 font-mono text-[0.7188rem] font-semibold text-ink-2">
             <Send v-if="subView === 'request'" :size="12" class="text-blue" />
             <BookOpen v-else :size="12" class="text-teal" />
             {{ subView === 'request' ? 'Request 请求体 JSON' : 'Response 响应体 JSON' }}
@@ -214,14 +214,14 @@ async function copyText(text: string, key: string, label = '已复制') {
             <button
               v-if="subView === 'response'"
               type="button"
-              class="font-mono text-[11px] text-violet hover:underline"
+              class="font-mono text-[0.6875rem] text-violet hover:underline"
               @click="emit('send-to-parse', currentJson)"
             >
               送入解析台 →
             </button>
             <button
               type="button"
-              class="inline-flex items-center gap-1 rounded border border-line bg-surface px-2 py-0.5 font-mono text-[11px] text-ink-2 hover:text-ink"
+              class="inline-flex items-center gap-1 rounded border border-line bg-surface px-2 py-0.5 font-mono text-[0.6875rem] text-ink-2 hover:text-ink"
               @click="copyText(currentJson, 'anatomy-json', '已复制 JSON 示例')"
             >
               <Check v-if="copied === 'anatomy-json'" :size="11" class="text-teal" />
@@ -231,14 +231,14 @@ async function copyText(text: string, key: string, label = '已复制') {
           </div>
         </div>
 
-        <div class="flex-1 overflow-auto p-3 font-mono text-[12px] leading-relaxed">
+        <div class="flex-1 overflow-auto p-3 font-mono text-[0.75rem] leading-relaxed">
           <div
             v-for="line in highlightedLines"
             :key="line.no"
             class="flex rounded px-2 py-0.5 transition-colors"
             :class="line.hit ? 'border-l-2 border-violet bg-violet-soft/60 text-ink font-medium' : 'text-ink-2'"
           >
-            <span class="w-7 shrink-0 select-none text-right pr-3 text-[11px] text-ink-3">{{ line.no }}</span>
+            <span class="w-7 shrink-0 select-none text-right pr-3 text-[0.6875rem] text-ink-3">{{ line.no }}</span>
             <pre class="m-0 whitespace-pre">{{ line.text }}</pre>
           </div>
         </div>
@@ -248,7 +248,7 @@ async function copyText(text: string, key: string, label = '已复制') {
     <!-- Three-Way Protocol Comparison Table -->
     <section v-else class="rounded-xl border border-line bg-surface p-4 shadow-card">
       <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <span class="flex items-center gap-1.5 font-display text-[13.5px] font-semibold text-ink">
+        <span class="flex items-center gap-1.5 font-display text-[0.8438rem] font-semibold text-ink">
           <BookOpen :size="15" class="text-violet" />
           OpenAI Chat / Responses / Anthropic 核心字段对照表
         </span>
@@ -263,7 +263,7 @@ async function copyText(text: string, key: string, label = '已复制') {
             ]"
             :key="cat.v"
             type="button"
-            class="rounded-md border px-2 py-0.5 font-mono text-[11px] transition-colors"
+            class="rounded-md border px-2 py-0.5 font-mono text-[0.6875rem] transition-colors"
             :class="
               mappingCat === cat.v
                 ? 'border-violet/40 bg-violet-soft text-violet'
@@ -277,9 +277,9 @@ async function copyText(text: string, key: string, label = '已复制') {
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full border-collapse text-left text-[12px]">
+        <table class="w-full border-collapse text-left text-[0.75rem]">
           <thead>
-            <tr class="border-b border-line font-mono text-[11px] text-ink-3">
+            <tr class="border-b border-line font-mono text-[0.6875rem] text-ink-3">
               <th class="py-2 pr-3 font-medium">概念</th>
               <th class="py-2 pr-3 font-medium">OpenAI Chat</th>
               <th class="py-2 pr-3 font-medium">OpenAI Responses</th>
@@ -294,10 +294,10 @@ async function copyText(text: string, key: string, label = '已复制') {
               class="border-b border-line/50 align-top last:border-0"
             >
               <td class="whitespace-nowrap py-2.5 pr-3 font-semibold text-ink">{{ row.concept }}</td>
-              <td class="py-2.5 pr-3 font-mono text-[11.5px] text-ink-2">{{ row.openaiChat }}</td>
-              <td class="py-2.5 pr-3 font-mono text-[11.5px] text-ink-2">{{ row.openaiResponses }}</td>
-              <td class="py-2.5 pr-3 font-mono text-[11.5px] text-violet">{{ row.anthropic }}</td>
-              <td class="py-2.5 text-[12px] text-ink-3">{{ row.explanation }}</td>
+              <td class="py-2.5 pr-3 font-mono text-[0.7188rem] text-ink-2">{{ row.openaiChat }}</td>
+              <td class="py-2.5 pr-3 font-mono text-[0.7188rem] text-ink-2">{{ row.openaiResponses }}</td>
+              <td class="py-2.5 pr-3 font-mono text-[0.7188rem] text-violet">{{ row.anthropic }}</td>
+              <td class="py-2.5 text-[0.75rem] text-ink-3">{{ row.explanation }}</td>
             </tr>
           </tbody>
         </table>

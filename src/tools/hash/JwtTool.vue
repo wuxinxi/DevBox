@@ -71,14 +71,14 @@ const parsed = computed(() => {
 <template>
   <ToolShell :tool="tool">
     <div class="mb-4 flex flex-wrap items-center gap-x-5 gap-y-3">
-      <span class="inline-flex items-center gap-1.5 rounded-full border border-rose/25 bg-rose-soft px-3 py-1 font-mono text-[11.5px] font-medium text-rose">
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-rose/25 bg-rose-soft px-3 py-1 font-mono text-[0.7188rem] font-medium text-rose">
         <KeyRound :size="13" />
         alg {{ parsed.alg || '—' }}
       </span>
       <Transition name="fade-slide">
         <span
           v-if="parsed.expiry"
-          class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11.5px] font-medium"
+          class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[0.7188rem] font-medium"
           :class="parsed.expiry.expired ? 'border-danger/30 bg-danger-soft text-danger' : 'border-teal/25 bg-teal-soft text-teal'"
         >
           <ShieldAlert v-if="parsed.expiry.expired" :size="13" />
@@ -86,7 +86,7 @@ const parsed = computed(() => {
           {{ parsed.expiry.text }}
         </span>
       </Transition>
-      <span v-if="parsed.ok" class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3 py-1 font-mono text-[11.5px] text-ink-3">
+      <span v-if="parsed.ok" class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3 py-1 font-mono text-[0.7188rem] text-ink-3">
         <Clock3 :size="13" />
         签名 {{ parsed.sig ? parsed.sig.slice(0, 12) + '…' : '（空）' }}
       </span>
@@ -95,25 +95,25 @@ const parsed = computed(() => {
       <IOPanel v-model="state.input" label="JWT Token" placeholder="粘贴 eyJ… 三段式 Token…" :sample="SAMPLE" :error="parsed.error" />
       <div v-if="parsed.ok" class="grid grid-cols-1 gap-3 lg:grid-cols-2">
         <div class="rounded-xl border border-line bg-surface p-3 shadow-card">
-          <p class="mb-2 font-mono text-[11px] uppercase tracking-widest text-rose">Header</p>
+          <p class="mb-2 font-mono text-[0.6875rem] uppercase tracking-widest text-rose">Header</p>
           <CodeEditor :model-value="parsed.header" lang="json" readonly />
         </div>
         <div class="rounded-xl border border-line bg-surface p-3 shadow-card">
-          <p class="mb-2 font-mono text-[11px] uppercase tracking-widest text-rose">Payload</p>
+          <p class="mb-2 font-mono text-[0.6875rem] uppercase tracking-widest text-rose">Payload</p>
           <CodeEditor :model-value="parsed.payload" lang="json" readonly />
         </div>
       </div>
       <div v-if="parsed.ok && parsed.claims.length" class="rounded-xl border border-line bg-surface p-4 shadow-card">
-        <p class="mb-3 font-display text-[13px] font-semibold">声明 Claims</p>
+        <p class="mb-3 font-display text-[0.8125rem] font-semibold">声明 Claims</p>
         <div class="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
           <div v-for="c in parsed.claims" :key="c.k" class="flex items-baseline gap-3 border-b border-line/60 pb-1.5">
-            <span class="w-16 shrink-0 font-mono text-[12px] font-semibold text-accent-ink">{{ c.k }}</span>
-            <span class="break-all font-mono text-[12px] text-ink-2">{{ c.v }}</span>
+            <span class="w-16 shrink-0 font-mono text-[0.75rem] font-semibold text-accent-ink">{{ c.k }}</span>
+            <span class="break-all font-mono text-[0.75rem] text-ink-2">{{ c.v }}</span>
           </div>
         </div>
       </div>
     </div>
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       仅解码不验签：Base64URL 还原 header / payload，exp / iat / nbf 自动转为本地时间并判断过期。签名校验需密钥，请在服务端完成。
     </p>
   </ToolShell>

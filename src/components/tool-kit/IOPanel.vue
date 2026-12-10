@@ -63,8 +63,8 @@ async function paste() {
         class="h-2 w-2 rounded-full"
         :style="{ background: accent ? 'var(--accent)' : 'var(--ink-3)' }"
       />
-      <h3 class="font-display text-[13px] font-semibold tracking-wide">{{ label }}</h3>
-      <span class="ml-1 font-mono text-[11px] text-ink-3">{{ chars }} 字符 · {{ bytes }} B</span>
+      <h3 class="font-display text-[0.8125rem] font-semibold tracking-wide">{{ label }}</h3>
+      <span class="ml-1 font-mono text-[0.6875rem] text-ink-3">{{ chars }} 字符 · {{ bytes }} B</span>
       <div class="ml-auto flex items-center gap-0.5">
         <button
           v-if="sample && !readonly"
@@ -91,7 +91,7 @@ async function paste() {
           <Eraser :size="15" />
         </button>
         <button
-          class="flex items-center gap-1 rounded-md px-2 py-1.5 text-[12px] font-medium transition-colors disabled:opacity-30"
+          class="flex items-center gap-1 rounded-md px-2 py-1.5 text-[0.75rem] font-medium transition-colors disabled:opacity-30"
           :class="copied ? 'text-success' : 'text-ink-2 hover:bg-accent-soft hover:text-accent-ink'"
           :disabled="!modelValue"
           title="复制内容"
@@ -120,7 +120,7 @@ async function paste() {
     </div>
     <footer
       v-if="error"
-      class="flex items-start gap-2 border-t border-danger/30 bg-danger-soft px-3.5 py-2 text-[12px] leading-relaxed text-danger"
+      class="flex items-start gap-2 border-t border-danger/30 bg-danger-soft px-3.5 py-2 text-[0.75rem] leading-relaxed text-danger"
     >
       <span class="mt-0.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-danger" />
       {{ error }}

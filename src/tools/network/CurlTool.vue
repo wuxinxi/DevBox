@@ -656,7 +656,7 @@ function tabCountLabel(rows: EditableKV[]): string {
       <!-- Method Selector -->
       <select
         v-model="editMethod"
-        class="h-9 rounded-lg border px-2.5 font-mono text-[12px] font-bold outline-none transition-colors"
+        class="h-9 rounded-lg border px-2.5 font-mono text-[0.75rem] font-bold outline-none transition-colors"
         :class="methodColor"
         @change="syncFormToCurl()"
       >
@@ -669,7 +669,7 @@ function tabCountLabel(rows: EditableKV[]): string {
         <input
           v-model="editBaseUrl"
           type="text"
-          class="min-w-0 flex-1 bg-transparent font-mono text-[13px] text-ink outline-none"
+          class="min-w-0 flex-1 bg-transparent font-mono text-[0.8125rem] text-ink outline-none"
           placeholder="输入请求 URL，或在下方 cURL 面板粘贴命令…"
           @input="syncFormToCurl()"
           @keydown.enter="runRequest"
@@ -687,7 +687,7 @@ function tabCountLabel(rows: EditableKV[]): string {
 
       <!-- Primary CTA -->
       <button
-        class="inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-[13px] font-semibold text-white shadow-card transition-all active:scale-95 disabled:opacity-40"
+        class="inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-[0.8125rem] font-semibold text-white shadow-card transition-all active:scale-95 disabled:opacity-40"
         :class="running ? 'bg-danger hover:brightness-110' : 'bg-accent-fill hover:brightness-110'"
         :disabled="!effectiveParsed && !running"
         @click="runRequest"
@@ -702,7 +702,7 @@ function tabCountLabel(rows: EditableKV[]): string {
       <!-- Secondary Utilities (Samples Dropdown + History Toggle) -->
       <div ref="sampleMenuRef" class="relative">
         <button
-          class="inline-flex h-9 items-center gap-1 rounded-lg border border-line bg-surface px-2.5 text-[12px] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent"
+          class="inline-flex h-9 items-center gap-1 rounded-lg border border-line bg-surface px-2.5 text-[0.75rem] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent"
           @click.stop="showSamples = !showSamples"
         >
           <Sparkles :size="13" />
@@ -720,14 +720,14 @@ function tabCountLabel(rows: EditableKV[]): string {
             class="flex w-full items-center justify-between px-3 py-2 text-left transition-colors hover:bg-surface-2"
             @click="loadSample(s)"
           >
-            <span class="text-[12.5px] font-medium text-ink">{{ s.label }}</span>
-            <span class="font-mono text-[10.5px] text-ink-3">{{ s.desc }}</span>
+            <span class="text-[0.7813rem] font-medium text-ink">{{ s.label }}</span>
+            <span class="font-mono text-[0.6875rem] text-ink-3">{{ s.desc }}</span>
           </button>
         </div>
       </div>
 
       <button
-        class="inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium transition-colors"
+        class="inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-[0.75rem] font-medium transition-colors"
         :class="
           showHistory
             ? 'border-accent/40 bg-accent-soft text-accent'
@@ -737,7 +737,7 @@ function tabCountLabel(rows: EditableKV[]): string {
       >
         <History :size="13" />
         <span>历史</span>
-        <span v-if="historyState.items.length" class="font-mono text-[11px] opacity-80">
+        <span v-if="historyState.items.length" class="font-mono text-[0.6875rem] opacity-80">
           {{ historyState.items.length }}
         </span>
       </button>
@@ -749,14 +749,14 @@ function tabCountLabel(rows: EditableKV[]): string {
       class="mb-3.5 overflow-hidden rounded-xl border border-line bg-surface shadow-card"
     >
       <div class="flex items-center justify-between border-b border-line bg-surface-2/50 px-3.5 py-2">
-        <div class="flex items-center gap-2 text-[12px] font-semibold text-ink">
+        <div class="flex items-center gap-2 text-[0.75rem] font-semibold text-ink">
           <History :size="13" class="text-accent" />
           <span>本地请求历史（最近 15 条）</span>
         </div>
         <div class="flex items-center gap-2.5">
           <button
             v-if="historyState.items.length"
-            class="text-[11.5px] text-ink-3 transition-colors hover:text-danger"
+            class="text-[0.7188rem] text-ink-3 transition-colors hover:text-danger"
             @click="clearHistory"
           >
             清空全部
@@ -767,7 +767,7 @@ function tabCountLabel(rows: EditableKV[]): string {
         </div>
       </div>
 
-      <div v-if="!historyState.items.length" class="py-5 text-center text-[12.5px] text-ink-3">
+      <div v-if="!historyState.items.length" class="py-5 text-center text-[0.7813rem] text-ink-3">
         暂无发送记录，点击「发送请求」后会自动保存在本地浏览器
       </div>
       <div v-else class="max-h-48 divide-y divide-line/60 overflow-auto">
@@ -778,23 +778,23 @@ function tabCountLabel(rows: EditableKV[]): string {
         >
           <button class="flex min-w-0 flex-1 items-center gap-2.5 text-left" @click="restoreHistory(item)">
             <span
-              class="w-13 shrink-0 rounded border px-1.5 py-0.5 text-center font-mono text-[10.5px] font-bold"
+              class="w-13 shrink-0 rounded border px-1.5 py-0.5 text-center font-mono text-[0.6875rem] font-bold"
               :class="methodBadgeClass(item.method)"
             >
               {{ item.method }}
             </span>
-            <span class="min-w-0 flex-1 truncate font-mono text-[12px] text-ink">{{ item.url }}</span>
+            <span class="min-w-0 flex-1 truncate font-mono text-[0.75rem] text-ink">{{ item.url }}</span>
             <span
               v-if="item.status"
-              class="shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10.5px] font-semibold"
+              class="shrink-0 rounded border px-1.5 py-0.5 font-mono text-[0.6875rem] font-semibold"
               :class="statusBadgeClass(item.status)"
             >
               {{ item.status }}
             </span>
-            <span v-if="item.elapsedMs !== undefined" class="shrink-0 font-mono text-[11px] text-ink-3">
+            <span v-if="item.elapsedMs !== undefined" class="shrink-0 font-mono text-[0.6875rem] text-ink-3">
               {{ item.elapsedMs }} ms
             </span>
-            <span class="shrink-0 font-mono text-[11px] text-ink-3">{{ formatTime(item.timestamp) }}</span>
+            <span class="shrink-0 font-mono text-[0.6875rem] text-ink-3">{{ formatTime(item.timestamp) }}</span>
           </button>
           <button
             class="shrink-0 rounded p-1 text-ink-3 opacity-0 transition-all hover:bg-danger-soft hover:text-danger group-hover:opacity-100"
@@ -815,37 +815,37 @@ function tabCountLabel(rows: EditableKV[]): string {
         <header class="flex h-11 shrink-0 items-center gap-1 border-b border-line bg-surface-2/40 px-2.5">
           <div class="flex items-center gap-0.5 overflow-x-auto">
             <button
-              class="shrink-0 rounded-md px-2.5 py-1 text-[12px] font-medium transition-colors"
+              class="shrink-0 rounded-md px-2.5 py-1 text-[0.75rem] font-medium transition-colors"
               :class="state.leftTab === 'curl' ? 'bg-surface font-semibold text-accent shadow-sm' : 'text-ink-2 hover:text-ink'"
               @click="state.leftTab = 'curl'"
             >
               cURL
             </button>
             <button
-              class="shrink-0 rounded-md px-2.5 py-1 text-[12px] font-medium transition-colors"
+              class="shrink-0 rounded-md px-2.5 py-1 text-[0.75rem] font-medium transition-colors"
               :class="state.leftTab === 'http' ? 'bg-surface font-semibold text-accent shadow-sm' : 'text-ink-2 hover:text-ink'"
               @click="state.leftTab = 'http'"
             >
               HTTP
             </button>
             <button
-              class="shrink-0 rounded-md px-2.5 py-1 text-[12px] font-medium transition-colors"
+              class="shrink-0 rounded-md px-2.5 py-1 text-[0.75rem] font-medium transition-colors"
               :class="state.leftTab === 'headers' ? 'bg-surface font-semibold text-accent shadow-sm' : 'text-ink-2 hover:text-ink'"
               @click="state.leftTab = 'headers'"
             >
               Headers
-              <span class="ml-0.5 font-mono text-[10.5px] opacity-70">{{ tabCountLabel(editHeaders) }}</span>
+              <span class="ml-0.5 font-mono text-[0.6875rem] opacity-70">{{ tabCountLabel(editHeaders) }}</span>
             </button>
             <button
-              class="shrink-0 rounded-md px-2.5 py-1 text-[12px] font-medium transition-colors"
+              class="shrink-0 rounded-md px-2.5 py-1 text-[0.75rem] font-medium transition-colors"
               :class="state.leftTab === 'query' ? 'bg-surface font-semibold text-accent shadow-sm' : 'text-ink-2 hover:text-ink'"
               @click="state.leftTab = 'query'"
             >
               Query
-              <span class="ml-0.5 font-mono text-[10.5px] opacity-70">{{ tabCountLabel(editQuery) }}</span>
+              <span class="ml-0.5 font-mono text-[0.6875rem] opacity-70">{{ tabCountLabel(editQuery) }}</span>
             </button>
             <button
-              class="shrink-0 rounded-md px-2.5 py-1 text-[12px] font-medium transition-colors"
+              class="shrink-0 rounded-md px-2.5 py-1 text-[0.75rem] font-medium transition-colors"
               :class="state.leftTab === 'body' ? 'bg-surface font-semibold text-accent shadow-sm' : 'text-ink-2 hover:text-ink'"
               @click="state.leftTab = 'body'"
             >
@@ -856,12 +856,12 @@ function tabCountLabel(rows: EditableKV[]): string {
               />
             </button>
             <button
-              class="shrink-0 rounded-md px-2.5 py-1 text-[12px] font-medium transition-colors"
+              class="shrink-0 rounded-md px-2.5 py-1 text-[0.75rem] font-medium transition-colors"
               :class="state.leftTab === 'cookies' ? 'bg-surface font-semibold text-accent shadow-sm' : 'text-ink-2 hover:text-ink'"
               @click="state.leftTab = 'cookies'"
             >
               Cookies
-              <span class="ml-0.5 font-mono text-[10.5px] opacity-70">{{ tabCountLabel(editCookies) }}</span>
+              <span class="ml-0.5 font-mono text-[0.6875rem] opacity-70">{{ tabCountLabel(editCookies) }}</span>
             </button>
           </div>
 
@@ -869,7 +869,7 @@ function tabCountLabel(rows: EditableKV[]): string {
           <div class="ml-auto flex shrink-0 items-center gap-1">
             <template v-if="state.leftTab === 'curl'">
               <button
-                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-medium text-ink-2 transition-colors hover:bg-surface hover:text-accent disabled:opacity-40"
+                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[0.7188rem] font-medium text-ink-2 transition-colors hover:bg-surface hover:text-accent disabled:opacity-40"
                 :disabled="!effectiveParsed"
                 title="移除 Chrome 噪音请求头 (sec-* / user-agent / referer 等)"
                 @click="handleStripNoise"
@@ -878,13 +878,13 @@ function tabCountLabel(rows: EditableKV[]): string {
                 <span>去噪</span>
                 <span
                   v-if="noiseCount > 0"
-                  class="rounded-full bg-accent-soft px-1 font-mono text-[10px] font-semibold text-accent"
+                  class="rounded-full bg-accent-soft px-1 font-mono text-[0.6875rem] font-semibold text-accent"
                 >
                   {{ noiseCount }}
                 </span>
               </button>
               <button
-                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-medium text-ink-2 transition-colors hover:bg-surface hover:text-accent disabled:opacity-40"
+                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[0.7188rem] font-medium text-ink-2 transition-colors hover:bg-surface hover:text-accent disabled:opacity-40"
                 :disabled="!effectiveParsed"
                 title="敏感字段脱敏为 <REDACTED>"
                 @click="handleRedactSensitive"
@@ -893,7 +893,7 @@ function tabCountLabel(rows: EditableKV[]): string {
                 <span>脱敏</span>
               </button>
               <button
-                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-medium text-ink-2 transition-colors hover:bg-surface hover:text-accent disabled:opacity-40"
+                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[0.7188rem] font-medium text-ink-2 transition-colors hover:bg-surface hover:text-accent disabled:opacity-40"
                 :disabled="!effectiveParsed"
                 title="复制单行 cURL"
                 @click="handleCopySingleLine"
@@ -907,18 +907,18 @@ function tabCountLabel(rows: EditableKV[]): string {
             <template v-else-if="state.leftTab === 'http'">
               <button
                 v-if="noiseCount > 0"
-                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-medium text-ink-2 transition-colors hover:bg-surface hover:text-accent"
+                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[0.7188rem] font-medium text-ink-2 transition-colors hover:bg-surface hover:text-accent"
                 title="移除浏览器噪音请求头"
                 @click="handleStripNoise"
               >
                 <Eraser :size="12" />
                 <span>去噪</span>
-                <span class="rounded-full bg-accent-soft px-1 font-mono text-[10px] font-semibold text-accent">
+                <span class="rounded-full bg-accent-soft px-1 font-mono text-[0.6875rem] font-semibold text-accent">
                   {{ noiseCount }}
                 </span>
               </button>
               <button
-                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-medium text-ink-2 transition-colors hover:bg-surface hover:text-accent disabled:opacity-40"
+                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[0.7188rem] font-medium text-ink-2 transition-colors hover:bg-surface hover:text-accent disabled:opacity-40"
                 :disabled="!effectiveParsed"
                 title="敏感字段脱敏为 <REDACTED>"
                 @click="handleRedactSensitive"
@@ -927,7 +927,7 @@ function tabCountLabel(rows: EditableKV[]): string {
                 <span>脱敏</span>
               </button>
               <button
-                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-medium text-ink-2 transition-colors hover:bg-surface hover:text-accent disabled:opacity-40"
+                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[0.7188rem] font-medium text-ink-2 transition-colors hover:bg-surface hover:text-accent disabled:opacity-40"
                 :disabled="!httpDraft.trim()"
                 title="复制 HTTP 原始报文"
                 @click="copyText(httpDraft, 'http-raw', 'HTTP 报文')"
@@ -941,14 +941,14 @@ function tabCountLabel(rows: EditableKV[]): string {
             <template v-else-if="state.leftTab === 'headers'">
               <button
                 v-if="noiseCount > 0"
-                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-medium text-amber transition-colors hover:bg-amber-soft"
+                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[0.7188rem] font-medium text-amber transition-colors hover:bg-amber-soft"
                 @click="handleStripNoise"
               >
                 <Eraser :size="12" />
                 <span>去噪 ({{ noiseCount }})</span>
               </button>
               <button
-                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-medium text-accent transition-colors hover:bg-accent-soft"
+                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[0.7188rem] font-medium text-accent transition-colors hover:bg-accent-soft"
                 @click="addRow('headers')"
               >
                 <Plus :size="13" />
@@ -958,7 +958,7 @@ function tabCountLabel(rows: EditableKV[]): string {
 
             <template v-else-if="state.leftTab === 'query' || state.leftTab === 'cookies'">
               <button
-                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-medium text-accent transition-colors hover:bg-accent-soft"
+                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[0.7188rem] font-medium text-accent transition-colors hover:bg-accent-soft"
                 @click="addRow(state.leftTab)"
               >
                 <Plus :size="13" />
@@ -967,7 +967,7 @@ function tabCountLabel(rows: EditableKV[]): string {
             </template>
 
             <template v-else-if="state.leftTab === 'body'">
-              <div class="inline-flex items-center rounded-md bg-surface-2 p-0.5 text-[11px]">
+              <div class="inline-flex items-center rounded-md bg-surface-2 p-0.5 text-[0.6875rem]">
                 <button
                   class="rounded px-2 py-0.5 font-medium transition-colors"
                   :class="bodyMode === 'raw' ? 'bg-surface text-accent shadow-sm' : 'text-ink-2 hover:text-ink'"
@@ -985,7 +985,7 @@ function tabCountLabel(rows: EditableKV[]): string {
               </div>
               <button
                 v-if="bodyMode === 'raw'"
-                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-medium text-ink-2 transition-colors hover:bg-surface hover:text-accent disabled:opacity-40"
+                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[0.7188rem] font-medium text-ink-2 transition-colors hover:bg-surface hover:text-accent disabled:opacity-40"
                 :disabled="!editBody.trim()"
                 title="格式化 JSON"
                 @click="formatBodyJson(false)"
@@ -995,7 +995,7 @@ function tabCountLabel(rows: EditableKV[]): string {
               </button>
               <button
                 v-else
-                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-medium text-accent transition-colors hover:bg-accent-soft"
+                class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[0.7188rem] font-medium text-accent transition-colors hover:bg-accent-soft"
                 @click="addRow('form')"
               >
                 <Plus :size="13" />
@@ -1007,25 +1007,25 @@ function tabCountLabel(rows: EditableKV[]): string {
 
         <!-- Slim Auth Inspector Strip (Auto-detected) -->
         <div v-if="authInfo" class="shrink-0 border-b border-line bg-surface-2/40 px-3 py-1.5">
-          <div class="flex flex-wrap items-center gap-1.5 text-[11.5px]">
+          <div class="flex flex-wrap items-center gap-1.5 text-[0.7188rem]">
             <KeyRound :size="13" class="shrink-0 text-accent" />
-            <span class="rounded border border-accent/25 bg-accent-soft px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-accent">
+            <span class="rounded border border-accent/25 bg-accent-soft px-1.5 py-0.5 font-mono text-[0.6875rem] font-semibold text-accent">
               {{ authInfo.label }}
             </span>
 
             <template v-if="authInfo.scheme === 'jwt'">
               <span
                 v-if="authInfo.isExpired !== undefined"
-                class="rounded border px-1.5 py-0.5 font-mono text-[10.5px] font-semibold"
+                class="rounded border px-1.5 py-0.5 font-mono text-[0.6875rem] font-semibold"
                 :class="authInfo.isExpired ? 'border-rose/30 bg-rose-soft text-rose' : 'border-teal/30 bg-teal-soft text-teal'"
               >
                 {{ authInfo.isExpired ? '已过期' : '有效' }}
               </span>
-              <span v-if="authInfo.expiresAtText" class="truncate font-mono text-[10.5px] text-ink-3">
+              <span v-if="authInfo.expiresAtText" class="truncate font-mono text-[0.6875rem] text-ink-3">
                 exp {{ authInfo.expiresAtText }}
               </span>
               <button
-                class="ml-auto inline-flex items-center gap-0.5 text-[11px] font-medium text-ink-2 hover:text-accent"
+                class="ml-auto inline-flex items-center gap-0.5 text-[0.6875rem] font-medium text-ink-2 hover:text-accent"
                 @click="authExpanded = !authExpanded"
               >
                 <span>{{ authExpanded ? '收起' : '解码' }}</span>
@@ -1035,13 +1035,13 @@ function tabCountLabel(rows: EditableKV[]): string {
             </template>
 
             <template v-else-if="authInfo.scheme === 'basic'">
-              <span class="truncate font-mono text-[11px] text-ink-2">
+              <span class="truncate font-mono text-[0.6875rem] text-ink-2">
                 {{ authInfo.username }} : {{ authInfo.password || '(空)' }}
               </span>
             </template>
 
             <template v-else>
-              <span class="truncate font-mono text-[11px] text-ink-3">
+              <span class="truncate font-mono text-[0.6875rem] text-ink-3">
                 {{ authInfo.headerName }} · {{ authInfo.rawValue.slice(0, 28) }}{{ authInfo.rawValue.length > 28 ? '…' : '' }}
               </span>
             </template>
@@ -1049,7 +1049,7 @@ function tabCountLabel(rows: EditableKV[]): string {
 
           <div
             v-if="authInfo.scheme === 'jwt' && authExpanded && authInfo.jwtPayload"
-            class="mt-2 max-h-32 overflow-auto rounded-lg border border-line bg-surface p-2 font-mono text-[11px] leading-relaxed text-ink"
+            class="mt-2 max-h-32 overflow-auto rounded-lg border border-line bg-surface p-2 font-mono text-[0.6875rem] leading-relaxed text-ink"
           >
             <pre>{{ JSON.stringify(authInfo.jwtPayload, null, 2) }}</pre>
           </div>
@@ -1068,7 +1068,7 @@ function tabCountLabel(rows: EditableKV[]): string {
             </div>
             <div
               v-if="result.format === 'http' && parsed"
-              class="flex shrink-0 items-center justify-between gap-2 border-t border-accent/25 bg-accent-soft/60 px-3.5 py-1.5 text-[11.5px] text-accent"
+              class="flex shrink-0 items-center justify-between gap-2 border-t border-accent/25 bg-accent-soft/60 px-3.5 py-1.5 text-[0.7188rem] text-accent"
             >
               <span>已自动识别为 HTTP 原始报文并同步解析</span>
               <button
@@ -1080,7 +1080,7 @@ function tabCountLabel(rows: EditableKV[]): string {
             </div>
             <div
               v-else-if="result.error"
-              class="flex shrink-0 items-center gap-2 border-t border-danger/30 bg-danger-soft px-3.5 py-2 text-[12px] text-danger"
+              class="flex shrink-0 items-center gap-2 border-t border-danger/30 bg-danger-soft px-3.5 py-2 text-[0.75rem] text-danger"
             >
               <AlertTriangle :size="14" class="shrink-0" />
               <span class="truncate">{{ result.error }}</span>
@@ -1099,7 +1099,7 @@ function tabCountLabel(rows: EditableKV[]): string {
             </div>
             <div
               v-if="httpError"
-              class="flex shrink-0 items-center gap-2 border-t border-danger/30 bg-danger-soft px-3.5 py-2 text-[12px] text-danger"
+              class="flex shrink-0 items-center gap-2 border-t border-danger/30 bg-danger-soft px-3.5 py-2 text-[0.75rem] text-danger"
             >
               <AlertTriangle :size="14" class="shrink-0" />
               <span class="truncate">{{ httpError }}</span>
@@ -1109,8 +1109,8 @@ function tabCountLabel(rows: EditableKV[]): string {
           <!-- Editable KV Table: Headers / Query / Cookies -->
           <template v-else-if="state.leftTab === 'headers' || state.leftTab === 'query' || state.leftTab === 'cookies'">
             <div class="min-h-0 flex-1 overflow-auto">
-              <table class="w-full border-collapse text-left font-mono text-[12px]">
-                <thead class="sticky top-0 z-10 bg-surface-2/90 text-[10.5px] uppercase text-ink-3 backdrop-blur-sm">
+              <table class="w-full border-collapse text-left font-mono text-[0.75rem]">
+                <thead class="sticky top-0 z-10 bg-surface-2/90 text-[0.6875rem] uppercase text-ink-3 backdrop-blur-sm">
                   <tr>
                     <th class="w-9 border-b border-line px-2 py-2 text-center">启</th>
                     <th class="w-[38%] border-b border-line px-2.5 py-2">Key</th>
@@ -1144,7 +1144,7 @@ function tabCountLabel(rows: EditableKV[]): string {
                         />
                         <span
                           v-if="state.leftTab === 'headers' && row.key && isNoiseHeader(row.key)"
-                          class="shrink-0 rounded bg-amber-soft px-1 py-0.5 text-[9.5px] font-medium text-amber"
+                          class="shrink-0 rounded bg-amber-soft px-1 py-0.5 text-[0.6875rem] font-medium text-amber"
                           title="浏览器噪音请求头"
                         >
                           噪音
@@ -1187,7 +1187,7 @@ function tabCountLabel(rows: EditableKV[]): string {
                       (state.leftTab === 'cookies' && !editCookies.length)
                     "
                   >
-                    <td colspan="4" class="py-12 text-center font-sans text-[12.5px] text-ink-3">
+                    <td colspan="4" class="py-12 text-center font-sans text-[0.7813rem] text-ink-3">
                       暂无 {{ state.leftTab === 'headers' ? 'Header' : state.leftTab === 'query' ? 'Query 参数' : 'Cookie' }}，点击右上角「+ 新增」添加
                     </td>
                   </tr>
@@ -1199,8 +1199,8 @@ function tabCountLabel(rows: EditableKV[]): string {
           <!-- Editable Body / Form -->
           <template v-else>
             <div v-if="bodyMode === 'form'" class="min-h-0 flex-1 overflow-auto">
-              <table class="w-full border-collapse text-left font-mono text-[12px]">
-                <thead class="sticky top-0 z-10 bg-surface-2/90 text-[10.5px] uppercase text-ink-3">
+              <table class="w-full border-collapse text-left font-mono text-[0.75rem]">
+                <thead class="sticky top-0 z-10 bg-surface-2/90 text-[0.6875rem] uppercase text-ink-3">
                   <tr>
                     <th class="w-9 border-b border-line px-2 py-2 text-center">启</th>
                     <th class="w-[38%] border-b border-line px-2.5 py-2">Field</th>
@@ -1251,7 +1251,7 @@ function tabCountLabel(rows: EditableKV[]): string {
                     </td>
                   </tr>
                   <tr v-if="!editFormFields.length">
-                    <td colspan="4" class="py-12 text-center font-sans text-[12.5px] text-ink-3">
+                    <td colspan="4" class="py-12 text-center font-sans text-[0.7813rem] text-ink-3">
                       暂无 Form 字段，点击右上角「+ 新增」添加
                     </td>
                   </tr>
@@ -1278,7 +1278,7 @@ function tabCountLabel(rows: EditableKV[]): string {
           <!-- Primary Mode Switch -->
           <div class="inline-flex items-center gap-0.5 rounded-lg bg-surface-2 p-0.5">
             <button
-              class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[12px] font-medium transition-colors"
+              class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[0.75rem] font-medium transition-colors"
               :class="state.rightTab === 'response' ? 'bg-surface font-semibold text-accent shadow-sm' : 'text-ink-2 hover:text-ink'"
               @click="state.rightTab = 'response'"
             >
@@ -1291,7 +1291,7 @@ function tabCountLabel(rows: EditableKV[]): string {
               />
             </button>
             <button
-              class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[12px] font-medium transition-colors"
+              class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[0.75rem] font-medium transition-colors"
               :class="state.rightTab === 'code' ? 'bg-surface font-semibold text-accent shadow-sm' : 'text-ink-2 hover:text-ink'"
               @click="state.rightTab = 'code'"
             >
@@ -1305,12 +1305,12 @@ function tabCountLabel(rows: EditableKV[]): string {
             <template v-if="state.rightTab === 'code'">
               <select
                 v-model="state.target"
-                class="h-7 rounded-md border border-line bg-surface px-2 font-mono text-[11.5px] font-medium text-ink outline-none transition-colors focus:border-accent/50"
+                class="h-7 rounded-md border border-line bg-surface px-2 font-mono text-[0.7188rem] font-medium text-ink outline-none transition-colors focus:border-accent/50"
               >
                 <option v-for="t in TARGETS" :key="t.value" :value="t.value">{{ t.label }}</option>
               </select>
               <button
-                class="inline-flex h-7 items-center gap-1 rounded-md border border-line bg-surface px-2.5 text-[11.5px] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent disabled:opacity-40"
+                class="inline-flex h-7 items-center gap-1 rounded-md border border-line bg-surface px-2.5 text-[0.7188rem] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent disabled:opacity-40"
                 :disabled="!generatedCode"
                 @click="copyText(generatedCode, 'gen-code', activeTargetMeta.label)"
               >
@@ -1321,13 +1321,13 @@ function tabCountLabel(rows: EditableKV[]): string {
             </template>
 
             <template v-else-if="response">
-              <span class="rounded border px-1.5 py-0.5 font-mono text-[11px] font-bold" :class="statusColor">
+              <span class="rounded border px-1.5 py-0.5 font-mono text-[0.6875rem] font-bold" :class="statusColor">
                 {{ response.status }}
               </span>
-              <span class="hidden items-center gap-0.5 font-mono text-[11px] text-ink-3 sm:inline-flex">
+              <span class="hidden items-center gap-0.5 font-mono text-[0.6875rem] text-ink-3 sm:inline-flex">
                 <Clock :size="11" /> {{ response.elapsedMs }}ms
               </span>
-              <span class="hidden font-mono text-[11px] text-ink-3 sm:inline">
+              <span class="hidden font-mono text-[0.6875rem] text-ink-3 sm:inline">
                 · {{ formatBytes(response.bytes) }}
               </span>
               <button
@@ -1365,9 +1365,9 @@ function tabCountLabel(rows: EditableKV[]): string {
           <!-- Running State -->
           <div v-if="running" class="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
             <Loader2 :size="24" class="animate-spin text-accent" />
-            <div class="text-[13px] font-medium text-ink">正在向目标接口发送请求…</div>
+            <div class="text-[0.8125rem] font-medium text-ink">正在向目标接口发送请求…</div>
             <button
-              class="rounded-lg border border-line bg-surface px-3 py-1 text-[12px] text-ink-2 hover:border-danger/40 hover:text-danger"
+              class="rounded-lg border border-line bg-surface px-3 py-1 text-[0.75rem] text-ink-2 hover:border-danger/40 hover:text-danger"
               @click="runRequest"
             >
               取消请求
@@ -1379,9 +1379,9 @@ function tabCountLabel(rows: EditableKV[]): string {
             <div class="flex h-10 w-10 items-center justify-center rounded-full bg-danger-soft text-danger">
               <AlertTriangle :size="18" />
             </div>
-            <p class="max-w-md text-[12.5px] leading-relaxed text-ink-2">{{ runError }}</p>
+            <p class="max-w-md text-[0.7813rem] leading-relaxed text-ink-2">{{ runError }}</p>
             <button
-              class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[12px] font-medium text-ink transition-colors hover:border-accent/40 hover:text-accent"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[0.75rem] font-medium text-ink transition-colors hover:border-accent/40 hover:text-accent"
               @click="handleCopySingleLine"
             >
               <Copy :size="13" />
@@ -1394,21 +1394,21 @@ function tabCountLabel(rows: EditableKV[]): string {
             <div class="flex shrink-0 flex-wrap items-center gap-2 border-b border-line bg-surface-2/25 px-3 py-1.5">
               <div class="inline-flex items-center gap-1">
                 <button
-                  class="rounded px-2 py-0.5 text-[11.5px] font-medium transition-colors"
+                  class="rounded px-2 py-0.5 text-[0.7188rem] font-medium transition-colors"
                   :class="responseTab === 'pretty' ? 'bg-accent-soft text-accent' : 'text-ink-2 hover:text-ink'"
                   @click="responseTab = 'pretty'"
                 >
                   Pretty
                 </button>
                 <button
-                  class="rounded px-2 py-0.5 text-[11.5px] font-medium transition-colors"
+                  class="rounded px-2 py-0.5 text-[0.7188rem] font-medium transition-colors"
                   :class="responseTab === 'raw' ? 'bg-accent-soft text-accent' : 'text-ink-2 hover:text-ink'"
                   @click="responseTab = 'raw'"
                 >
                   Raw
                 </button>
                 <button
-                  class="rounded px-2 py-0.5 text-[11.5px] font-medium transition-colors"
+                  class="rounded px-2 py-0.5 text-[0.7188rem] font-medium transition-colors"
                   :class="responseTab === 'headers' ? 'bg-accent-soft text-accent' : 'text-ink-2 hover:text-ink'"
                   @click="responseTab = 'headers'"
                 >
@@ -1418,7 +1418,7 @@ function tabCountLabel(rows: EditableKV[]): string {
 
               <span
                 v-if="response.skippedHeaders.length"
-                class="ml-auto truncate font-mono text-[10.5px] text-amber"
+                class="ml-auto truncate font-mono text-[0.6875rem] text-amber"
                 :title="`受浏览器安全策略限制已自动跳过：${response.skippedHeaders.join(', ')}`"
               >
                 已跳过 {{ response.skippedHeaders.length }} 个受限头
@@ -1440,11 +1440,11 @@ function tabCountLabel(rows: EditableKV[]): string {
             </div>
 
             <div v-else class="min-h-0 flex-1 overflow-auto">
-              <div v-if="!response.headers.length" class="py-12 text-center text-[12.5px] text-ink-3">
+              <div v-if="!response.headers.length" class="py-12 text-center text-[0.7813rem] text-ink-3">
                 未暴露可读的响应头（受 CORS Access-Control-Expose-Headers 限制）
               </div>
-              <table v-else class="w-full border-collapse text-left font-mono text-[12px]">
-                <thead class="sticky top-0 bg-surface-2/90 text-[10.5px] uppercase text-ink-3">
+              <table v-else class="w-full border-collapse text-left font-mono text-[0.75rem]">
+                <thead class="sticky top-0 bg-surface-2/90 text-[0.6875rem] uppercase text-ink-3">
                   <tr>
                     <th class="w-[38%] border-b border-line px-3 py-2">Header</th>
                     <th class="border-b border-line px-3 py-2">Value（点击复制）</th>
@@ -1473,11 +1473,11 @@ function tabCountLabel(rows: EditableKV[]): string {
               <Send :size="18" />
             </div>
             <div>
-              <p class="text-[13px] font-medium text-ink">尚未发送请求</p>
-              <p class="mt-1 text-[12px] text-ink-3">点击顶部「发送请求」查看实时响应，或切换到「生成代码」导出</p>
+              <p class="text-[0.8125rem] font-medium text-ink">尚未发送请求</p>
+              <p class="mt-1 text-[0.75rem] text-ink-3">点击顶部「发送请求」查看实时响应，或切换到「生成代码」导出</p>
             </div>
             <button
-              class="mt-1 inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 py-1.5 text-[12px] font-medium text-ink transition-colors hover:border-accent/40 hover:text-accent disabled:opacity-40"
+              class="mt-1 inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 py-1.5 text-[0.75rem] font-medium text-ink transition-colors hover:border-accent/40 hover:text-accent disabled:opacity-40"
               :disabled="!effectiveParsed"
               @click="runRequest"
             >
@@ -1489,7 +1489,7 @@ function tabCountLabel(rows: EditableKV[]): string {
       </section>
     </div>
 
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       浏览器直连目标接口（不经第三方代理），支持允许 CORS 的公开 API 与本地服务；解析、鉴权解码、去噪脱敏与代码生成全程本地完成。
     </p>
   </ToolShell>

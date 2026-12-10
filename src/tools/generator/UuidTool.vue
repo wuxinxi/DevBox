@@ -90,27 +90,27 @@ async function copyAll() {
           { value: 'v7', label: 'v7 时间有序' },
         ]"
       />
-      <label class="flex items-center gap-2 text-[13px] text-ink-2">
+      <label class="flex items-center gap-2 text-[0.8125rem] text-ink-2">
         数量
         <input
           v-model.number="state.count"
           type="number"
           min="1"
           max="100"
-          class="w-20 rounded-lg border border-line bg-surface px-3 py-1.5 font-mono text-[13px] outline-none focus:border-amber/50"
+          class="w-20 rounded-lg border border-line bg-surface px-3 py-1.5 font-mono text-[0.8125rem] outline-none focus:border-amber/50"
         />
       </label>
       <ToggleSwitch v-model="state.upper" label="大写" />
       <ToggleSwitch v-model="state.hyphens" label="保留连字符" />
       <button
-        class="inline-flex items-center gap-1.5 rounded-lg bg-accent-fill px-3.5 py-1.5 text-[12.5px] font-semibold text-white shadow-card transition-all hover:brightness-110 active:scale-95"
+        class="inline-flex items-center gap-1.5 rounded-lg bg-accent-fill px-3.5 py-1.5 text-[0.7813rem] font-semibold text-white shadow-card transition-all hover:brightness-110 active:scale-95"
         @click="generate"
       >
         <RefreshCw :size="14" />
         重新生成
       </button>
       <button
-        class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[12.5px] font-medium text-ink-2 transition-all hover:border-amber/40 hover:text-amber disabled:opacity-40"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[0.7813rem] font-medium text-ink-2 transition-all hover:border-amber/40 hover:text-amber disabled:opacity-40"
         :disabled="!list.length"
         @click="copyAll"
       >
@@ -122,7 +122,7 @@ async function copyAll() {
     <div class="rounded-xl border border-line bg-surface p-3 shadow-card">
       <div class="mb-2 flex items-center gap-2 px-1">
         <Wand2 :size="14" class="text-amber" />
-        <span class="font-mono text-[11px] uppercase tracking-widest text-ink-3">{{ list.length }} 个 UUID · {{ state.version }}</span>
+        <span class="font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">{{ list.length }} 个 UUID · {{ state.version }}</span>
       </div>
       <ul class="max-h-[26rem] space-y-1 overflow-y-auto pr-1">
         <li
@@ -130,8 +130,8 @@ async function copyAll() {
           :key="i"
           class="group flex items-center gap-3 rounded-lg border border-transparent bg-surface-2/60 px-3 py-2 transition-colors hover:border-amber/30 hover:bg-amber-soft/40"
         >
-          <span class="w-7 shrink-0 font-mono text-[11px] text-ink-3">{{ String(i + 1).padStart(2, '0') }}</span>
-          <span class="min-w-0 flex-1 truncate font-mono text-[13px] text-ink">{{ format(u) }}</span>
+          <span class="w-7 shrink-0 font-mono text-[0.6875rem] text-ink-3">{{ String(i + 1).padStart(2, '0') }}</span>
+          <span class="min-w-0 flex-1 truncate font-mono text-[0.8125rem] text-ink">{{ format(u) }}</span>
           <button
             class="rounded-md p-1.5 text-ink-3 opacity-0 transition-all hover:bg-surface hover:text-accent-ink group-hover:opacity-100"
             title="复制"
@@ -143,7 +143,7 @@ async function copyAll() {
         </li>
       </ul>
     </div>
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       使用 crypto.getRandomValues / randomUUID 的密码学安全随机源。v7 前 48 位为毫秒时间戳，按生成时间单调有序，适合数据库主键。
     </p>
   </ToolShell>

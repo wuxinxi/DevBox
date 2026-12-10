@@ -20,7 +20,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
       v-for="opt in options"
       :key="opt.value"
       :disabled="disabled"
-      class="rounded-md px-3.5 py-1.5 text-[13px] font-medium transition-all"
+      class="rounded-md px-3.5 py-1.5 text-[0.8125rem] font-medium transition-all"
       :class="
         modelValue === opt.value
           ? 'bg-surface text-accent-ink shadow-card dark:bg-surface-2 dark:text-ink'

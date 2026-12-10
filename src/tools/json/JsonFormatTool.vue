@@ -111,7 +111,7 @@ const result = computed(() => {
       <Transition name="fade-slide">
         <span
           v-if="parsed.ok"
-          class="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-teal-soft px-3 py-1 font-mono text-[11.5px] font-medium text-teal"
+          class="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-teal-soft px-3 py-1 font-mono text-[0.7188rem] font-medium text-teal"
         >
           <CheckCircle2 :size="13" />
           有效 JSON · {{ result.keys }} 键 · {{ result.depth }} 层
@@ -147,7 +147,7 @@ const result = computed(() => {
         />
       </div>
     </div>
-    <p class="mt-3 flex items-center gap-1.5 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 flex items-center gap-1.5 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       <Braces :size="13" />
       输入区带语法高亮、折叠与内联错误波浪线；压缩模式去除全部空白，适合传输与存储。
     </p>

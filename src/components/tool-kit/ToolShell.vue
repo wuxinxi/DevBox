@@ -39,20 +39,20 @@ const related = computed(() => toolsByCategory(props.tool.category).filter((t) =
             <Star :size="17" :fill="isFavorite(tool.id) ? 'currentColor' : 'none'" />
           </button>
         </div>
-        <p class="mt-1 text-[13px] leading-relaxed text-ink-2">{{ tool.description }}</p>
+        <p class="mt-1 text-[0.8125rem] leading-relaxed text-ink-2">{{ tool.description }}</p>
       </div>
     </header>
 
     <slot />
 
     <footer v-if="related.length" class="mt-8 border-t border-line pt-4">
-      <p class="mb-2.5 font-mono text-[11px] uppercase tracking-widest text-ink-3">相关工具</p>
+      <p class="mb-2.5 font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">相关工具</p>
       <div class="flex flex-wrap gap-2">
         <RouterLink
           v-for="t in related"
           :key="t.id"
           :to="`/tool/${t.id}`"
-          class="group flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[13px] text-ink-2 transition-all hover:border-accent/40 hover:text-accent-ink"
+          class="group flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[0.8125rem] text-ink-2 transition-all hover:border-accent/40 hover:text-accent-ink"
         >
           <component :is="t.icon" :size="14" />
           {{ t.name }}

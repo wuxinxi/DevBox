@@ -676,28 +676,28 @@ const activeGradleSnippet = computed(() => {
           @change="onPrimaryFileChange"
         />
         <button
-          class="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-[12.5px] font-medium text-white shadow-sm hover:opacity-90"
+          class="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-[0.7813rem] font-medium text-white shadow-sm hover:opacity-90"
           @click="dirInputRef?.click()"
         >
           <FolderOpen :size="14" />
           选择报告目录
         </button>
         <button
-          class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-[12.5px] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-[0.7813rem] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
           @click="fileInputRef?.click()"
         >
           <Upload :size="13" />
           选择文件
         </button>
         <button
-          class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-[12.5px] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-[0.7813rem] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
           @click="loadDemoReport"
         >
           <Sparkles :size="13" />
           加载示例报告
         </button>
         <button
-          class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-[12.5px] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-[0.7813rem] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
           :class="{ 'border-accent/40 bg-accent-soft text-accent-ink': showPastePanel }"
           @click="showPastePanel = !showPastePanel"
         >
@@ -709,7 +709,7 @@ const activeGradleSnippet = computed(() => {
       <div class="flex flex-wrap items-center gap-2">
         <button
           v-if="hasReport"
-          class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-[12px] text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-[0.75rem] text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
           :class="{ 'border-accent/40 bg-accent-soft text-accent-ink': showConfigPanel }"
           @click="showConfigPanel = !showConfigPanel"
         >
@@ -718,7 +718,7 @@ const activeGradleSnippet = computed(() => {
         </button>
         <button
           v-if="hasReport"
-          class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-[12px] text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-[0.75rem] text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
           @click="copyMd"
         >
           <Check v-if="copiedKey === 'md-report'" :size="13" class="text-teal" />
@@ -727,14 +727,14 @@ const activeGradleSnippet = computed(() => {
         </button>
         <button
           v-if="hasReport"
-          class="inline-flex items-center gap-1 rounded-xl border border-line bg-surface px-2.5 py-2 text-[12px] text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
+          class="inline-flex items-center gap-1 rounded-xl border border-line bg-surface px-2.5 py-2 text-[0.75rem] text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
           title="下载 Markdown 体检报告"
           @click="exportMd"
         >
           <Download :size="13" />
         </button>
         <button
-          class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-[12px] text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-[0.75rem] text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
           @click="showGradleHelp = !showGradleHelp"
         >
           <Code2 :size="13" />
@@ -744,7 +744,7 @@ const activeGradleSnippet = computed(() => {
         </button>
         <button
           v-if="hasReport"
-          class="inline-flex items-center gap-1 rounded-xl border border-line bg-surface px-2.5 py-2 text-[12px] text-ink-3 hover:border-rose/40 hover:text-rose"
+          class="inline-flex items-center gap-1 rounded-xl border border-line bg-surface px-2.5 py-2 text-[0.75rem] text-ink-3 hover:border-rose/40 hover:text-rose"
           title="清空当前报告"
           @click="clearAll"
         >
@@ -756,7 +756,7 @@ const activeGradleSnippet = computed(() => {
     <!-- Import Error Banner -->
     <div
       v-if="importError"
-      class="mb-4 flex items-center justify-between gap-2 rounded-xl border border-rose/35 bg-rose/10 px-3.5 py-2.5 text-[12.5px] text-rose"
+      class="mb-4 flex items-center justify-between gap-2 rounded-xl border border-rose/35 bg-rose/10 px-3.5 py-2.5 text-[0.7813rem] text-rose"
     >
       <span class="flex items-center gap-2">
         <AlertTriangle :size="15" class="shrink-0" />
@@ -774,16 +774,16 @@ const activeGradleSnippet = computed(() => {
     >
       <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 class="font-display text-[13.5px] font-bold text-ink">
+          <h3 class="font-display text-[0.8438rem] font-bold text-ink">
             自动生成的 compose_compiler_config.conf
           </h3>
-          <p class="text-[11.5px] text-ink-3">
+          <p class="text-[0.7188rem] text-ink-3">
             已自动剔除可变集合与 ViewModel，仅提取外部不可变候选类，放至项目根目录后在 Gradle 中引用即可。
           </p>
         </div>
         <div class="flex items-center gap-2">
           <button
-            class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[11.5px] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
+            class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[0.7188rem] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
             @click="copyText(analysis.stabilityConfigSnippet, 'conf')"
           >
             <Check v-if="copiedKey === 'conf'" :size="12" class="text-teal" />
@@ -791,7 +791,7 @@ const activeGradleSnippet = computed(() => {
             {{ copiedKey === 'conf' ? '已复制' : '复制配置' }}
           </button>
           <button
-            class="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-[11.5px] font-medium text-white hover:opacity-90"
+            class="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-[0.7188rem] font-medium text-white hover:opacity-90"
             @click="downloadTextFile(analysis.stabilityConfigSnippet, 'compose_compiler_config.conf')"
           >
             <Download :size="12" />
@@ -799,7 +799,7 @@ const activeGradleSnippet = computed(() => {
           </button>
         </div>
       </div>
-      <pre class="overflow-x-auto rounded-xl border border-line bg-surface-2 p-3 font-mono text-[12px] leading-relaxed text-ink">{{ analysis.stabilityConfigSnippet }}</pre>
+      <pre class="overflow-x-auto rounded-xl border border-line bg-surface-2 p-3 font-mono text-[0.75rem] leading-relaxed text-ink">{{ analysis.stabilityConfigSnippet }}</pre>
     </section>
 
     <!-- Collapsible Gradle Configuration Guide -->
@@ -810,7 +810,7 @@ const activeGradleSnippet = computed(() => {
       <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
           <button
-            class="rounded-lg border px-2.5 py-1 text-[12px] font-medium transition-colors"
+            class="rounded-lg border px-2.5 py-1 text-[0.75rem] font-medium transition-colors"
             :class="
               gradleTab === 'root'
                 ? 'border-accent/40 bg-accent-soft text-accent-ink'
@@ -821,7 +821,7 @@ const activeGradleSnippet = computed(() => {
             全项目多模块 (Root Gradle · 推荐)
           </button>
           <button
-            class="rounded-lg border px-2.5 py-1 text-[12px] font-medium transition-colors"
+            class="rounded-lg border px-2.5 py-1 text-[0.75rem] font-medium transition-colors"
             :class="
               gradleTab === 'k2'
                 ? 'border-accent/40 bg-accent-soft text-accent-ink'
@@ -832,7 +832,7 @@ const activeGradleSnippet = computed(() => {
             单模块 (Kotlin 2.0+)
           </button>
           <button
-            class="rounded-lg border px-2.5 py-1 text-[12px] font-medium transition-colors"
+            class="rounded-lg border px-2.5 py-1 text-[0.75rem] font-medium transition-colors"
             :class="
               gradleTab === 'k19'
                 ? 'border-accent/40 bg-accent-soft text-accent-ink'
@@ -844,7 +844,7 @@ const activeGradleSnippet = computed(() => {
           </button>
         </div>
         <button
-          class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[11.5px] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
+          class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[0.7188rem] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
           @click="copyText(activeGradleSnippet, 'gradle')"
         >
           <Check v-if="copiedKey === 'gradle'" :size="12" class="text-teal" />
@@ -852,7 +852,7 @@ const activeGradleSnippet = computed(() => {
           {{ copiedKey === 'gradle' ? '已复制配置' : '复制配置' }}
         </button>
       </div>
-      <pre class="overflow-x-auto rounded-xl border border-line bg-surface-2 p-3 font-mono text-[12px] leading-relaxed text-ink">{{ activeGradleSnippet }}</pre>
+      <pre class="overflow-x-auto rounded-xl border border-line bg-surface-2 p-3 font-mono text-[0.75rem] leading-relaxed text-ink">{{ activeGradleSnippet }}</pre>
     </section>
 
     <!-- Collapsible Direct Paste Panel -->
@@ -862,10 +862,10 @@ const activeGradleSnippet = computed(() => {
     >
       <div>
         <div class="mb-1.5 flex items-center justify-between">
-          <label class="font-mono text-[11.5px] font-medium text-ink-2">*-composables.txt 内容</label>
+          <label class="font-mono text-[0.7188rem] font-medium text-ink-2">*-composables.txt 内容</label>
           <button
             v-if="composablesText"
-            class="text-[11px] text-ink-3 hover:text-rose"
+            class="text-[0.6875rem] text-ink-3 hover:text-rose"
             @click="composablesText = ''"
           >
             清空
@@ -874,16 +874,16 @@ const activeGradleSnippet = computed(() => {
         <textarea
           v-model="composablesText"
           rows="6"
-          class="w-full resize-y rounded-xl border border-line bg-surface-2 p-2.5 font-mono text-[12px] text-ink outline-none focus:border-accent/50"
+          class="w-full resize-y rounded-xl border border-line bg-surface-2 p-2.5 font-mono text-[0.75rem] text-ink outline-none focus:border-accent/50"
           placeholder="粘贴 *-composables.txt 内容…"
         />
       </div>
       <div>
         <div class="mb-1.5 flex items-center justify-between">
-          <label class="font-mono text-[11.5px] font-medium text-ink-2">*-classes.txt 内容</label>
+          <label class="font-mono text-[0.7188rem] font-medium text-ink-2">*-classes.txt 内容</label>
           <button
             v-if="classesText"
-            class="text-[11px] text-ink-3 hover:text-rose"
+            class="text-[0.6875rem] text-ink-3 hover:text-rose"
             @click="classesText = ''"
           >
             清空
@@ -892,7 +892,7 @@ const activeGradleSnippet = computed(() => {
         <textarea
           v-model="classesText"
           rows="6"
-          class="w-full resize-y rounded-xl border border-line bg-surface-2 p-2.5 font-mono text-[12px] text-ink outline-none focus:border-accent/50"
+          class="w-full resize-y rounded-xl border border-line bg-surface-2 p-2.5 font-mono text-[0.75rem] text-ink outline-none focus:border-accent/50"
           placeholder="粘贴 *-classes.txt 内容…"
         />
       </div>
@@ -915,40 +915,40 @@ const activeGradleSnippet = computed(() => {
       <span class="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-soft text-teal">
         <Layers :size="26" />
       </span>
-      <h2 class="font-display text-[17px] font-bold text-ink">
+      <h2 class="font-display text-[1.0625rem] font-bold text-ink">
         直接拖入整个 compose_compiler 文件夹或报告文件
       </h2>
-      <p class="mt-2 max-w-xl text-[13px] leading-relaxed text-ink-2">
-        支持直接拖入多模块根目录（自动按子模块分组解析 <code class="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[11.5px]">*-composables.txt</code>、
-        <code class="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[11.5px]">*-classes.txt</code>、
-        <code class="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[11.5px]">*-composables.csv</code> 与
-        <code class="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[11.5px]">*-module.json</code>）。
+      <p class="mt-2 max-w-xl text-[0.8125rem] leading-relaxed text-ink-2">
+        支持直接拖入多模块根目录（自动按子模块分组解析 <code class="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.7188rem]">*-composables.txt</code>、
+        <code class="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.7188rem]">*-classes.txt</code>、
+        <code class="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.7188rem]">*-composables.csv</code> 与
+        <code class="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.7188rem]">*-module.json</code>）。
         100% 浏览器本地解析，代码结构不外泄。
       </p>
       <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5" @click.stop>
         <button
-          class="inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-[13px] font-medium text-white shadow-sm hover:opacity-90"
+          class="inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-[0.8125rem] font-medium text-white shadow-sm hover:opacity-90"
           @click="dirInputRef?.click()"
         >
           <FolderOpen :size="14" />
           选择报告目录
         </button>
         <button
-          class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-4 py-2 text-[13px] font-medium text-ink-2 hover:border-accent/40 hover:text-accent-ink"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-4 py-2 text-[0.8125rem] font-medium text-ink-2 hover:border-accent/40 hover:text-accent-ink"
           @click="loadDemoReport"
         >
           <Sparkles :size="14" />
           加载示例报告
         </button>
         <button
-          class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-4 py-2 text-[13px] font-medium text-ink-2 hover:border-accent/40 hover:text-accent-ink"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-4 py-2 text-[0.8125rem] font-medium text-ink-2 hover:border-accent/40 hover:text-accent-ink"
           @click="activeTab = 'runtime'"
         >
           <Flame :size="14" class="text-rose" />
           分析运行时重组日志
         </button>
         <button
-          class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-4 py-2 text-[13px] font-medium text-ink-2 hover:border-accent/40 hover:text-accent-ink"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-4 py-2 text-[0.8125rem] font-medium text-ink-2 hover:border-accent/40 hover:text-accent-ink"
           @click="showPastePanel = true"
         >
           <FileText :size="14" />
@@ -979,20 +979,20 @@ const activeGradleSnippet = computed(() => {
         <div v-if="loadedFiles.length" class="flex flex-wrap items-center gap-1.5">
           <span
             v-if="analysis.moduleSummaries.length > 1"
-            class="rounded-full border border-accent/30 bg-accent-soft px-2.5 py-0.5 font-mono text-[11px] font-medium text-accent-ink"
+            class="rounded-full border border-accent/30 bg-accent-soft px-2.5 py-0.5 font-mono text-[0.6875rem] font-medium text-accent-ink"
           >
             {{ analysis.moduleSummaries.length }} 个模块
           </span>
           <span
             v-for="f in loadedFiles.slice(0, 4)"
             :key="f"
-            class="rounded-full border border-line bg-surface px-2.5 py-0.5 font-mono text-[11px] text-ink-3"
+            class="rounded-full border border-line bg-surface px-2.5 py-0.5 font-mono text-[0.6875rem] text-ink-3"
           >
             {{ f }}
           </span>
           <span
             v-if="loadedFiles.length > 4"
-            class="rounded-full border border-line bg-surface px-2 py-0.5 font-mono text-[11px] text-ink-3"
+            class="rounded-full border border-line bg-surface px-2 py-0.5 font-mono text-[0.6875rem] text-ink-3"
           >
             +{{ loadedFiles.length - 4 }} 文件
           </span>
@@ -1002,7 +1002,7 @@ const activeGradleSnippet = computed(() => {
       <!-- Back-navigation bar when user jumped via cross-link -->
       <div
         v-if="navHistory.length"
-        class="mb-3 flex items-center justify-between gap-2 rounded-xl border border-accent/25 bg-accent-soft/50 px-3 py-2 text-[12px]"
+        class="mb-3 flex items-center justify-between gap-2 rounded-xl border border-accent/25 bg-accent-soft/50 px-3 py-2 text-[0.75rem]"
       >
         <button
           class="inline-flex items-center gap-1.5 font-medium text-accent-ink hover:underline"
@@ -1012,7 +1012,7 @@ const activeGradleSnippet = computed(() => {
           返回：{{ navHistory[navHistory.length - 1].label }}
         </button>
         <button
-          class="text-[11px] text-ink-3 hover:text-ink"
+          class="text-[0.6875rem] text-ink-3 hover:text-ink"
           @click="navHistory = []; highlightedClass = ''"
         >
           清除跳转记录
@@ -1024,7 +1024,7 @@ const activeGradleSnippet = computed(() => {
         <!-- 4 KPI Cards -->
         <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <div class="rounded-2xl border border-line bg-surface p-4 shadow-card">
-            <div class="flex items-center justify-between text-[12px] text-ink-3">
+            <div class="flex items-center justify-between text-[0.75rem] text-ink-3">
               <span>稳定性健康评分</span>
               <Activity :size="14" :class="healthColor" />
             </div>
@@ -1032,13 +1032,13 @@ const activeGradleSnippet = computed(() => {
               <span class="font-display text-3xl font-bold" :class="healthColor">
                 {{ analysis.stats.healthScore }}
               </span>
-              <span class="font-mono text-[12px] text-ink-3">/ 100</span>
+              <span class="font-mono text-[0.75rem] text-ink-3">/ 100</span>
             </div>
-            <p class="mt-1 text-[11px] text-ink-3">综合 Skippable 率与类稳定度</p>
+            <p class="mt-1 text-[0.6875rem] text-ink-3">综合 Skippable 率与类稳定度</p>
           </div>
 
           <div class="rounded-2xl border border-line bg-surface p-4 shadow-card">
-            <div class="flex items-center justify-between text-[12px] text-ink-3">
+            <div class="flex items-center justify-between text-[0.75rem] text-ink-3">
               <span>Skippable 跳过率</span>
               <CheckCircle2 :size="14" class="text-teal" />
             </div>
@@ -1047,7 +1047,7 @@ const activeGradleSnippet = computed(() => {
                 {{ analysis.stats.skippableRate }}%
               </span>
             </div>
-            <p class="mt-1 font-mono text-[11px] text-ink-3">
+            <p class="mt-1 font-mono text-[0.6875rem] text-ink-3">
               {{ analysis.stats.skippableCount }} / {{ analysis.stats.restartableCount }} restartable
             </p>
           </div>
@@ -1056,7 +1056,7 @@ const activeGradleSnippet = computed(() => {
             class="rounded-2xl border border-line bg-surface p-4 text-left shadow-card transition-colors hover:border-rose/40"
             @click="composableFilter = 'high-risk'; activeTab = 'composables'"
           >
-            <div class="flex items-center justify-between text-[12px] text-ink-3">
+            <div class="flex items-center justify-between text-[0.75rem] text-ink-3">
               <span>{{ analysis.stats.highRiskCount > 0 ? '高危不可跳过' : '含 Unstable 参数' }}</span>
               <ShieldAlert :size="14" class="text-rose" />
             </div>
@@ -1071,9 +1071,9 @@ const activeGradleSnippet = computed(() => {
               >
                 {{ analysis.stats.highRiskCount + analysis.stats.strongSkippingUnstableCount }}
               </span>
-              <span class="font-mono text-[11.5px] text-ink-3">个 Composable</span>
+              <span class="font-mono text-[0.7188rem] text-ink-3">个 Composable</span>
             </div>
-            <p class="mt-1 flex items-center gap-1 text-[11px] text-accent-ink">
+            <p class="mt-1 flex items-center gap-1 text-[0.6875rem] text-accent-ink">
               {{
                 analysis.stats.highRiskCount === 0 && analysis.stats.strongSkippingUnstableCount > 0
                   ? 'Strong Skipping 下按 === 比较'
@@ -1087,27 +1087,27 @@ const activeGradleSnippet = computed(() => {
             class="rounded-2xl border border-line bg-surface p-4 text-left shadow-card transition-colors hover:border-amber/40"
             @click="classFilter = 'root-cause'; activeTab = 'classes'"
           >
-            <div class="flex items-center justify-between text-[12px] text-ink-3">
+            <div class="flex items-center justify-between text-[0.75rem] text-ink-3">
               <span>根因类 / 连坐类</span>
               <Boxes :size="14" class="text-amber" />
             </div>
             <div class="mt-2 flex items-baseline gap-1.5 font-display text-3xl font-bold">
               <span class="text-rose">{{ analysis.stats.rootCauseClassCount }}</span>
-              <span class="text-[18px] font-normal text-ink-3">/</span>
+              <span class="text-[1.125rem] font-normal text-ink-3">/</span>
               <span class="text-amber">{{ analysis.stats.victimClassCount }}</span>
             </div>
-            <p class="mt-1 text-[11px] text-ink-3">优先修根因类，连坐类自动恢复</p>
+            <p class="mt-1 text-[0.6875rem] text-ink-3">优先修根因类，连坐类自动恢复</p>
           </button>
         </div>
 
         <!-- Deep Diagnostics Strip: Strong Skipping + Hidden Traps -->
         <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
           <div class="rounded-2xl border border-line bg-surface p-4 shadow-card">
-            <div class="flex items-center justify-between text-[12px] font-medium text-ink-2">
+            <div class="flex items-center justify-between text-[0.75rem] font-medium text-ink-2">
               <span class="flex items-center gap-1.5"><Zap :size="13" class="text-amber" /> Strong Skipping 评估</span>
-              <span class="font-mono text-[10.5px] text-ink-3">Kotlin 2.0.20+</span>
+              <span class="font-mono text-[0.6875rem] text-ink-3">Kotlin 2.0.20+</span>
             </div>
-            <div class="mt-2.5 flex items-center gap-3 font-mono text-[12.5px]">
+            <div class="mt-2.5 flex items-center gap-3 font-mono text-[0.7813rem]">
               <span class="rounded-lg bg-teal-soft px-2 py-1 text-teal">
                 可缓解 {{ analysis.stats.strongSkippingHelpedCount }} 个
               </span>
@@ -1115,7 +1115,7 @@ const activeGradleSnippet = computed(() => {
                 仍需改代码 {{ analysis.stats.strongSkippingStillRiskyCount }} 个
               </span>
             </div>
-            <p class="mt-2 text-[11.5px] leading-relaxed text-ink-3">
+            <p class="mt-2 text-[0.7188rem] leading-relaxed text-ink-3">
               含可变集合或 var 属性的对象每次易生成新引用，开启 Strong Skipping 仍会触发重组。
             </p>
           </div>
@@ -1124,24 +1124,24 @@ const activeGradleSnippet = computed(() => {
             class="rounded-2xl border border-line bg-surface p-4 text-left shadow-card transition-colors hover:border-amber/40"
             @click="composableFilter = 'dynamic'; activeTab = 'composables'"
           >
-            <div class="flex items-center justify-between text-[12px] font-medium text-ink-2">
+            <div class="flex items-center justify-between text-[0.75rem] font-medium text-ink-2">
               <span class="flex items-center gap-1.5"><AlertTriangle :size="13" class="text-amber" /> @dynamic 动态默认值</span>
-              <span class="font-mono text-[11px] text-accent-ink">查看 →</span>
+              <span class="font-mono text-[0.6875rem] text-accent-ink">查看 →</span>
             </div>
             <div class="mt-2 font-display text-2xl font-bold" :class="analysis.stats.dynamicDefaultCount ? 'text-amber' : 'text-teal'">
-              {{ analysis.stats.dynamicDefaultCount }} <span class="text-[12px] font-normal text-ink-3">个函数</span>
+              {{ analysis.stats.dynamicDefaultCount }} <span class="text-[0.75rem] font-normal text-ink-3">个函数</span>
             </div>
-            <p class="mt-1.5 text-[11.5px] leading-relaxed text-ink-3">
+            <p class="mt-1.5 text-[0.7188rem] leading-relaxed text-ink-3">
               默认参数标记为 <code class="font-mono">@dynamic</code> 时会在每次重组重新求值，隐藏开销大。
             </p>
           </button>
 
           <div class="rounded-2xl border border-line bg-surface p-4 shadow-card">
-            <div class="flex items-center justify-between text-[12px] font-medium text-ink-2">
+            <div class="flex items-center justify-between text-[0.75rem] font-medium text-ink-2">
               <span class="flex items-center gap-1.5"><Layers :size="13" class="text-accent" /> 结构复杂度体检</span>
-              <span class="font-mono text-[10.5px] text-ink-3">{{ analysis.stats.hasCsvMetrics ? '含 CSV 指标' : '可拖入 .csv' }}</span>
+              <span class="font-mono text-[0.6875rem] text-ink-3">{{ analysis.stats.hasCsvMetrics ? '含 CSV 指标' : '可拖入 .csv' }}</span>
             </div>
-            <div class="mt-2.5 flex flex-wrap items-center gap-2 font-mono text-[12px]">
+            <div class="mt-2.5 flex flex-wrap items-center gap-2 font-mono text-[0.75rem]">
               <span class="rounded-lg border border-line bg-surface-2 px-2 py-1 text-ink-2">
                 超多参数(&gt;8)：<strong>{{ analysis.stats.paramBloatCount }}</strong>
               </span>
@@ -1149,7 +1149,7 @@ const activeGradleSnippet = computed(() => {
                 大 Group(≥20)：<strong>{{ analysis.stats.largeGroupCount }}</strong>
               </span>
             </div>
-            <p class="mt-2 text-[11.5px] leading-relaxed text-ink-3">
+            <p class="mt-2 text-[0.7188rem] leading-relaxed text-ink-3">
               超大 Composable 或过多参数会增大 $changed 位掩码与 SlotTable 开销，建议拆分。
             </p>
           </div>
@@ -1158,11 +1158,11 @@ const activeGradleSnippet = computed(() => {
         <!-- Distribution + Root Cause ROI Ranking -->
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
           <section class="rounded-2xl border border-line bg-surface p-5 shadow-card lg:col-span-5">
-            <h3 class="mb-4 font-display text-[14px] font-bold">模块稳定性分布</h3>
+            <h3 class="mb-4 font-display text-[0.875rem] font-bold">模块稳定性分布</h3>
 
             <div class="space-y-4">
               <div>
-                <div class="mb-1.5 flex items-center justify-between text-[12px]">
+                <div class="mb-1.5 flex items-center justify-between text-[0.75rem]">
                   <span class="text-ink-2">Composable 可跳过占比</span>
                   <span class="font-mono font-semibold text-ink">{{ analysis.stats.skippableRate }}%</span>
                 </div>
@@ -1176,14 +1176,14 @@ const activeGradleSnippet = computed(() => {
                     :style="{ width: `${Math.max(0, 100 - analysis.stats.skippableRate)}%` }"
                   />
                 </div>
-                <div class="mt-1.5 flex items-center justify-between font-mono text-[11px] text-ink-3">
+                <div class="mt-1.5 flex items-center justify-between font-mono text-[0.6875rem] text-ink-3">
                   <span class="text-teal">● 可跳过 {{ analysis.stats.skippableCount }}</span>
                   <span class="text-rose">● 不可跳过 {{ analysis.stats.highRiskCount }}</span>
                 </div>
               </div>
 
               <div v-if="analysis.stats.totalClasses > 0">
-                <div class="mb-1.5 flex items-center justify-between text-[12px]">
+                <div class="mb-1.5 flex items-center justify-between text-[0.75rem]">
                   <span class="text-ink-2">Class 稳定性构成</span>
                   <span class="font-mono text-ink-3">{{ analysis.stats.totalClasses }} 个类</span>
                 </div>
@@ -1201,7 +1201,7 @@ const activeGradleSnippet = computed(() => {
                     :style="{ width: `${(analysis.stats.unstableClasses / analysis.stats.totalClasses) * 100}%` }"
                   />
                 </div>
-                <div class="mt-1.5 flex flex-wrap items-center gap-3 font-mono text-[11px] text-ink-3">
+                <div class="mt-1.5 flex flex-wrap items-center gap-3 font-mono text-[0.6875rem] text-ink-3">
                   <span class="text-teal">● Stable {{ analysis.stats.stableClasses }}</span>
                   <span class="text-amber">● Runtime {{ analysis.stats.runtimeClasses }}</span>
                   <span class="text-rose">● Unstable {{ analysis.stats.unstableClasses }}</span>
@@ -1213,14 +1213,14 @@ const activeGradleSnippet = computed(() => {
           <!-- Root Cause ROI Ranking -->
           <section class="rounded-2xl border border-line bg-surface p-5 shadow-card lg:col-span-7">
             <div class="mb-3 flex items-center justify-between gap-2">
-              <h3 class="flex items-center gap-1.5 font-display text-[14px] font-bold">
+              <h3 class="flex items-center gap-1.5 font-display text-[0.875rem] font-bold">
                 <GitBranch :size="15" class="text-accent" />
                 优先修复清单（按传递影响面 ROI 排序）
               </h3>
-              <span class="font-mono text-[11px] text-ink-3">先修谁最划算</span>
+              <span class="font-mono text-[0.6875rem] text-ink-3">先修谁最划算</span>
             </div>
 
-            <div v-if="!analysis.rootCauseRanking.length" class="py-8 text-center text-[13px] text-teal">
+            <div v-if="!analysis.rootCauseRanking.length" class="py-8 text-center text-[0.8125rem] text-teal">
               <CheckCircle2 :size="24" class="mx-auto mb-1.5" />
               未发现拖累重组的根因类型，表现优秀！
             </div>
@@ -1233,17 +1233,17 @@ const activeGradleSnippet = computed(() => {
               >
                 <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-center gap-2">
-                    <span class="font-mono text-[11px] font-bold text-ink-3">#{{ idx + 1 }}</span>
-                    <span class="truncate font-mono text-[13px] font-semibold text-ink">{{ item.name }}</span>
+                    <span class="font-mono text-[0.6875rem] font-bold text-ink-3">#{{ idx + 1 }}</span>
+                    <span class="truncate font-mono text-[0.8125rem] font-semibold text-ink">{{ item.name }}</span>
                     <span
-                      class="rounded-full border px-1.5 py-0.5 font-mono text-[10px] font-medium"
+                      class="rounded-full border px-1.5 py-0.5 font-mono text-[0.6875rem] font-medium"
                       :class="roleLabel(item.role).cls"
                     >
                       {{ roleLabel(item.role).text }}
                     </span>
                   </div>
-                  <p class="mt-0.5 text-[11.5px] text-ink-2">{{ item.directReason }}</p>
-                  <p class="mt-0.5 font-mono text-[11px] text-ink-3">
+                  <p class="mt-0.5 text-[0.7188rem] text-ink-2">{{ item.directReason }}</p>
+                  <p class="mt-0.5 font-mono text-[0.6875rem] text-ink-3">
                     连锁解锁 {{ item.impactedComposableCount }} 个 Composable
                     <span v-if="item.impactedClassCount > 0"> · {{ item.impactedClassCount }} 个上层类</span>
                   </p>
@@ -1251,13 +1251,13 @@ const activeGradleSnippet = computed(() => {
                 <div class="flex shrink-0 items-center gap-1.5">
                   <button
                     v-if="item.inClassesReport"
-                    class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[11.5px] text-accent-ink hover:border-accent/40"
+                    class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.7188rem] text-accent-ink hover:border-accent/40"
                     @click="jumpToClass(item.name)"
                   >
                     看类字段
                   </button>
                   <button
-                    class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[11.5px] text-ink-2 hover:border-accent/40 hover:text-ink"
+                    class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.7188rem] text-ink-2 hover:border-accent/40 hover:text-ink"
                     @click="composableFilter = 'high-risk'; composableQuery = item.name; activeTab = 'composables'"
                   >
                     筛函数
@@ -1274,11 +1274,11 @@ const activeGradleSnippet = computed(() => {
           class="rounded-2xl border border-line bg-surface p-5 shadow-card"
         >
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h3 class="flex items-center gap-1.5 font-display text-[14px] font-bold">
+            <h3 class="flex items-center gap-1.5 font-display text-[0.875rem] font-bold">
               <Layers :size="15" class="text-teal" />
               多模块健康度排行（按风险从高到低）
             </h3>
-            <span class="font-mono text-[11px] text-ink-3">
+            <span class="font-mono text-[0.6875rem] text-ink-3">
               P0 严重 {{ analysis.stats.p0Count }} · P1 警告 {{ analysis.stats.p1Count }} · P2 提示 {{ analysis.stats.p2Count }}
             </span>
           </div>
@@ -1290,9 +1290,9 @@ const activeGradleSnippet = computed(() => {
               @click="selectedModule = mod.moduleName; composableFilter = mod.p0Count ? 'p0' : 'high-risk'; activeTab = 'composables'"
             >
               <div class="flex items-center justify-between gap-2">
-                <span class="truncate font-mono text-[13px] font-bold text-ink">{{ mod.moduleName }}</span>
+                <span class="truncate font-mono text-[0.8125rem] font-bold text-ink">{{ mod.moduleName }}</span>
                 <span
-                  class="rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold"
+                  class="rounded-full px-2 py-0.5 font-mono text-[0.6875rem] font-semibold"
                   :class="
                     mod.healthScore >= 85
                       ? 'bg-teal-soft text-teal'
@@ -1311,7 +1311,7 @@ const activeGradleSnippet = computed(() => {
                   :style="{ width: `${mod.healthScore}%` }"
                 />
               </div>
-              <div class="mt-2 flex flex-wrap items-center gap-2 font-mono text-[11px] text-ink-3">
+              <div class="mt-2 flex flex-wrap items-center gap-2 font-mono text-[0.6875rem] text-ink-3">
                 <span>Skip {{ mod.skippableRate }}%</span>
                 <span v-if="mod.p0Count" class="text-rose">P0×{{ mod.p0Count }}</span>
                 <span v-if="mod.p1Count" class="text-amber">P1×{{ mod.p1Count }}</span>
@@ -1336,7 +1336,7 @@ const activeGradleSnippet = computed(() => {
                 { id: 'runtime', label: '含 Runtime' },
               ]"
               :key="f.id"
-              class="rounded-lg border px-2.5 py-1 text-[12px] font-medium transition-colors"
+              class="rounded-lg border px-2.5 py-1 text-[0.75rem] font-medium transition-colors"
               :class="
                 composableFilter === f.id
                   ? 'border-accent/40 bg-accent-soft text-accent-ink'
@@ -1350,7 +1350,7 @@ const activeGradleSnippet = computed(() => {
             <select
               v-if="analysis.moduleSummaries.length > 1"
               v-model="selectedModule"
-              class="rounded-lg border border-line bg-surface-2 px-2.5 py-1 font-mono text-[12px] text-ink outline-none"
+              class="rounded-lg border border-line bg-surface-2 px-2.5 py-1 font-mono text-[0.75rem] text-ink outline-none"
             >
               <option value="all">全部模块 ({{ analysis.moduleSummaries.length }})</option>
               <option v-for="m in analysis.moduleSummaries" :key="m.moduleName" :value="m.moduleName">
@@ -1363,7 +1363,7 @@ const activeGradleSnippet = computed(() => {
             <Search :size="14" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" />
             <input
               v-model="composableQuery"
-              class="w-full rounded-lg border border-line bg-surface-2 py-1.5 pl-8 pr-7 text-[12.5px] text-ink outline-none focus:border-accent/50"
+              class="w-full rounded-lg border border-line bg-surface-2 py-1.5 pl-8 pr-7 text-[0.7813rem] text-ink outline-none focus:border-accent/50"
               placeholder="搜函数名、包名或参数类型…"
             />
             <button
@@ -1376,13 +1376,13 @@ const activeGradleSnippet = computed(() => {
           </div>
         </div>
 
-        <div v-if="!filteredComposables.length" class="rounded-2xl border border-dashed border-line bg-surface py-12 text-center text-[13px] text-ink-3">
+        <div v-if="!filteredComposables.length" class="rounded-2xl border border-dashed border-line bg-surface py-12 text-center text-[0.8125rem] text-ink-3">
           当前筛选条件下没有匹配的 Composable 函数
         </div>
 
         <div v-else class="space-y-2">
           <!-- Compact Toolbar & Pagination Header -->
-          <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-[11.5px] text-ink-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-[0.7188rem] text-ink-3">
             <span class="font-mono">
               显示第 {{ (Math.min(composablePage, composableTotalPages) - 1) * PAGE_SIZE + 1 }}–{{
                 Math.min(Math.min(composablePage, composableTotalPages) * PAGE_SIZE, filteredComposables.length)
@@ -1413,65 +1413,65 @@ const activeGradleSnippet = computed(() => {
                 <ChevronDown v-else :size="14" class="shrink-0 text-ink-3" />
                 <span
                   v-if="fn.severity !== 'OK'"
-                  class="shrink-0 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold"
+                  class="shrink-0 rounded-md border px-1.5 py-0.5 font-mono text-[0.6875rem] font-bold"
                   :class="severityBadge(fn.severity).cls"
                 >
                   {{ severityBadge(fn.severity).text }}
                 </span>
-                <span class="font-mono text-[13px] font-bold text-ink">
+                <span class="font-mono text-[0.8125rem] font-bold text-ink">
                   {{ splitShortName(fn.name).shortName }}
                 </span>
                 <span
                   v-if="splitShortName(fn.name).pkgPath || fn.packageName"
-                  class="hidden max-w-[260px] truncate font-mono text-[11px] text-ink-3 xl:inline"
+                  class="hidden max-w-[260px] truncate font-mono text-[0.6875rem] text-ink-3 xl:inline"
                   :title="splitShortName(fn.name).pkgPath || fn.packageName"
                 >
                   {{ splitShortName(fn.name).pkgPath || fn.packageName }}
                 </span>
                 <span
                   v-if="analysis.moduleSummaries.length > 1"
-                  class="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] text-ink-3"
+                  class="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.6875rem] text-ink-3"
                 >
                   :{{ fn.moduleName }}
                 </span>
                 <span
                   v-if="fn.isHighRisk"
-                  class="rounded-full border border-rose/35 bg-rose/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-rose"
+                  class="rounded-full border border-rose/35 bg-rose/10 px-1.5 py-0.5 font-mono text-[0.6875rem] font-semibold text-rose"
                 >
                   不可跳过
                 </span>
                 <span
                   v-else-if="fn.skippable"
-                  class="rounded-full border border-teal/30 bg-teal-soft px-1.5 py-0.5 font-mono text-[10px] font-medium text-teal"
+                  class="rounded-full border border-teal/30 bg-teal-soft px-1.5 py-0.5 font-mono text-[0.6875rem] font-medium text-teal"
                 >
                   skippable
                 </span>
                 <span
                   v-if="fn.isHighRisk && fn.strongSkippingVerdict === 'still-risky'"
-                  class="rounded-full border border-rose/30 bg-rose/5 px-1.5 py-0.5 font-mono text-[10px] text-rose"
+                  class="rounded-full border border-rose/30 bg-rose/5 px-1.5 py-0.5 font-mono text-[0.6875rem] text-rose"
                   title="含可变集合或 var 属性，开启 Strong Skipping 后仍易因引用变化触发重组"
                 >
                   Strong Skipping 仍易重组
                 </span>
                 <span
                   v-else-if="fn.isHighRisk && fn.strongSkippingVerdict === 'likely-helped'"
-                  class="rounded-full border border-teal/30 bg-teal-soft/60 px-1.5 py-0.5 font-mono text-[10px] text-teal"
+                  class="rounded-full border border-teal/30 bg-teal-soft/60 px-1.5 py-0.5 font-mono text-[0.6875rem] text-teal"
                   title="若传入对象引用稳定，开启 Strong Skipping 后可通过实例比较跳过"
                 >
                   Strong Skipping 可缓解
                 </span>
                 <span
                   v-if="fn.dynamicDefaults.length"
-                  class="rounded-full border border-amber/35 bg-amber/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-amber"
+                  class="rounded-full border border-amber/35 bg-amber/10 px-1.5 py-0.5 font-mono text-[0.6875rem] font-medium text-amber"
                 >
                   @dynamic ×{{ fn.dynamicDefaults.length }}
                 </span>
               </div>
 
-              <div class="flex shrink-0 items-center gap-2 font-mono text-[11px] text-ink-3">
+              <div class="flex shrink-0 items-center gap-2 font-mono text-[0.6875rem] text-ink-3">
                 <span
                   v-if="fn.csvMetrics"
-                  class="rounded border px-1.5 py-0.5 text-[10.5px]"
+                  class="rounded border px-1.5 py-0.5 text-[0.6875rem]"
                   :class="
                     fn.csvMetrics.groups >= 20
                       ? 'border-amber/35 bg-amber/10 text-amber'
@@ -1488,7 +1488,7 @@ const activeGradleSnippet = computed(() => {
             <div v-if="expandedComposables[fn.uid]" class="border-t border-line/70 px-4 pb-3.5 pt-3">
               <p
                 v-if="splitShortName(fn.name).pkgPath || fn.packageName"
-                class="mb-2 break-all font-mono text-[11px] text-ink-3"
+                class="mb-2 break-all font-mono text-[0.6875rem] text-ink-3"
               >
                 {{ fn.packageName ? `${fn.packageName}.${splitShortName(fn.name).shortName}` : fn.name }}
               </p>
@@ -1498,11 +1498,11 @@ const activeGradleSnippet = computed(() => {
               <div
                 v-for="p in fn.params"
                 :key="`${fn.name}-${p.name}`"
-                class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface-2/60 px-3 py-1.5 font-mono text-[12px]"
+                class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface-2/60 px-3 py-1.5 font-mono text-[0.75rem]"
               >
                 <div class="flex flex-wrap items-center gap-2">
                   <span
-                    class="rounded border px-1.5 py-0.5 text-[10.5px] font-semibold"
+                    class="rounded border px-1.5 py-0.5 text-[0.6875rem] font-semibold"
                     :class="paramBadgeClass(p.stability)"
                   >
                     {{ p.stability }}
@@ -1525,7 +1525,7 @@ const activeGradleSnippet = computed(() => {
                 <div class="flex items-center gap-2">
                   <span
                     v-if="p.defaultExpr"
-                    class="rounded px-1.5 py-0.5 text-[11px]"
+                    class="rounded px-1.5 py-0.5 text-[0.6875rem]"
                     :class="
                       p.defaultKind === 'dynamic'
                         ? 'bg-amber/15 font-medium text-amber'
@@ -1536,7 +1536,7 @@ const activeGradleSnippet = computed(() => {
                   </span>
                   <button
                     v-if="classNameSet.has(p.baseTypeName) && p.stability !== 'stable'"
-                    class="inline-flex items-center gap-0.5 rounded bg-surface px-1.5 py-0.5 text-[10.5px] text-accent-ink hover:underline"
+                    class="inline-flex items-center gap-0.5 rounded bg-surface px-1.5 py-0.5 text-[0.6875rem] text-accent-ink hover:underline"
                     @click="jumpToClass(p.baseTypeName)"
                   >
                     溯源类 <ArrowRight :size="10" />
@@ -1550,14 +1550,14 @@ const activeGradleSnippet = computed(() => {
               v-if="fn.rootCauseChains.length"
               class="mt-3 rounded-xl border border-rose/20 bg-rose/5 p-3"
             >
-              <div class="mb-1.5 flex items-center gap-1.5 text-[11.5px] font-semibold text-rose">
+              <div class="mb-1.5 flex items-center gap-1.5 text-[0.7188rem] font-semibold text-rose">
                 <GitBranch :size="12" /> 不稳定性传递链（直达根因）
               </div>
               <div class="space-y-1.5">
                 <div
                   v-for="(chain, ci) in fn.rootCauseChains"
                   :key="ci"
-                  class="flex flex-wrap items-center gap-1 font-mono text-[11.5px]"
+                  class="flex flex-wrap items-center gap-1 font-mono text-[0.7188rem]"
                 >
                   <template v-for="(node, ni) in chain" :key="`${ci}-${ni}`">
                     <button
@@ -1589,10 +1589,10 @@ const activeGradleSnippet = computed(() => {
               v-if="fn.suggestions.length"
               class="mt-3 rounded-xl border border-amber/25 bg-amber/5 p-3"
             >
-              <div class="mb-1.5 flex items-center gap-1.5 text-[11.5px] font-semibold text-amber">
+              <div class="mb-1.5 flex items-center gap-1.5 text-[0.7188rem] font-semibold text-amber">
                 <Wrench :size="12" /> 优化建议
               </div>
-              <ul class="space-y-1 text-[12px] leading-relaxed text-ink-2">
+              <ul class="space-y-1 text-[0.75rem] leading-relaxed text-ink-2">
                 <li v-for="(tip, idx) in fn.suggestions" :key="idx">• {{ tip }}</li>
               </ul>
             </div>
@@ -1602,7 +1602,7 @@ const activeGradleSnippet = computed(() => {
           <!-- Pagination Footer -->
           <div
             v-if="composableTotalPages > 1"
-            class="flex items-center justify-center gap-3 pt-2 font-mono text-[12px]"
+            class="flex items-center justify-center gap-3 pt-2 font-mono text-[0.75rem]"
           >
             <button
               :disabled="composablePage <= 1"
@@ -1640,7 +1640,7 @@ const activeGradleSnippet = computed(() => {
                 { id: 'all', label: `全部 (${analysis.stats.totalClasses})` },
               ]"
               :key="f.id"
-              class="rounded-lg border px-2.5 py-1 text-[12px] font-medium transition-colors"
+              class="rounded-lg border px-2.5 py-1 text-[0.75rem] font-medium transition-colors"
               :class="
                 classFilter === f.id
                   ? 'border-accent/40 bg-accent-soft text-accent-ink'
@@ -1656,7 +1656,7 @@ const activeGradleSnippet = computed(() => {
             <Search :size="14" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" />
             <input
               v-model="classQuery"
-              class="w-full rounded-lg border border-line bg-surface-2 py-1.5 pl-8 pr-7 text-[12.5px] text-ink outline-none focus:border-accent/50"
+              class="w-full rounded-lg border border-line bg-surface-2 py-1.5 pl-8 pr-7 text-[0.7813rem] text-ink outline-none focus:border-accent/50"
               placeholder="搜类名或字段名…"
             />
             <button
@@ -1669,13 +1669,13 @@ const activeGradleSnippet = computed(() => {
           </div>
         </div>
 
-        <div v-if="!filteredClasses.length" class="rounded-2xl border border-dashed border-line bg-surface py-12 text-center text-[13px] text-ink-3">
+        <div v-if="!filteredClasses.length" class="rounded-2xl border border-dashed border-line bg-surface py-12 text-center text-[0.8125rem] text-ink-3">
           {{ analysis.classes.length ? '当前筛选条件下没有匹配的类' : '尚未导入 *-classes.txt 报告文件' }}
         </div>
 
         <div v-else class="space-y-2">
           <!-- Compact Toolbar -->
-          <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-[11.5px] text-ink-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-[0.7188rem] text-ink-3">
             <span class="font-mono">
               显示第 {{ (Math.min(classPage, classTotalPages) - 1) * PAGE_SIZE + 1 }}–{{
                 Math.min(Math.min(classPage, classTotalPages) * PAGE_SIZE, filteredClasses.length)
@@ -1711,55 +1711,55 @@ const activeGradleSnippet = computed(() => {
               <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
                 <ChevronUp v-if="expandedClasses[`${cls.moduleName}::${cls.name}`]" :size="14" class="shrink-0 text-ink-3" />
                 <ChevronDown v-else :size="14" class="shrink-0 text-ink-3" />
-                <span class="font-mono text-[13px] font-bold text-ink">
+                <span class="font-mono text-[0.8125rem] font-bold text-ink">
                   {{ splitShortName(cls.name).shortName }}
                 </span>
                 <span
                   v-if="splitShortName(cls.name).pkgPath"
-                  class="hidden max-w-[260px] truncate font-mono text-[11px] text-ink-3 xl:inline"
+                  class="hidden max-w-[260px] truncate font-mono text-[0.6875rem] text-ink-3 xl:inline"
                   :title="splitShortName(cls.name).pkgPath"
                 >
                   {{ splitShortName(cls.name).pkgPath }}
                 </span>
                 <span
                   v-if="analysis.moduleSummaries.length > 1"
-                  class="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] text-ink-3"
+                  class="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.6875rem] text-ink-3"
                 >
                   :{{ cls.moduleName }}
                 </span>
                 <span
-                  class="rounded-full border px-1.5 py-0.5 font-mono text-[10px] font-semibold"
+                  class="rounded-full border px-1.5 py-0.5 font-mono text-[0.6875rem] font-semibold"
                   :class="classBadgeClass(cls.stability)"
                 >
                   {{ cls.stability }}
                 </span>
                 <span
                   v-if="cls.stability !== 'stable'"
-                  class="rounded-full border px-1.5 py-0.5 font-mono text-[10px] font-medium"
+                  class="rounded-full border px-1.5 py-0.5 font-mono text-[0.6875rem] font-medium"
                   :class="roleLabel(cls.role).cls"
                 >
                   {{ roleLabel(cls.role).text }}
                 </span>
               </div>
-              <span class="shrink-0 font-mono text-[11px] text-ink-3">{{ cls.fields.length }} 字段</span>
+              <span class="shrink-0 font-mono text-[0.6875rem] text-ink-3">{{ cls.fields.length }} 字段</span>
             </button>
 
             <div
               v-if="expandedClasses[`${cls.moduleName}::${cls.name}`]"
               class="border-t border-line/70 px-4 pb-3.5 pt-3"
             >
-              <p v-if="splitShortName(cls.name).pkgPath" class="mb-2 break-all font-mono text-[11px] text-ink-3">
+              <p v-if="splitShortName(cls.name).pkgPath" class="mb-2 break-all font-mono text-[0.6875rem] text-ink-3">
                 {{ cls.name }}
                 <span v-if="cls.runtimeStability" class="ml-2 text-ink-3">· runtime = {{ cls.runtimeStability }}</span>
               </p>
 
             <!-- Downstream dependencies (for Victim / Both classes) -->
             <div v-if="cls.dependsOnUnstableClasses.length" class="mt-2.5 flex flex-wrap items-center gap-1.5">
-              <span class="text-[11.5px] text-amber">被以下不稳定子类拖累：</span>
+              <span class="text-[0.7188rem] text-amber">被以下不稳定子类拖累：</span>
               <button
                 v-for="dep in cls.dependsOnUnstableClasses"
                 :key="dep"
-                class="rounded-md border border-amber/35 bg-amber/10 px-2 py-0.5 font-mono text-[11px] text-amber hover:opacity-85"
+                class="rounded-md border border-amber/35 bg-amber/10 px-2 py-0.5 font-mono text-[0.6875rem] text-amber hover:opacity-85"
                 @click="jumpToClass(dep)"
               >
                 {{ dep }} →
@@ -1771,14 +1771,14 @@ const activeGradleSnippet = computed(() => {
               v-if="cls.transitiveImpactedComposables.length || cls.transitiveImpactedClasses.length"
               class="mt-2 flex flex-wrap items-center gap-1.5"
             >
-              <span class="text-[11.5px] text-rose">
+              <span class="text-[0.7188rem] text-rose">
                 连锁影响（{{ cls.transitiveImpactedComposables.length }} 函数
                 <template v-if="cls.transitiveImpactedClasses.length"> · {{ cls.transitiveImpactedClasses.length }} 上层类</template>）：
               </span>
               <button
                 v-for="parentCls in cls.transitiveImpactedClasses"
                 :key="`p-${parentCls}`"
-                class="rounded-md border border-amber/25 bg-amber/5 px-2 py-0.5 font-mono text-[11px] text-amber hover:bg-amber/10"
+                class="rounded-md border border-amber/25 bg-amber/5 px-2 py-0.5 font-mono text-[0.6875rem] text-amber hover:bg-amber/10"
                 @click="jumpToClass(parentCls)"
               >
                 class {{ parentCls }}
@@ -1786,7 +1786,7 @@ const activeGradleSnippet = computed(() => {
               <button
                 v-for="fnName in cls.transitiveImpactedComposables"
                 :key="fnName"
-                class="rounded-md border border-rose/25 bg-rose/5 px-2 py-0.5 font-mono text-[11px] text-rose hover:bg-rose/10"
+                class="rounded-md border border-rose/25 bg-rose/5 px-2 py-0.5 font-mono text-[0.6875rem] text-rose hover:bg-rose/10"
                 @click="jumpToComposable(fnName)"
               >
                 {{ fnName }}()
@@ -1798,17 +1798,17 @@ const activeGradleSnippet = computed(() => {
               <div
                 v-for="f in cls.fields"
                 :key="`${cls.name}-${f.name}`"
-                class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface-2/60 px-3 py-1.5 font-mono text-[12px]"
+                class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface-2/60 px-3 py-1.5 font-mono text-[0.75rem]"
               >
                 <div class="flex flex-wrap items-center gap-2">
                   <span
-                    class="rounded border px-1.5 py-0.5 text-[10.5px] font-semibold"
+                    class="rounded border px-1.5 py-0.5 text-[0.6875rem] font-semibold"
                     :class="classBadgeClass(f.stability)"
                   >
                     {{ f.stability }}
                   </span>
                   <span
-                    class="rounded px-1.5 py-0.5 text-[10.5px] font-semibold"
+                    class="rounded px-1.5 py-0.5 text-[0.6875rem] font-semibold"
                     :class="
                       f.mutability === 'var'
                         ? 'bg-amber/15 text-amber'
@@ -1828,7 +1828,7 @@ const activeGradleSnippet = computed(() => {
                   </button>
                   <span v-else :class="f.stability === 'unstable' ? 'text-rose' : 'text-ink-2'">{{ f.type }}</span>
                 </div>
-                <span v-if="f.mutability === 'var'" class="text-[11px] text-amber">
+                <span v-if="f.mutability === 'var'" class="text-[0.6875rem] text-amber">
                   可变属性会破坏类稳定性
                 </span>
               </div>
@@ -1839,10 +1839,10 @@ const activeGradleSnippet = computed(() => {
               v-if="cls.suggestions.length"
               class="mt-3 rounded-xl border border-amber/25 bg-amber/5 p-3"
             >
-              <div class="mb-1.5 flex items-center gap-1.5 text-[11.5px] font-semibold text-amber">
+              <div class="mb-1.5 flex items-center gap-1.5 text-[0.7188rem] font-semibold text-amber">
                 <Wrench :size="12" /> 修复建议
               </div>
-              <ul class="space-y-1 text-[12px] leading-relaxed text-ink-2">
+              <ul class="space-y-1 text-[0.75rem] leading-relaxed text-ink-2">
                 <li v-for="(tip, idx) in cls.suggestions" :key="idx">• {{ tip }}</li>
               </ul>
             </div>
@@ -1852,7 +1852,7 @@ const activeGradleSnippet = computed(() => {
           <!-- Pagination Footer -->
           <div
             v-if="classTotalPages > 1"
-            class="flex items-center justify-center gap-3 pt-2 font-mono text-[12px]"
+            class="flex items-center justify-center gap-3 pt-2 font-mono text-[0.75rem]"
           >
             <button
               :disabled="classPage <= 1"
@@ -1880,24 +1880,24 @@ const activeGradleSnippet = computed(() => {
         <section class="rounded-2xl border border-line bg-surface p-5 shadow-card">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="flex items-center gap-1.5 font-display text-[14px] font-bold">
+              <h3 class="flex items-center gap-1.5 font-display text-[0.875rem] font-bold">
                 <Flame :size="15" class="text-rose" />
                 运行时重组热点 × 静态稳定性联合诊断
               </h3>
-              <p class="mt-0.5 text-[12px] text-ink-3">
+              <p class="mt-0.5 text-[0.75rem] text-ink-3">
                 粘贴 Logcat 中的 <code class="font-mono">[ComposeTrack]</code>、Rebugger 或 <code class="font-mono">Recomposing</code> 日志，自动计算每秒重组风暴并与静态报告交叉定级（P0 / P1 / P2）。
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button
-                class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3 py-1.5 text-[12px] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3 py-1.5 text-[0.75rem] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
                 @click="showTrackerSnippet = !showTrackerSnippet"
               >
                 <Code2 :size="13" />
                 {{ showTrackerSnippet ? '收起埋点代码' : '获取 Debug 埋点代码' }}
               </button>
               <button
-                class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3 py-1.5 text-[12px] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3 py-1.5 text-[0.75rem] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
                 @click="loadDemoRuntimeLog"
               >
                 <Sparkles :size="13" />
@@ -1905,7 +1905,7 @@ const activeGradleSnippet = computed(() => {
               </button>
               <button
                 v-if="runtimeLogText"
-                class="rounded-xl border border-line bg-surface-2 px-2.5 py-1.5 text-[12px] text-ink-3 hover:text-rose"
+                class="rounded-xl border border-line bg-surface-2 px-2.5 py-1.5 text-[0.75rem] text-ink-3 hover:text-rose"
                 @click="runtimeLogText = ''"
               >
                 清空
@@ -1919,11 +1919,11 @@ const activeGradleSnippet = computed(() => {
             class="mt-3 rounded-xl border border-accent/30 bg-surface-2/60 p-3.5"
           >
             <div class="mb-2 flex items-center justify-between">
-              <span class="font-mono text-[11.5px] font-semibold text-ink">
+              <span class="font-mono text-[0.7188rem] font-semibold text-ink">
                 TrackRecomposition.kt（零依赖 Debug 轻量重组埋点）
               </span>
               <button
-                class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[11.5px] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
+                class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.7188rem] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
                 @click="copyText(KOTLIN_RECOMPOSITION_TRACKER_SNIPPET, 'tracker-kt')"
               >
                 <Check v-if="copiedKey === 'tracker-kt'" :size="12" class="text-teal" />
@@ -1931,13 +1931,13 @@ const activeGradleSnippet = computed(() => {
                 {{ copiedKey === 'tracker-kt' ? '已复制 Kotlin 代码' : '复制代码' }}
               </button>
             </div>
-            <pre class="max-h-60 overflow-auto rounded-lg border border-line bg-surface p-3 font-mono text-[11.5px] leading-relaxed text-ink">{{ KOTLIN_RECOMPOSITION_TRACKER_SNIPPET }}</pre>
+            <pre class="max-h-60 overflow-auto rounded-lg border border-line bg-surface p-3 font-mono text-[0.7188rem] leading-relaxed text-ink">{{ KOTLIN_RECOMPOSITION_TRACKER_SNIPPET }}</pre>
           </div>
 
           <textarea
             v-model="runtimeLogText"
             rows="6"
-            class="mt-3 w-full resize-y rounded-xl border border-line bg-surface-2 p-3 font-mono text-[12px] leading-relaxed text-ink outline-none placeholder:text-ink-3 focus:border-accent/50"
+            class="mt-3 w-full resize-y rounded-xl border border-line bg-surface-2 p-3 font-mono text-[0.75rem] leading-relaxed text-ink outline-none placeholder:text-ink-3 focus:border-accent/50"
             placeholder="直接粘贴 Logcat 日志，例如：&#10;12-04 20:14:01.045 14201 14201 D ComposeTrack: [ComposeTrack] tag=ProductGridCard count=2 deltaMs=33 changed=[product(引用变但值相等)]&#10;或 Rebugger: TopSearchBar recomposed because query changed"
           />
         </section>
@@ -1946,32 +1946,32 @@ const activeGradleSnippet = computed(() => {
         <template v-if="runtimeAnalysis.hotspots.length">
           <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <div class="rounded-2xl border border-line bg-surface p-4 shadow-card">
-              <div class="text-[12px] text-ink-3">P0 致命热点</div>
+              <div class="text-[0.75rem] text-ink-3">P0 致命热点</div>
               <div class="mt-1.5 font-display text-2xl font-bold text-rose">
                 {{ runtimeAnalysis.p0Count }}
               </div>
-              <p class="mt-0.5 text-[11px] text-ink-3">高频重组 + 不可跳过</p>
+              <p class="mt-0.5 text-[0.6875rem] text-ink-3">高频重组 + 不可跳过</p>
             </div>
             <div class="rounded-2xl border border-line bg-surface p-4 shadow-card">
-              <div class="text-[12px] text-ink-3">P1 状态粒度 / 风险</div>
+              <div class="text-[0.75rem] text-ink-3">P1 状态粒度 / 风险</div>
               <div class="mt-1.5 font-display text-2xl font-bold text-amber">
                 {{ runtimeAnalysis.p1Count }}
               </div>
-              <p class="mt-0.5 text-[11px] text-ink-3">可跳过但入参高频变化</p>
+              <p class="mt-0.5 text-[0.6875rem] text-ink-3">可跳过但入参高频变化</p>
             </div>
             <div class="rounded-2xl border border-line bg-surface p-4 shadow-card">
-              <div class="text-[12px] text-ink-3">重组风暴组件</div>
+              <div class="text-[0.75rem] text-ink-3">重组风暴组件</div>
               <div class="mt-1.5 font-display text-2xl font-bold text-ink">
                 {{ runtimeAnalysis.stormCount }}
               </div>
-              <p class="mt-0.5 text-[11px] text-ink-3">峰值 ≥10次/秒 或高密触发</p>
+              <p class="mt-0.5 text-[0.6875rem] text-ink-3">峰值 ≥10次/秒 或高密触发</p>
             </div>
             <div class="rounded-2xl border border-line bg-surface p-4 shadow-card">
-              <div class="text-[12px] text-ink-3">解析日志事件</div>
+              <div class="text-[0.75rem] text-ink-3">解析日志事件</div>
               <div class="mt-1.5 font-display text-2xl font-bold text-ink">
                 {{ runtimeAnalysis.totalEvents }}
               </div>
-              <p class="mt-0.5 text-[11px] text-ink-3">涉及 {{ runtimeAnalysis.uniqueComposables }} 个组件</p>
+              <p class="mt-0.5 text-[0.6875rem] text-ink-3">涉及 {{ runtimeAnalysis.uniqueComposables }} 个组件</p>
             </div>
           </div>
 
@@ -1986,44 +1986,44 @@ const activeGradleSnippet = computed(() => {
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-2">
                   <span
-                    class="rounded-md border px-1.5 py-0.5 font-mono text-[10.5px] font-bold"
+                    class="rounded-md border px-1.5 py-0.5 font-mono text-[0.6875rem] font-bold"
                     :class="severityBadge(h.priority).cls"
                   >
                     {{ severityBadge(h.priority).text }}
                   </span>
-                  <h4 class="font-mono text-[14px] font-bold text-ink">{{ h.tag }}</h4>
+                  <h4 class="font-mono text-[0.875rem] font-bold text-ink">{{ h.tag }}</h4>
                   <span
                     v-if="h.isStorm"
-                    class="rounded-full border border-rose/35 bg-rose/10 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-rose"
+                    class="rounded-full border border-rose/35 bg-rose/10 px-2 py-0.5 font-mono text-[0.6875rem] font-semibold text-rose"
                   >
                     重组风暴 · {{ h.peakRatePerSec }} 次/秒
                   </span>
                   <span
                     v-if="h.matchedStatic?.isHighRisk"
-                    class="rounded-full border border-rose/35 bg-rose/10 px-2 py-0.5 font-mono text-[10.5px] text-rose"
+                    class="rounded-full border border-rose/35 bg-rose/10 px-2 py-0.5 font-mono text-[0.6875rem] text-rose"
                   >
                     静态：不可跳过
                   </span>
                   <span
                     v-else-if="h.matchedStatic?.skippable"
-                    class="rounded-full border border-teal/30 bg-teal-soft px-2 py-0.5 font-mono text-[10.5px] text-teal"
+                    class="rounded-full border border-teal/30 bg-teal-soft px-2 py-0.5 font-mono text-[0.6875rem] text-teal"
                   >
                     静态：可跳过
                   </span>
                   <span
                     v-else
-                    class="rounded-full border border-line bg-surface-2 px-2 py-0.5 font-mono text-[10.5px] text-ink-3"
+                    class="rounded-full border border-line bg-surface-2 px-2 py-0.5 font-mono text-[0.6875rem] text-ink-3"
                   >
                     未匹配静态报告
                   </span>
                 </div>
 
-                <div class="flex items-center gap-2 font-mono text-[11.5px] text-ink-3">
+                <div class="flex items-center gap-2 font-mono text-[0.7188rem] text-ink-3">
                   <span>共 {{ h.effectiveCount }} 次</span>
                   <span v-if="h.avgIntervalMs !== null">· 间隔 {{ h.avgIntervalMs }}ms</span>
                   <button
                     v-if="h.matchedStatic"
-                    class="rounded-lg border border-line bg-surface-2 px-2 py-0.5 text-[11px] text-accent-ink hover:border-accent/40"
+                    class="rounded-lg border border-line bg-surface-2 px-2 py-0.5 text-[0.6875rem] text-accent-ink hover:border-accent/40"
                     @click="jumpToComposable(h.matchedStatic.name)"
                   >
                     看静态靶点 →
@@ -2033,11 +2033,11 @@ const activeGradleSnippet = computed(() => {
 
               <!-- Top Changed Reasons -->
               <div v-if="h.topReasons.length" class="mt-2.5 flex flex-wrap items-center gap-1.5">
-                <span class="text-[11.5px] text-ink-3">触发变化字段：</span>
+                <span class="text-[0.7188rem] text-ink-3">触发变化字段：</span>
                 <span
                   v-for="r in h.topReasons"
                   :key="r.reason"
-                  class="rounded-md border px-2 py-0.5 font-mono text-[11px]"
+                  class="rounded-md border px-2 py-0.5 font-mono text-[0.6875rem]"
                   :class="
                     r.reason.includes('引用变但值相等')
                       ? 'border-rose/35 bg-rose/10 font-semibold text-rose'
@@ -2049,7 +2049,7 @@ const activeGradleSnippet = computed(() => {
               </div>
 
               <!-- Diagnosis & Prescription -->
-              <div class="mt-3 rounded-xl border border-line bg-surface-2/60 p-3 text-[12px] leading-relaxed">
+              <div class="mt-3 rounded-xl border border-line bg-surface-2/60 p-3 text-[0.75rem] leading-relaxed">
                 <p class="font-medium text-ink">{{ h.diagnosis }}</p>
                 <p class="mt-1 text-ink-2">
                   <strong class="text-amber">修复处方：</strong>{{ h.prescription }}
@@ -2065,11 +2065,11 @@ const activeGradleSnippet = computed(() => {
         <section class="rounded-2xl border border-line bg-surface p-5 shadow-card">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="flex items-center gap-1.5 font-display text-[14px] font-bold">
+              <h3 class="flex items-center gap-1.5 font-display text-[0.875rem] font-bold">
                 <GitCompare :size="15" class="text-accent" />
                 导入「优化后」报告进行对比
               </h3>
-              <p class="mt-0.5 text-[12px] text-ink-3">
+              <p class="mt-0.5 text-[0.75rem] text-ink-3">
                 以当前加载的报告作为基线（Before），拖入优化后的新报告（After）查看 Skippable 提升与回归项。
               </p>
             </div>
@@ -2091,21 +2091,21 @@ const activeGradleSnippet = computed(() => {
                 @change="onAfterFileChange"
               />
               <button
-                class="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-[12.5px] font-medium text-white hover:opacity-90"
+                class="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-[0.7813rem] font-medium text-white hover:opacity-90"
                 @click="afterDirInputRef?.click()"
               >
                 <FolderOpen :size="13" />
                 选择优化后目录
               </button>
               <button
-                class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3 py-2 text-[12.5px] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3 py-2 text-[0.7813rem] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
                 @click="afterFileInputRef?.click()"
               >
                 <Upload :size="13" />
                 选择文件
               </button>
               <button
-                class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3 py-2 text-[12.5px] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3 py-2 text-[0.7813rem] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
                 @click="loadDemoAfterReport"
               >
                 <Sparkles :size="13" />
@@ -2128,20 +2128,20 @@ const activeGradleSnippet = computed(() => {
             @drop.prevent="onDropAfter"
           >
             <GitCompare :size="24" class="mb-2 text-ink-3 opacity-50" />
-            <p class="text-[13px] text-ink-2">将优化后的 *-composables.txt / *-classes.txt 拖到这里</p>
+            <p class="text-[0.8125rem] text-ink-2">将优化后的 *-composables.txt / *-classes.txt 拖到这里</p>
           </div>
         </section>
 
         <template v-if="diffResult">
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div class="rounded-2xl border border-line bg-surface p-4 shadow-card">
-              <div class="text-[12px] text-ink-3">Skippable 跳过率变化</div>
+              <div class="text-[0.75rem] text-ink-3">Skippable 跳过率变化</div>
               <div class="mt-2 flex items-baseline gap-2 font-mono">
-                <span class="text-[15px] text-ink-3">{{ diffResult.beforeSkippableRate }}%</span>
+                <span class="text-[0.9375rem] text-ink-3">{{ diffResult.beforeSkippableRate }}%</span>
                 <ArrowRight :size="14" class="text-ink-3" />
                 <span class="font-display text-2xl font-bold text-ink">{{ diffResult.afterSkippableRate }}%</span>
                 <span
-                  class="rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                  class="rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold"
                   :class="
                     diffResult.rateDelta >= 0
                       ? 'bg-teal-soft text-teal'
@@ -2154,17 +2154,17 @@ const activeGradleSnippet = computed(() => {
             </div>
 
             <div class="rounded-2xl border border-line bg-surface p-4 shadow-card">
-              <div class="text-[12px] text-ink-3">高危不可跳过数量</div>
+              <div class="text-[0.75rem] text-ink-3">高危不可跳过数量</div>
               <div class="mt-2 flex items-baseline gap-2 font-mono">
-                <span class="text-[15px] text-ink-3">{{ diffResult.beforeHighRisk }}</span>
+                <span class="text-[0.9375rem] text-ink-3">{{ diffResult.beforeHighRisk }}</span>
                 <ArrowRight :size="14" class="text-ink-3" />
                 <span class="font-display text-2xl font-bold text-teal">{{ diffResult.afterHighRisk }}</span>
               </div>
             </div>
 
             <div class="rounded-2xl border border-line bg-surface p-4 shadow-card">
-              <div class="text-[12px] text-ink-3">修复成果</div>
-              <div class="mt-2 flex items-baseline gap-3 font-mono text-[13px]">
+              <div class="text-[0.75rem] text-ink-3">修复成果</div>
+              <div class="mt-2 flex items-baseline gap-3 font-mono text-[0.8125rem]">
                 <span class="text-teal">+{{ diffResult.newlySkippable.length }} 函数可跳过</span>
                 <span class="text-teal">+{{ diffResult.fixedClasses.length }} 类变稳定</span>
               </div>
@@ -2173,16 +2173,16 @@ const activeGradleSnippet = computed(() => {
 
           <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <section class="rounded-2xl border border-teal/30 bg-surface p-4 shadow-card">
-              <h4 class="mb-3 flex items-center gap-1.5 font-display text-[13.5px] font-bold text-teal">
+              <h4 class="mb-3 flex items-center gap-1.5 font-display text-[0.8438rem] font-bold text-teal">
                 <CheckCircle2 :size="15" />
                 新变为 Skippable 的 Composable ({{ diffResult.newlySkippable.length }})
               </h4>
-              <div v-if="!diffResult.newlySkippable.length" class="py-4 text-[12.5px] text-ink-3">无变化</div>
+              <div v-if="!diffResult.newlySkippable.length" class="py-4 text-[0.7813rem] text-ink-3">无变化</div>
               <ul v-else class="space-y-1.5">
                 <li
                   v-for="fn in diffResult.newlySkippable"
                   :key="fn.name"
-                  class="rounded-lg border border-teal/20 bg-teal-soft/40 px-3 py-2 font-mono text-[12.5px] text-ink"
+                  class="rounded-lg border border-teal/20 bg-teal-soft/40 px-3 py-2 font-mono text-[0.7813rem] text-ink"
                 >
                   {{ fn.name }}
                 </li>
@@ -2191,16 +2191,16 @@ const activeGradleSnippet = computed(() => {
 
             <div class="space-y-4">
               <section class="rounded-2xl border border-teal/30 bg-surface p-4 shadow-card">
-                <h4 class="mb-3 flex items-center gap-1.5 font-display text-[13.5px] font-bold text-teal">
+                <h4 class="mb-3 flex items-center gap-1.5 font-display text-[0.8438rem] font-bold text-teal">
                   <Boxes :size="15" />
                   已修复为 Stable 的类 ({{ diffResult.fixedClasses.length }})
                 </h4>
-                <div v-if="!diffResult.fixedClasses.length" class="py-4 text-[12.5px] text-ink-3">无变化</div>
+                <div v-if="!diffResult.fixedClasses.length" class="py-4 text-[0.7813rem] text-ink-3">无变化</div>
                 <ul v-else class="space-y-1.5">
                   <li
                     v-for="cls in diffResult.fixedClasses"
                     :key="cls.name"
-                    class="rounded-lg border border-teal/20 bg-teal-soft/40 px-3 py-2 font-mono text-[12.5px] text-ink"
+                    class="rounded-lg border border-teal/20 bg-teal-soft/40 px-3 py-2 font-mono text-[0.7813rem] text-ink"
                   >
                     {{ cls.name }}
                   </li>
@@ -2211,11 +2211,11 @@ const activeGradleSnippet = computed(() => {
                 v-if="diffResult.regressedComposables.length || diffResult.newlyUnstableClasses.length"
                 class="rounded-2xl border border-rose/35 bg-surface p-4 shadow-card"
               >
-                <h4 class="mb-3 flex items-center gap-1.5 font-display text-[13.5px] font-bold text-rose">
+                <h4 class="mb-3 flex items-center gap-1.5 font-display text-[0.8438rem] font-bold text-rose">
                   <AlertTriangle :size="15" />
                   稳定性退化预警
                 </h4>
-                <ul class="space-y-1.5 font-mono text-[12.5px] text-rose">
+                <ul class="space-y-1.5 font-mono text-[0.7813rem] text-rose">
                   <li v-for="fn in diffResult.regressedComposables" :key="fn.name">
                     • Composable 退化：{{ fn.name }}
                   </li>

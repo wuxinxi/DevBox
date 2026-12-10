@@ -215,14 +215,14 @@ onBeforeUnmount(() => {
       <SegmentedControl v-model="state.tab" :options="MAIN_TABS" />
 
       <div class="flex flex-wrap items-center gap-2">
-        <span class="hidden items-center gap-1 font-mono text-[11px] text-ink-3 md:inline-flex">
+        <span class="hidden items-center gap-1 font-mono text-[0.6875rem] text-ink-3 md:inline-flex">
           <ClipboardPaste :size="12" />
           随时 ⌘V 粘贴截图取色
         </span>
         <button
           v-if="hasEyeDropper"
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[12px] font-medium text-ink-2 transition-all hover:border-pink/40 hover:text-pink"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[0.75rem] font-medium text-ink-2 transition-all hover:border-pink/40 hover:text-pink"
           title="从屏幕任意位置吸取颜色"
           @click="pickFromScreen"
         >
@@ -231,7 +231,7 @@ onBeforeUnmount(() => {
         </button>
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[12px] font-medium text-ink-2 transition-all hover:border-accent/40 hover:text-accent-ink"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[0.75rem] font-medium text-ink-2 transition-all hover:border-accent/40 hover:text-accent-ink"
           title="生成一个随机颜色"
           @click="randomize"
         >
@@ -261,7 +261,7 @@ onBeforeUnmount(() => {
                 <input
                   v-model="state.input"
                   spellcheck="false"
-                  class="w-full rounded-lg border bg-surface-2 px-3 py-2 font-mono text-[13.5px] outline-none transition-colors placeholder:text-ink-3 focus:bg-surface"
+                  class="w-full rounded-lg border bg-surface-2 px-3 py-2 font-mono text-[0.8438rem] outline-none transition-colors placeholder:text-ink-3 focus:bg-surface"
                   :class="parsed ? 'border-line focus:border-pink/50' : 'border-danger/60 text-danger'"
                   placeholder="#ff4d00 / 0xFFFF4D00 / rgb(...) / oklch(...) / Color(red:...)"
                 />
@@ -269,13 +269,13 @@ onBeforeUnmount(() => {
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-mono text-[11px] text-ink-3">8 位 Hex 解析顺序：</span>
+              <span class="font-mono text-[0.6875rem] text-ink-3">8 位 Hex 解析顺序：</span>
               <div class="inline-flex rounded-md border border-line bg-surface-2 p-0.5">
                 <button
                   v-for="opt in HEX8_ORDERS"
                   :key="opt.value"
                   type="button"
-                  class="rounded px-2 py-0.5 font-mono text-[10.5px] transition-colors"
+                  class="rounded px-2 py-0.5 font-mono text-[0.6875rem] transition-colors"
                   :class="
                     state.hex8Order === opt.value
                       ? 'bg-surface font-semibold text-ink shadow-xs'
@@ -292,11 +292,11 @@ onBeforeUnmount(() => {
           <!-- Recent History Strip -->
           <div class="border-t border-line pt-3">
             <div class="mb-2 flex items-center justify-between">
-              <span class="flex items-center gap-1 font-mono text-[10.5px] uppercase tracking-widest text-ink-3">
+              <span class="flex items-center gap-1 font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">
                 <History :size="11" />
                 最近使用
               </span>
-              <span class="font-mono text-[10.5px] text-ink-3">
+              <span class="font-mono text-[0.6875rem] text-ink-3">
                 Alpha {{ currentAlphaPct }}% (0x{{ alphaPctToHex(currentAlphaPct) }})
               </span>
             </div>
@@ -323,8 +323,8 @@ onBeforeUnmount(() => {
             class="rounded-xl border border-line bg-surface p-3.5 shadow-card"
           >
             <div class="mb-2.5 flex items-center justify-between">
-              <span class="font-display text-[13px] font-semibold text-ink">{{ group.group }}</span>
-              <span class="rounded-full border border-line bg-surface-2 px-2 py-0.5 font-mono text-[10.5px] text-ink-3">
+              <span class="font-display text-[0.8125rem] font-semibold text-ink">{{ group.group }}</span>
+              <span class="rounded-full border border-line bg-surface-2 px-2 py-0.5 font-mono text-[0.6875rem] text-ink-3">
                 {{ group.tag }}
               </span>
             </div>
@@ -339,17 +339,17 @@ onBeforeUnmount(() => {
               >
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5">
-                    <span class="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-ink-3">
+                    <span class="font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-ink-3">
                       {{ item.label }}
                     </span>
                     <span
                       v-if="item.hint"
-                      class="rounded bg-surface px-1 py-0.2 font-mono text-[9.5px] text-ink-3"
+                      class="rounded bg-surface px-1 py-0.2 font-mono text-[0.6875rem] text-ink-3"
                     >
                       {{ item.hint }}
                     </span>
                   </div>
-                  <div class="mt-0.5 truncate font-mono text-[12.5px] font-medium text-ink" :title="item.value">
+                  <div class="mt-0.5 truncate font-mono text-[0.7813rem] font-medium text-ink" :title="item.value">
                     {{ item.value }}
                   </div>
                 </div>
@@ -368,8 +368,8 @@ onBeforeUnmount(() => {
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex items-center gap-2">
             <SlidersHorizontal :size="15" class="text-pink" />
-            <span class="font-display text-[14px] font-semibold text-ink">透明度 16 进制速算</span>
-            <span class="hidden font-mono text-[11px] text-ink-3 sm:inline">
+            <span class="font-display text-[0.875rem] font-semibold text-ink">透明度 16 进制速算</span>
+            <span class="hidden font-mono text-[0.6875rem] text-ink-3 sm:inline">
               单击复制 · 双击应用到当前颜色
             </span>
           </div>
@@ -378,7 +378,7 @@ onBeforeUnmount(() => {
 
         <!-- Custom Alpha Percentage Bar -->
         <div class="mb-3.5 flex flex-wrap items-center gap-3 rounded-lg border border-line/80 bg-surface-2/50 px-3 py-2">
-          <span class="font-mono text-[11.5px] text-ink-2">自定义透明度</span>
+          <span class="font-mono text-[0.7188rem] text-ink-2">自定义透明度</span>
           <input
             v-model.number="state.customAlphaPct"
             type="range"
@@ -393,16 +393,16 @@ onBeforeUnmount(() => {
               type="number"
               min="0"
               max="100"
-              class="w-14 rounded border border-line bg-surface px-2 py-0.5 text-center font-mono text-[12px] text-ink outline-none focus:border-pink/50"
+              class="w-14 rounded border border-line bg-surface px-2 py-0.5 text-center font-mono text-[0.75rem] text-ink outline-none focus:border-pink/50"
             />
-            <span class="font-mono text-[11.5px] text-ink-3">%</span>
+            <span class="font-mono text-[0.7188rem] text-ink-3">%</span>
           </div>
-          <span class="rounded border border-pink/25 bg-pink-soft px-2 py-0.5 font-mono text-[11.5px] font-semibold text-pink">
+          <span class="rounded border border-pink/25 bg-pink-soft px-2 py-0.5 font-mono text-[0.7188rem] font-semibold text-pink">
             0x{{ customAlphaHexByte }}
           </span>
           <button
             type="button"
-            class="ml-auto inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1 font-mono text-[12px] font-medium text-ink transition-colors hover:border-pink/40 hover:text-pink"
+            class="ml-auto inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1 font-mono text-[0.75rem] font-medium text-ink transition-colors hover:border-pink/40 hover:text-pink"
             @click="copyText(customAlphaFormatted, 'custom-alpha')"
           >
             <Check v-if="copied === 'custom-alpha'" :size="12" class="text-teal" />
@@ -426,12 +426,12 @@ onBeforeUnmount(() => {
               <div class="h-full w-full" :style="{ background: card.previewBg }" />
             </div>
             <div class="px-2 py-1.5">
-              <div class="flex items-center justify-between font-mono text-[11px]">
+              <div class="flex items-center justify-between font-mono text-[0.6875rem]">
                 <span class="font-semibold text-ink">{{ card.pct }}%</span>
-                <span class="rounded bg-surface px-1 text-[10px] font-medium text-pink">{{ card.hexByte }}</span>
+                <span class="rounded bg-surface px-1 text-[0.6875rem] font-medium text-pink">{{ card.hexByte }}</span>
               </div>
               <div class="mt-0.5 flex items-center justify-between gap-1">
-                <span class="truncate font-mono text-[10.5px] text-ink-2">{{ card.code }}</span>
+                <span class="truncate font-mono text-[0.6875rem] text-ink-2">{{ card.code }}</span>
                 <Check v-if="copied === `alpha-${card.pct}`" :size="11" class="shrink-0 text-teal" />
               </div>
             </div>
@@ -454,12 +454,12 @@ onBeforeUnmount(() => {
               class="h-5 w-5 rounded-md border border-line shadow-xs"
               :style="{ background: activeSolidHex }"
             />
-            <span class="font-display text-[13px] font-semibold text-ink">当前取色多端代码</span>
-            <span class="font-mono text-[12px] text-ink-3">{{ activeSolidHex }}</span>
+            <span class="font-display text-[0.8125rem] font-semibold text-ink">当前取色多端代码</span>
+            <span class="font-mono text-[0.75rem] text-ink-3">{{ activeSolidHex }}</span>
           </div>
           <button
             type="button"
-            class="font-mono text-[11.5px] text-pink hover:underline"
+            class="font-mono text-[0.7188rem] text-pink hover:underline"
             @click="state.tab = 'convert'"
           >
             前往透明度速算与完整格式 →
@@ -475,10 +475,10 @@ onBeforeUnmount(() => {
             @click="copyText(item.value, `img-${item.id}`, `${item.label} (${item.value})`)"
           >
             <div class="min-w-0 flex-1">
-              <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-3">
+              <div class="font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-ink-3">
                 {{ item.label }}
               </div>
-              <div class="truncate font-mono text-[12px] font-medium text-ink">{{ item.value }}</div>
+              <div class="truncate font-mono text-[0.75rem] font-medium text-ink">{{ item.value }}</div>
             </div>
             <Check v-if="copied === `img-${item.id}`" :size="13" class="shrink-0 text-teal" />
             <Copy v-else :size="12" class="shrink-0 text-ink-3 opacity-60 group-hover:opacity-100" />

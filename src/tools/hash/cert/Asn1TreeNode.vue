@@ -54,7 +54,7 @@ function copyNodeValue() {
 <template>
   <div class="select-text">
     <div
-      class="group flex items-center gap-2 rounded-md px-2 py-1 text-[12px] transition-colors hover:bg-surface-2/80"
+      class="group flex items-center gap-2 rounded-md px-2 py-1 text-[0.75rem] transition-colors hover:bg-surface-2/80"
       :style="{ paddingLeft: `${depth * 16 + 8}px` }"
     >
       <button
@@ -68,22 +68,22 @@ function copyNodeValue() {
       </button>
       <span v-else class="inline-block h-4 w-4 shrink-0" />
 
-      <span class="shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10.5px] font-medium" :class="tagColorClass">
+      <span class="shrink-0 rounded border px-1.5 py-0.5 font-mono text-[0.6875rem] font-medium" :class="tagColorClass">
         {{ node.tagName }}
       </span>
 
-      <span class="shrink-0 font-mono text-[10.5px] text-ink-3">
+      <span class="shrink-0 font-mono text-[0.6875rem] text-ink-3">
         @{{ node.offset }} ({{ node.contentLength }}B)
       </span>
 
       <span
         v-if="node.decoded"
-        class="min-w-0 flex-1 truncate font-mono text-[11.5px] text-ink-2"
+        class="min-w-0 flex-1 truncate font-mono text-[0.7188rem] text-ink-2"
         :title="node.decoded"
       >
         {{ node.decoded }}
       </span>
-      <span v-else-if="node.children" class="font-mono text-[11px] text-ink-3">
+      <span v-else-if="node.children" class="font-mono text-[0.6875rem] text-ink-3">
         {{ node.children.length }} 项
       </span>
 
@@ -107,7 +107,7 @@ function copyNodeValue() {
         :collapse-signal="collapseSignal"
       />
       <div v-if="node.encapsulated" class="border-l border-dashed border-line/80" :style="{ marginLeft: `${(depth + 1) * 16 + 14}px` }">
-        <div class="px-2 py-0.5 font-mono text-[10px] text-ink-3">↳ 内嵌 ASN.1 结构</div>
+        <div class="px-2 py-0.5 font-mono text-[0.6875rem] text-ink-3">↳ 内嵌 ASN.1 结构</div>
         <Asn1TreeNode
           :node="node.encapsulated"
           :depth="0"

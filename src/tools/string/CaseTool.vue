@@ -78,8 +78,8 @@ async function copyCase(key: string, value: string) {
         :style="{ animationDelay: `${i * 30}ms` }"
       >
         <div class="min-w-0 flex-1">
-          <p class="font-mono text-[10.5px] uppercase tracking-widest text-ink-3">{{ f.label }}</p>
-          <p class="mt-1 break-all font-mono text-[14px] font-medium text-ink">{{ f.value || '—' }}</p>
+          <p class="font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">{{ f.label }}</p>
+          <p class="mt-1 break-all font-mono text-[0.875rem] font-medium text-ink">{{ f.value || '—' }}</p>
         </div>
         <button
           class="shrink-0 rounded-lg border border-line bg-surface-2 p-2 text-ink-2 transition-all hover:border-accent/40 hover:text-accent-ink disabled:opacity-30"
@@ -93,7 +93,7 @@ async function copyCase(key: string, value: string) {
         </button>
       </div>
     </div>
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       自动识别 camelCase / snake_case / kebab-case / 空格分隔并重新组合，适合变量命名、API 字段与 CSS 类名转换。
     </p>
   </ToolShell>

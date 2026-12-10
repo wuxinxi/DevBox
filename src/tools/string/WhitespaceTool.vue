@@ -143,7 +143,7 @@ function swap() {
       <Transition name="fade-slide">
         <span
           v-if="result.removed > 0"
-          class="inline-flex items-center gap-1.5 rounded-full border border-teal/25 bg-teal-soft px-3 py-1 font-mono text-[11.5px] font-medium text-teal"
+          class="inline-flex items-center gap-1.5 rounded-full border border-teal/25 bg-teal-soft px-3 py-1 font-mono text-[0.7188rem] font-medium text-teal"
         >
           <ArrowDown :size="13" />
           减少 {{ result.removed }} 字符 · {{ result.percent }}%
@@ -159,7 +159,7 @@ function swap() {
         <IOPanel :model-value="result.text" label="压缩后的文本" readonly accent placeholder="空白压缩结果实时生成…" tall />
       </div>
     </div>
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       与 LZString 不同，这里只移除空白、不改变字符本身。处理顺序：空行 → 缩进 → 连续空格 → 换行 → 全部空白。
       「保护引号内空白」支持双引号、反引号与中文引号（单引号仅同行配对）；不成对的引号视为普通字符，不会误保护后续文本。
     </p>

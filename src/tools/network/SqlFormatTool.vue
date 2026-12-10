@@ -101,29 +101,29 @@ function downloadSql() {
       <SegmentedControl v-if="state.mode === 'format'" v-model="state.dialect" :options="DIALECT_OPTS" />
 
       <div class="ml-auto flex flex-wrap items-center gap-1.5">
-        <span class="hidden items-center gap-1 font-mono text-[11px] uppercase tracking-widest text-ink-3 sm:inline-flex">
+        <span class="hidden items-center gap-1 font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3 sm:inline-flex">
           <Sparkles :size="12" /> 示例
         </span>
         <button
-          class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[12px] font-medium text-ink-2 transition-all hover:border-blue/40 hover:text-blue"
+          class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.75rem] font-medium text-ink-2 transition-all hover:border-blue/40 hover:text-blue"
           @click="state.input = SAMPLE_CTE"
         >
           CTE 查询
         </button>
         <button
-          class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[12px] font-medium text-ink-2 transition-all hover:border-blue/40 hover:text-blue"
+          class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.75rem] font-medium text-ink-2 transition-all hover:border-blue/40 hover:text-blue"
           @click="state.input = SAMPLE_DDL"
         >
           建表 DDL
         </button>
         <button
-          class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[12px] font-medium text-ink-2 transition-all hover:border-amber/40 hover:text-amber"
+          class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.75rem] font-medium text-ink-2 transition-all hover:border-amber/40 hover:text-amber"
           @click="state.input = SAMPLE_WARN"
         >
           风险预警
         </button>
         <button
-          class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1 text-[12px] font-medium text-ink-2 transition-all hover:border-accent/40 hover:text-accent-ink disabled:opacity-40"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.75rem] font-medium text-ink-2 transition-all hover:border-accent/40 hover:text-accent-ink disabled:opacity-40"
           :disabled="!result.output"
           @click="downloadSql"
         >
@@ -137,7 +137,7 @@ function downloadSql() {
     <div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
       <template v-if="state.mode === 'format'">
         <div class="flex items-center gap-2">
-          <span class="font-mono text-[11px] text-ink-3">关键字</span>
+          <span class="font-mono text-[0.6875rem] text-ink-3">关键字</span>
           <SegmentedControl v-model="state.keywordCase" :options="CASE_OPTS" />
         </div>
         <SegmentedControl v-model="state.indent" :options="INDENT_OPTS" />
@@ -145,14 +145,14 @@ function downloadSql() {
       <ToggleSwitch v-model="state.stripComments" label="移除注释 (-- / /* */)" />
 
       <div v-if="analysis.statements" class="ml-auto flex flex-wrap items-center gap-1.5">
-        <span class="inline-flex items-center gap-1 rounded-full border border-blue/25 bg-blue-soft px-2.5 py-0.5 font-mono text-[11px] font-medium text-blue">
+        <span class="inline-flex items-center gap-1 rounded-full border border-blue/25 bg-blue-soft px-2.5 py-0.5 font-mono text-[0.6875rem] font-medium text-blue">
           <Database :size="11" />
           {{ analysis.statements }} 条语句
         </span>
         <span
           v-for="tbl in analysis.tables"
           :key="tbl"
-          class="inline-flex items-center gap-1 rounded-full border border-line bg-surface-2 px-2.5 py-0.5 font-mono text-[11px] text-ink-2"
+          class="inline-flex items-center gap-1 rounded-full border border-line bg-surface-2 px-2.5 py-0.5 font-mono text-[0.6875rem] text-ink-2"
         >
           <Table2 :size="11" class="text-ink-3" />
           {{ tbl }}
@@ -163,7 +163,7 @@ function downloadSql() {
     <!-- High-Risk SQL Warnings -->
     <div
       v-if="analysis.warnings.length"
-      class="mb-3 space-y-1 rounded-xl border border-danger/35 bg-danger-soft px-4 py-2.5 text-[12.5px] text-danger"
+      class="mb-3 space-y-1 rounded-xl border border-danger/35 bg-danger-soft px-4 py-2.5 text-[0.7813rem] text-danger"
     >
       <p v-for="(w, idx) in analysis.warnings" :key="idx" class="flex items-center gap-2 font-medium">
         <AlertTriangle :size="15" class="shrink-0" />
@@ -204,7 +204,7 @@ function downloadSql() {
       </div>
     </div>
 
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       支持 MySQL / PostgreSQL / SQLite / T-SQL / 标准 SQL，完整兼容 CTE、窗口函数与注释；压缩模式严格保护字符串字面量，并自动检测无 WHERE 条件的 UPDATE / DELETE 风险语句。
     </p>
   </ToolShell>

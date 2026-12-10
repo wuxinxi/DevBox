@@ -5,7 +5,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
 
 <template>
   <button
-    class="group flex items-center gap-2 text-[13px] text-ink-2 transition-colors hover:text-ink"
+    class="group flex items-center gap-2 text-[0.8125rem] text-ink-2 transition-colors hover:text-ink"
     role="switch"
     :aria-checked="modelValue"
     @click="emit('update:modelValue', !modelValue)"

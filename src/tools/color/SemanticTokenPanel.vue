@@ -103,12 +103,12 @@ async function copyText(text: string, key: string, label?: string) {
             class="h-6 w-6 rounded-lg border border-line shadow-xs"
             :style="{ background: brandHex }"
           />
-          <span class="font-mono text-[12.5px] font-semibold text-ink">{{ brandHex }}</span>
-          <span class="font-mono text-[11px] text-ink-3">色相 {{ theme.brandHue }}°</span>
+          <span class="font-mono text-[0.7813rem] font-semibold text-ink">{{ brandHex }}</span>
+          <span class="font-mono text-[0.6875rem] text-ink-3">色相 {{ theme.brandHue }}°</span>
         </div>
 
         <div class="flex items-center gap-2 border-l border-line pl-3">
-          <span class="font-mono text-[11.5px] text-ink-2">中性灰微染</span>
+          <span class="font-mono text-[0.7188rem] text-ink-2">中性灰微染</span>
           <input
             v-model.number="prefs.tintStrength"
             type="range"
@@ -117,14 +117,14 @@ async function copyText(text: string, key: string, label?: string) {
             step="5"
             class="h-1.5 w-28 accent-pink"
           />
-          <span class="w-9 font-mono text-[11.5px] text-ink-3">{{ prefs.tintStrength }}%</span>
+          <span class="w-9 font-mono text-[0.7188rem] text-ink-3">{{ prefs.tintStrength }}%</span>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[12px] font-medium transition-colors"
+          class="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[0.75rem] font-medium transition-colors"
           :class="
             greyscalePreview
               ? 'border-ink bg-ink text-surface'
@@ -139,7 +139,7 @@ async function copyText(text: string, key: string, label?: string) {
 
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[12px] font-medium text-ink-2 transition-colors hover:text-ink"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[0.75rem] font-medium text-ink-2 transition-colors hover:text-ink"
           @click="prefs.previewMode = prefs.previewMode === 'light' ? 'dark' : 'light'"
         >
           <Moon v-if="prefs.previewMode === 'dark'" :size="13" />
@@ -154,12 +154,12 @@ async function copyText(text: string, key: string, label?: string) {
       <!-- Left: 5 Button States & Semantic Swatches -->
       <section class="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 shadow-card lg:col-span-7">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="flex items-center gap-1.5 font-display text-[13.5px] font-semibold text-ink">
+          <span class="flex items-center gap-1.5 font-display text-[0.8438rem] font-semibold text-ink">
             <Sparkles :size="14" class="text-pink" />
             5 态交互色与语义 Token（按职责命名）
           </span>
           <span
-            class="rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium"
+            class="rounded-full border px-2.5 py-0.5 font-mono text-[0.6875rem] font-medium"
             :class="
               activeTokens.bodyContrast >= 4.5
                 ? 'border-teal/25 bg-teal-soft text-teal'
@@ -175,7 +175,7 @@ async function copyText(text: string, key: string, label?: string) {
           class="rounded-xl border p-3.5 transition-colors"
           :style="{ background: activeTokens.bgSurface, borderColor: activeTokens.border }"
         >
-          <p class="mb-2.5 font-mono text-[10.5px] uppercase tracking-wider" :style="{ color: activeTokens.textMuted }">
+          <p class="mb-2.5 font-mono text-[0.6875rem] uppercase tracking-wider" :style="{ color: activeTokens.textMuted }">
             Interactive States · 单击复制对应色值
           </p>
           <div class="flex flex-wrap items-center gap-2.5">
@@ -187,7 +187,7 @@ async function copyText(text: string, key: string, label?: string) {
               @click="copyText(st.hex, `st-${st.name}`, `${st.name} (${st.hex})`)"
             >
               <span
-                class="rounded-lg px-3.5 py-1.5 text-[12.5px] font-semibold transition-transform active:scale-95"
+                class="rounded-lg px-3.5 py-1.5 text-[0.7813rem] font-semibold transition-transform active:scale-95"
                 :style="{
                   background: st.bg,
                   color: st.color,
@@ -196,7 +196,7 @@ async function copyText(text: string, key: string, label?: string) {
               >
                 {{ st.name }}
               </span>
-              <span class="font-mono text-[10px]" :style="{ color: activeTokens.textSecondary }">
+              <span class="font-mono text-[0.6875rem]" :style="{ color: activeTokens.textSecondary }">
                 {{ st.name === 'Focused' ? 'focus-ring' : st.hex }}
               </span>
             </button>
@@ -217,8 +217,8 @@ async function copyText(text: string, key: string, label?: string) {
               :style="{ background: sw.hex }"
             />
             <div class="min-w-0 flex-1">
-              <div class="truncate font-mono text-[11px] font-semibold text-ink">{{ sw.role }}</div>
-              <div class="flex items-center justify-between font-mono text-[10px] text-ink-3">
+              <div class="truncate font-mono text-[0.6875rem] font-semibold text-ink">{{ sw.role }}</div>
+              <div class="flex items-center justify-between font-mono text-[0.6875rem] text-ink-3">
                 <span>{{ sw.hex }}</span>
                 <Check v-if="copied === `sw-${sw.role}`" :size="10" class="text-teal" />
               </div>
@@ -230,8 +230,8 @@ async function copyText(text: string, key: string, label?: string) {
       <!-- Right: Pure Grey vs Brand-Tinted Greys Comparison -->
       <section class="flex flex-col justify-between gap-3 rounded-xl border border-line bg-surface p-4 shadow-card lg:col-span-5">
         <div>
-          <p class="font-display text-[13.5px] font-semibold text-ink">微染中性灰对比（Tint your greys）</p>
-          <p class="mt-0.5 font-mono text-[11px] text-ink-3">
+          <p class="font-display text-[0.8438rem] font-semibold text-ink">微染中性灰对比（Tint your greys）</p>
+          <p class="mt-0.5 font-mono text-[0.6875rem] text-ink-3">
             右侧将品牌色相轻微混入灰阶，比纯灰更有呼吸感与整体一致性
           </p>
         </div>
@@ -242,17 +242,17 @@ async function copyText(text: string, key: string, label?: string) {
             class="rounded-xl border p-3"
             :style="{ background: activePureGrey.bgCanvas, borderColor: activePureGrey.border }"
           >
-            <span class="font-mono text-[10px] font-semibold uppercase tracking-wider" :style="{ color: activePureGrey.textSecondary }">
+            <span class="font-mono text-[0.6875rem] font-semibold uppercase tracking-wider" :style="{ color: activePureGrey.textSecondary }">
               纯灰（0% 染色）
             </span>
             <div
               class="mt-2 rounded-lg border p-2.5"
               :style="{ background: activePureGrey.bgSubtle, borderColor: activePureGrey.border }"
             >
-              <p class="text-[12.5px] font-semibold" :style="{ color: activePureGrey.textPrimary }">Invoice #1042</p>
-              <p class="mt-0.5 text-[11px]" :style="{ color: activePureGrey.textSecondary }">Due in 5 days</p>
+              <p class="text-[0.7813rem] font-semibold" :style="{ color: activePureGrey.textPrimary }">Invoice #1042</p>
+              <p class="mt-0.5 text-[0.6875rem]" :style="{ color: activePureGrey.textSecondary }">Due in 5 days</p>
               <span
-                class="mt-2 inline-block rounded-md px-2.5 py-1 text-[11px] font-semibold"
+                class="mt-2 inline-block rounded-md px-2.5 py-1 text-[0.6875rem] font-semibold"
                 :style="{ background: activeTokens.accent, color: activeTokens.onAccent }"
               >
                 立即支付
@@ -265,17 +265,17 @@ async function copyText(text: string, key: string, label?: string) {
             class="rounded-xl border p-3"
             :style="{ background: activeTokens.bgCanvas, borderColor: activeTokens.border }"
           >
-            <span class="font-mono text-[10px] font-semibold uppercase tracking-wider" :style="{ color: activeTokens.textSecondary }">
+            <span class="font-mono text-[0.6875rem] font-semibold uppercase tracking-wider" :style="{ color: activeTokens.textSecondary }">
               品牌微染灰（{{ prefs.tintStrength }}%）
             </span>
             <div
               class="mt-2 rounded-lg border p-2.5"
               :style="{ background: activeTokens.bgSubtle, borderColor: activeTokens.border }"
             >
-              <p class="text-[12.5px] font-semibold" :style="{ color: activeTokens.textPrimary }">Invoice #1042</p>
-              <p class="mt-0.5 text-[11px]" :style="{ color: activeTokens.textSecondary }">Due in 5 days</p>
+              <p class="text-[0.7813rem] font-semibold" :style="{ color: activeTokens.textPrimary }">Invoice #1042</p>
+              <p class="mt-0.5 text-[0.6875rem]" :style="{ color: activeTokens.textSecondary }">Due in 5 days</p>
               <span
-                class="mt-2 inline-block rounded-md px-2.5 py-1 text-[11px] font-semibold"
+                class="mt-2 inline-block rounded-md px-2.5 py-1 text-[0.6875rem] font-semibold"
                 :style="{ background: activeTokens.accent, color: activeTokens.onAccent }"
               >
                 立即支付
@@ -284,7 +284,7 @@ async function copyText(text: string, key: string, label?: string) {
           </div>
         </div>
 
-        <p class="font-mono text-[10.5px] leading-relaxed text-ink-3">
+        <p class="font-mono text-[0.6875rem] leading-relaxed text-ink-3">
           60-30-10 原则：60% 画布与留白、30% 表面与文字、10% 品牌色仅留给可点击操作。
         </p>
       </section>
@@ -295,8 +295,8 @@ async function copyText(text: string, key: string, label?: string) {
       <div class="mb-3 flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex items-center gap-2">
           <Layers :size="15" class="text-pink" />
-          <span class="font-display text-[13.5px] font-semibold text-ink">染色阴影生成器（Tint your shadows）</span>
-          <span class="hidden font-mono text-[11px] text-ink-3 sm:inline">
+          <span class="font-display text-[0.8438rem] font-semibold text-ink">染色阴影生成器（Tint your shadows）</span>
+          <span class="hidden font-mono text-[0.6875rem] text-ink-3 sm:inline">
             用环境色相深色替代发脏的纯黑阴影
           </span>
         </div>
@@ -314,10 +314,10 @@ async function copyText(text: string, key: string, label?: string) {
               class="w-full rounded-xl bg-white p-3.5 text-[#18181b]"
               :style="{ boxShadow: shadow.blackCss }"
             >
-              <p class="text-[11px] text-[#71717a]">传统纯黑阴影</p>
-              <p class="mt-0.5 font-display text-[15px] font-semibold">¥2,400.00</p>
+              <p class="text-[0.6875rem] text-[#71717a]">传统纯黑阴影</p>
+              <p class="mt-0.5 font-display text-[0.9375rem] font-semibold">¥2,400.00</p>
             </div>
-            <span class="font-mono text-[10.5px] text-[#52525b]">rgba(0, 0, 0, …) · 偏灰发闷</span>
+            <span class="font-mono text-[0.6875rem] text-[#52525b]">rgba(0, 0, 0, …) · 偏灰发闷</span>
           </div>
 
           <div class="flex flex-col items-center gap-2">
@@ -325,22 +325,22 @@ async function copyText(text: string, key: string, label?: string) {
               class="w-full rounded-xl bg-white p-3.5 text-[#18181b]"
               :style="{ boxShadow: shadow.tintedCss }"
             >
-              <p class="text-[11px] text-[#71717a]">品牌染色阴影</p>
-              <p class="mt-0.5 font-display text-[15px] font-semibold">¥2,400.00</p>
+              <p class="text-[0.6875rem] text-[#71717a]">品牌染色阴影</p>
+              <p class="mt-0.5 font-display text-[0.9375rem] font-semibold">¥2,400.00</p>
             </div>
-            <span class="font-mono text-[10.5px] text-[#52525b]">基色 {{ shadow.shadowBaseHex }} · 通透自然</span>
+            <span class="font-mono text-[0.6875rem] text-[#52525b]">基色 {{ shadow.shadowBaseHex }} · 通透自然</span>
           </div>
         </div>
 
         <!-- Multi-Platform Shadow Snippet -->
         <div class="flex flex-col justify-between gap-2 rounded-xl border border-line/80 bg-surface-2/40 p-3.5 lg:col-span-6">
           <div class="flex items-center justify-between gap-2">
-            <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-3">
+            <span class="font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-ink-3">
               当前格式阴影代码（{{ EXPORT_OPTS.find((o) => o.value === prefs.exportFormat)?.label }}）
             </span>
             <button
               type="button"
-              class="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2.5 py-1 font-mono text-[11.5px] text-ink-2 hover:border-pink/40 hover:text-pink"
+              class="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2.5 py-1 font-mono text-[0.7188rem] text-ink-2 hover:border-pink/40 hover:text-pink"
               @click="copyText(shadow.snippets[prefs.exportFormat], 'shadow-code', '染色阴影代码')"
             >
               <Check v-if="copied === 'shadow-code'" :size="12" class="text-teal" />
@@ -348,7 +348,7 @@ async function copyText(text: string, key: string, label?: string) {
               复制阴影
             </button>
           </div>
-          <pre class="overflow-x-auto rounded-lg border border-line bg-surface p-2.5 font-mono text-[11.5px] leading-relaxed text-ink">{{ shadow.snippets[prefs.exportFormat] }}</pre>
+          <pre class="overflow-x-auto rounded-lg border border-line bg-surface p-2.5 font-mono text-[0.7188rem] leading-relaxed text-ink">{{ shadow.snippets[prefs.exportFormat] }}</pre>
         </div>
       </div>
     </section>
@@ -358,13 +358,13 @@ async function copyText(text: string, key: string, label?: string) {
       <div class="mb-3 flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex items-center gap-2">
           <Code2 :size="15" class="text-pink" />
-          <span class="font-display text-[13.5px] font-semibold text-ink">导出明暗双模式语义主题</span>
+          <span class="font-display text-[0.8438rem] font-semibold text-ink">导出明暗双模式语义主题</span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <SegmentedControl v-model="prefs.exportFormat" :options="EXPORT_OPTS" />
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-3 py-1.5 font-mono text-[12px] font-medium text-ink-2 transition-colors hover:border-pink/40 hover:text-pink"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-3 py-1.5 font-mono text-[0.75rem] font-medium text-ink-2 transition-colors hover:border-pink/40 hover:text-pink"
             @click="copyText(themeCode, 'theme-export', '完整主题代码')"
           >
             <Check v-if="copied === 'theme-export'" :size="13" class="text-teal" />

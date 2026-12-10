@@ -102,13 +102,13 @@ function displayChar(c: string): string {
           <component :is="t.icon" :size="16" />
         </span>
         <p class="font-display text-2xl font-bold tabular-nums tracking-tight">{{ t.value }}</p>
-        <p class="mt-0.5 text-[11.5px] text-ink-2">{{ t.label }}</p>
+        <p class="mt-0.5 text-[0.7188rem] text-ink-2">{{ t.label }}</p>
       </div>
     </div>
 
     <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-5">
       <div class="rounded-xl border border-line bg-surface p-5 shadow-card lg:col-span-2">
-        <h3 class="font-display text-[14px] font-bold">构成分析</h3>
+        <h3 class="font-display text-[0.875rem] font-bold">构成分析</h3>
         <div class="mt-4 space-y-3">
           <div
             v-for="row in [
@@ -120,29 +120,29 @@ function displayChar(c: string): string {
             :key="row.label"
             class="flex items-center gap-3"
           >
-            <span class="w-10 text-[12.5px] text-ink-2">{{ row.label }}</span>
+            <span class="w-10 text-[0.7813rem] text-ink-2">{{ row.label }}</span>
             <div class="h-2 flex-1 overflow-hidden rounded-full bg-surface-2">
               <div
                 class="h-full rounded-full transition-all duration-500"
                 :style="{ width: stats.chars ? (row.value / stats.chars) * 100 + '%' : '0%', background: row.color }"
               />
             </div>
-            <span class="w-10 text-right font-mono text-[12px] tabular-nums text-ink">{{ row.value }}</span>
+            <span class="w-10 text-right font-mono text-[0.75rem] tabular-nums text-ink">{{ row.value }}</span>
           </div>
         </div>
-        <p class="mt-4 border-t border-line pt-3 font-mono text-[11px] text-ink-3">
+        <p class="mt-4 border-t border-line pt-3 font-mono text-[0.6875rem] text-ink-3">
           非空行 {{ stats.nonEmptyLines }} / {{ stats.lines }}
         </p>
       </div>
 
       <div class="rounded-xl border border-line bg-surface p-5 shadow-card lg:col-span-3">
         <div class="flex items-center justify-between">
-          <h3 class="font-display text-[14px] font-bold">字符频率 Top 8</h3>
+          <h3 class="font-display text-[0.875rem] font-bold">字符频率 Top 8</h3>
           <ToggleSwitch v-model="state.ignoreWhitespace" label="忽略空白" />
         </div>
         <div v-if="stats.top.length" class="mt-4 space-y-2.5">
           <div v-for="row in stats.top" :key="row.ch" class="flex items-center gap-3">
-            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-surface-2 font-mono text-[13px]">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-surface-2 font-mono text-[0.8125rem]">
               {{ displayChar(row.ch) }}
             </span>
             <div class="h-4 flex-1 overflow-hidden rounded-md bg-surface-2">
@@ -150,12 +150,12 @@ function displayChar(c: string): string {
                 class="flex h-full items-center justify-end rounded-md pr-1.5 transition-all duration-500"
                 :style="{ width: Math.max(row.pct, 6) + '%', background: row.hue }"
               >
-                <span class="font-mono text-[10px] font-semibold text-white/95">{{ row.n }}</span>
+                <span class="font-mono text-[0.6875rem] font-semibold text-white/95">{{ row.n }}</span>
               </div>
             </div>
           </div>
         </div>
-        <p v-else class="mt-6 text-center text-[13px] text-ink-3">输入文本后显示字符频率</p>
+        <p v-else class="mt-6 text-center text-[0.8125rem] text-ink-3">输入文本后显示字符频率</p>
       </div>
     </div>
   </ToolShell>

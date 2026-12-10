@@ -752,7 +752,7 @@ onBeforeUnmount(() => {
           { value: 'scan', label: '本地扫码识别' },
         ]"
       />
-      <span class="font-mono text-[11px] text-ink-3">
+      <span class="font-mono text-[0.6875rem] text-ink-3">
         {{ state.mode === 'generate' ? '100% 本地渲染 · 支持 Logo、二进制与矢量 SVG' : '支持 ⌘V 粘贴截图 · 本地图片 · 摄像头实时扫码' }}
       </span>
     </div>
@@ -774,7 +774,7 @@ onBeforeUnmount(() => {
                   { id: 'binary', label: '二进制 (Byte)', icon: Binary },
                 ]"
                 :key="tpl.id"
-                class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12.5px] font-medium transition-colors"
+                class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[0.7813rem] font-medium transition-colors"
                 :class="
                   state.template === tpl.id
                     ? 'border-accent/40 bg-accent-soft text-accent-ink'
@@ -789,13 +789,13 @@ onBeforeUnmount(() => {
 
             <div v-if="state.template === 'text'" class="flex items-center gap-1.5">
               <button
-                class="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-1 text-[11px] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
+                class="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-1 text-[0.6875rem] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
                 @click="fillSample('url')"
               >
                 <Sparkles :size="11" /> 链接示例
               </button>
               <button
-                class="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-1 text-[11px] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
+                class="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-1 text-[0.6875rem] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
                 @click="fillSample('json')"
               >
                 JSON 示例
@@ -804,19 +804,19 @@ onBeforeUnmount(() => {
 
             <div v-else-if="state.template === 'binary'" class="flex items-center gap-1.5">
               <button
-                class="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-1 text-[11px] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
+                class="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-1 text-[0.6875rem] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
                 @click="fillBinarySample('text')"
               >
                 <Sparkles :size="11" /> 文本示例
               </button>
               <button
-                class="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-1 text-[11px] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
+                class="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-1 text-[0.6875rem] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
                 @click="fillBinarySample('frame')"
               >
                 协议帧 Hex
               </button>
               <button
-                class="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-1 text-[11px] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
+                class="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-1 text-[0.6875rem] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
                 @click="fillBinarySample('random')"
               >
                 随机 32B
@@ -829,10 +829,10 @@ onBeforeUnmount(() => {
             <textarea
               v-model="state.text"
               rows="4"
-              class="w-full resize-y rounded-xl border border-line bg-surface-2 p-3 font-mono text-[13px] leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent/50"
+              class="w-full resize-y rounded-xl border border-line bg-surface-2 p-3 font-mono text-[0.8125rem] leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent/50"
               placeholder="输入任意文本、URL、JSON 或自定义协议字符串…"
             />
-            <div class="mt-2 flex items-center justify-between text-[11.5px] text-ink-3">
+            <div class="mt-2 flex items-center justify-between text-[0.7188rem] text-ink-3">
               <span class="font-mono">{{ state.text.length }} 字符 · {{ payloadBytes }} B</span>
               <span v-if="payloadBytes > 1000" class="flex items-center gap-1 text-amber">
                 <AlertTriangle :size="12" /> 内容较长，建议调大导出尺寸以提高扫码率
@@ -843,18 +843,18 @@ onBeforeUnmount(() => {
           <!-- Wi-Fi -->
           <div v-else-if="state.template === 'wifi'" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label class="mb-1 block text-[12px] text-ink-2">网络名称 (SSID) *</label>
+              <label class="mb-1 block text-[0.75rem] text-ink-2">网络名称 (SSID) *</label>
               <input
                 v-model="wifi.ssid"
-                class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink outline-none focus:border-accent/50"
+                class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-[0.8125rem] text-ink outline-none focus:border-accent/50"
                 placeholder="例如：Office-5G"
               />
             </div>
             <div>
-              <label class="mb-1 block text-[12px] text-ink-2">加密方式</label>
+              <label class="mb-1 block text-[0.75rem] text-ink-2">加密方式</label>
               <select
                 v-model="wifi.encryption"
-                class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink outline-none focus:border-accent/50"
+                class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-[0.8125rem] text-ink outline-none focus:border-accent/50"
               >
                 <option value="WPA">WPA / WPA2 / WPA3</option>
                 <option value="WEP">WEP</option>
@@ -862,12 +862,12 @@ onBeforeUnmount(() => {
               </select>
             </div>
             <div v-if="wifi.encryption !== 'nopass'" class="sm:col-span-2">
-              <label class="mb-1 block text-[12px] text-ink-2">Wi-Fi 密码</label>
+              <label class="mb-1 block text-[0.75rem] text-ink-2">Wi-Fi 密码</label>
               <div class="relative">
                 <input
                   v-model="wifi.password"
                   :type="showWifiPwd ? 'text' : 'password'"
-                  class="w-full rounded-lg border border-line bg-surface-2 py-2 pl-3 pr-9 font-mono text-[13px] text-ink outline-none focus:border-accent/50"
+                  class="w-full rounded-lg border border-line bg-surface-2 py-2 pl-3 pr-9 font-mono text-[0.8125rem] text-ink outline-none focus:border-accent/50"
                   placeholder="输入无线网络密码"
                 />
                 <button
@@ -888,50 +888,50 @@ onBeforeUnmount(() => {
           <!-- vCard -->
           <div v-else-if="state.template === 'vcard'" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label class="mb-1 block text-[12px] text-ink-2">姓名 *</label>
+              <label class="mb-1 block text-[0.75rem] text-ink-2">姓名 *</label>
               <input
                 v-model="vcard.name"
-                class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink outline-none focus:border-accent/50"
+                class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-[0.8125rem] text-ink outline-none focus:border-accent/50"
                 placeholder="张三"
               />
             </div>
             <div>
-              <label class="mb-1 block text-[12px] text-ink-2">手机号</label>
+              <label class="mb-1 block text-[0.75rem] text-ink-2">手机号</label>
               <input
                 v-model="vcard.phone"
-                class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 font-mono text-[13px] text-ink outline-none focus:border-accent/50"
+                class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 font-mono text-[0.8125rem] text-ink outline-none focus:border-accent/50"
                 placeholder="+86 138 0000 0000"
               />
             </div>
             <div>
-              <label class="mb-1 block text-[12px] text-ink-2">公司 / 组织</label>
+              <label class="mb-1 block text-[0.75rem] text-ink-2">公司 / 组织</label>
               <input
                 v-model="vcard.org"
-                class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink outline-none focus:border-accent/50"
+                class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-[0.8125rem] text-ink outline-none focus:border-accent/50"
                 placeholder="TangRen Studio"
               />
             </div>
             <div>
-              <label class="mb-1 block text-[12px] text-ink-2">职位</label>
+              <label class="mb-1 block text-[0.75rem] text-ink-2">职位</label>
               <input
                 v-model="vcard.title"
-                class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink outline-none focus:border-accent/50"
+                class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-[0.8125rem] text-ink outline-none focus:border-accent/50"
                 placeholder="全栈工程师"
               />
             </div>
             <div>
-              <label class="mb-1 block text-[12px] text-ink-2">邮箱</label>
+              <label class="mb-1 block text-[0.75rem] text-ink-2">邮箱</label>
               <input
                 v-model="vcard.email"
-                class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 font-mono text-[13px] text-ink outline-none focus:border-accent/50"
+                class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 font-mono text-[0.8125rem] text-ink outline-none focus:border-accent/50"
                 placeholder="dev@example.com"
               />
             </div>
             <div>
-              <label class="mb-1 block text-[12px] text-ink-2">个人主页 / 网址</label>
+              <label class="mb-1 block text-[0.75rem] text-ink-2">个人主页 / 网址</label>
               <input
                 v-model="vcard.url"
-                class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 font-mono text-[13px] text-ink outline-none focus:border-accent/50"
+                class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 font-mono text-[0.8125rem] text-ink outline-none focus:border-accent/50"
                 placeholder="https://example.com"
               />
             </div>
@@ -947,7 +947,7 @@ onBeforeUnmount(() => {
                   { id: 'sms', label: '发送短信' },
                 ]"
                 :key="k.id"
-                class="rounded-lg border px-3 py-1 text-[12px] transition-colors"
+                class="rounded-lg border px-3 py-1 text-[0.75rem] transition-colors"
                 :class="
                   contact.kind === k.id
                     ? 'border-accent/40 bg-accent-soft text-accent-ink'
@@ -959,29 +959,29 @@ onBeforeUnmount(() => {
               </button>
             </div>
             <div>
-              <label class="mb-1 block text-[12px] text-ink-2">
+              <label class="mb-1 block text-[0.75rem] text-ink-2">
                 {{ contact.kind === 'mailto' ? '收件人邮箱 *' : '手机 / 电话号码 *' }}
               </label>
               <input
                 v-model="contact.target"
-                class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 font-mono text-[13px] text-ink outline-none focus:border-accent/50"
+                class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 font-mono text-[0.8125rem] text-ink outline-none focus:border-accent/50"
                 :placeholder="contact.kind === 'mailto' ? 'hello@example.com' : '+86 138 0000 0000'"
               />
             </div>
             <div v-if="contact.kind === 'mailto'">
-              <label class="mb-1 block text-[12px] text-ink-2">邮件主题（可选）</label>
+              <label class="mb-1 block text-[0.75rem] text-ink-2">邮件主题（可选）</label>
               <input
                 v-model="contact.subject"
-                class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink outline-none focus:border-accent/50"
+                class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-[0.8125rem] text-ink outline-none focus:border-accent/50"
                 placeholder="项目合作咨询"
               />
             </div>
             <div v-if="contact.kind !== 'tel'">
-              <label class="mb-1 block text-[12px] text-ink-2">预设正文（可选）</label>
+              <label class="mb-1 block text-[0.75rem] text-ink-2">预设正文（可选）</label>
               <textarea
                 v-model="contact.body"
                 rows="2"
-                class="w-full resize-none rounded-lg border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink outline-none focus:border-accent/50"
+                class="w-full resize-none rounded-lg border border-line bg-surface-2 px-3 py-2 text-[0.8125rem] text-ink outline-none focus:border-accent/50"
                 placeholder="你好，…"
               />
             </div>
@@ -999,7 +999,7 @@ onBeforeUnmount(() => {
                     { id: 'file', label: '上传小文件' },
                   ]"
                   :key="bm.id"
-                  class="rounded-lg border px-2.5 py-1 text-[12px] transition-colors"
+                  class="rounded-lg border px-2.5 py-1 text-[0.75rem] transition-colors"
                   :class="
                     binaryInputMode === bm.id
                       ? 'border-accent/40 bg-accent-soft text-accent-ink'
@@ -1010,7 +1010,7 @@ onBeforeUnmount(() => {
                   {{ bm.label }}
                 </button>
               </div>
-              <span class="font-mono text-[11px]" :class="overCapacity ? 'text-rose' : 'text-ink-3'">
+              <span class="font-mono text-[0.6875rem]" :class="overCapacity ? 'text-rose' : 'text-ink-3'">
                 {{ payloadBytes }} / {{ maxByteCapacity }} B ({{ state.errorLevel }} 级上限)
               </span>
             </div>
@@ -1019,7 +1019,7 @@ onBeforeUnmount(() => {
               <textarea
                 v-model="binaryTextInput"
                 rows="3"
-                class="w-full resize-y rounded-xl border border-line bg-surface-2 p-3 text-[13px] leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent/50"
+                class="w-full resize-y rounded-xl border border-line bg-surface-2 p-3 text-[0.8125rem] leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent/50"
                 placeholder="直接输入任意文本（中英文、链接、密钥等），内部自动转为非 UTF-8 原始字节写入二维码…"
               />
               <div
@@ -1027,9 +1027,9 @@ onBeforeUnmount(() => {
                 class="rounded-lg border border-line bg-surface-2/80 px-3 py-2"
               >
                 <div class="mb-1 flex items-center justify-between">
-                  <span class="font-mono text-[10.5px] text-ink-3">自动编码后的二进制字节 (Hex)</span>
+                  <span class="font-mono text-[0.6875rem] text-ink-3">自动编码后的二进制字节 (Hex)</span>
                   <button
-                    class="inline-flex items-center gap-1 font-mono text-[11px] text-ink-2 hover:text-accent-ink"
+                    class="inline-flex items-center gap-1 font-mono text-[0.6875rem] text-ink-2 hover:text-accent-ink"
                     @click="copyText(bytesToHex(activeBinaryBytes, true), 'bin-gen-hex')"
                   >
                     <Check v-if="copiedKey === 'bin-gen-hex'" :size="11" class="text-teal" />
@@ -1037,7 +1037,7 @@ onBeforeUnmount(() => {
                     {{ copiedKey === 'bin-gen-hex' ? '已复制' : '复制 Hex' }}
                   </button>
                 </div>
-                <p class="max-h-14 overflow-auto break-all font-mono text-[11px] text-ink-2">
+                <p class="max-h-14 overflow-auto break-all font-mono text-[0.6875rem] text-ink-2">
                   {{ bytesToHex(activeBinaryBytes, true) }}
                 </p>
               </div>
@@ -1047,7 +1047,7 @@ onBeforeUnmount(() => {
               <textarea
                 v-model="binaryHexInput"
                 rows="4"
-                class="w-full resize-y rounded-xl border border-line bg-surface-2 p-3 font-mono text-[12.5px] leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent/50"
+                class="w-full resize-y rounded-xl border border-line bg-surface-2 p-3 font-mono text-[0.7813rem] leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent/50"
                 placeholder="输入十六进制字节，例如：44 45 56 42 00 01 80 FF DE AD BE EF（自动忽略空格、换行与 0x）"
               />
             </div>
@@ -1056,7 +1056,7 @@ onBeforeUnmount(() => {
               <textarea
                 v-model="binaryBase64Input"
                 rows="4"
-                class="w-full resize-y rounded-xl border border-line bg-surface-2 p-3 font-mono text-[12.5px] leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent/50"
+                class="w-full resize-y rounded-xl border border-line bg-surface-2 p-3 font-mono text-[0.7813rem] leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent/50"
                 placeholder="粘贴标准或 URL-safe Base64 字符串，将解码为原始字节写入 QR Byte 模式…"
               />
             </div>
@@ -1074,17 +1074,17 @@ onBeforeUnmount(() => {
                 @click="binaryFileInputRef?.click()"
               >
                 <FileUp :size="22" class="mb-2 text-ink-3" />
-                <p class="text-[13px] font-medium text-ink">点击选择任意二进制小文件</p>
-                <p class="mt-1 text-[11.5px] text-ink-3">建议 ≤ {{ maxByteCapacity }} B（如小型密钥、证书、协议载荷）</p>
+                <p class="text-[0.8125rem] font-medium text-ink">点击选择任意二进制小文件</p>
+                <p class="mt-1 text-[0.7188rem] text-ink-3">建议 ≤ {{ maxByteCapacity }} B（如小型密钥、证书、协议载荷）</p>
               </div>
               <div v-else class="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface-2 px-3.5 py-3">
                 <div class="min-w-0">
-                  <p class="truncate font-mono text-[12.5px] font-medium text-ink">{{ binaryFileName }}</p>
-                  <p class="mt-0.5 font-mono text-[11px] text-ink-3">{{ binaryFileBytes.length }} 字节</p>
+                  <p class="truncate font-mono text-[0.7813rem] font-medium text-ink">{{ binaryFileName }}</p>
+                  <p class="mt-0.5 font-mono text-[0.6875rem] text-ink-3">{{ binaryFileBytes.length }} 字节</p>
                 </div>
                 <div class="flex shrink-0 items-center gap-2">
                   <button
-                    class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[12px] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
+                    class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.75rem] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
                     @click="binaryFileInputRef?.click()"
                   >
                     更换
@@ -1108,7 +1108,7 @@ onBeforeUnmount(() => {
               />
             </div>
 
-            <p class="rounded-lg border border-line bg-surface-2/70 px-3 py-2 text-[11.5px] leading-relaxed text-ink-3">
+            <p class="rounded-lg border border-line bg-surface-2/70 px-3 py-2 text-[0.7188rem] leading-relaxed text-ink-3">
               以 QR Byte 模式直接写入原始字节（<code class="font-mono">0x00–0xFF</code>）。当包含非 UTF-8 字节或控制字符时，普通手机相机/微信无法识别，可通过本工具「本地扫码识别」无损还原。
             </p>
           </div>
@@ -1119,11 +1119,11 @@ onBeforeUnmount(() => {
             class="mt-3 rounded-lg border border-line bg-surface-2 px-3 py-2"
           >
             <div class="mb-1 flex items-center justify-between">
-              <span class="font-mono text-[10.5px] uppercase tracking-wider text-ink-3">
+              <span class="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-3">
                 编码内容预览 · {{ payloadBytes }} B
               </span>
               <button
-                class="inline-flex items-center gap-1 font-mono text-[11px] text-ink-2 hover:text-accent-ink"
+                class="inline-flex items-center gap-1 font-mono text-[0.6875rem] text-ink-2 hover:text-accent-ink"
                 @click="copyText(activePayload, 'payload')"
               >
                 <Check v-if="copiedKey === 'payload'" :size="11" class="text-teal" />
@@ -1131,22 +1131,22 @@ onBeforeUnmount(() => {
                 {{ copiedKey === 'payload' ? '已复制' : '复制' }}
               </button>
             </div>
-            <pre class="max-h-20 overflow-auto whitespace-pre-wrap break-all font-mono text-[11.5px] text-ink-2">{{ activePayload }}</pre>
+            <pre class="max-h-20 overflow-auto whitespace-pre-wrap break-all font-mono text-[0.7188rem] text-ink-2">{{ activePayload }}</pre>
           </div>
         </section>
 
         <!-- Appearance & Error Correction -->
         <section class="rounded-2xl border border-line bg-surface p-5 shadow-card">
-          <h3 class="mb-4 font-display text-[14px] font-bold tracking-tight">样式与容错参数</h3>
+          <h3 class="mb-4 font-display text-[0.875rem] font-bold tracking-tight">样式与容错参数</h3>
 
           <div class="space-y-4">
             <!-- Error Correction -->
             <div>
               <div class="mb-1.5 flex items-center justify-between">
-                <span class="text-[12px] font-medium text-ink-2">纠错等级（容错率）</span>
+                <span class="text-[0.75rem] font-medium text-ink-2">纠错等级（容错率）</span>
                 <button
                   v-if="logoDataUrl && state.errorLevel !== 'H'"
-                  class="inline-flex items-center gap-1 rounded-md bg-amber/15 px-2 py-0.5 text-[11px] font-medium text-amber"
+                  class="inline-flex items-center gap-1 rounded-md bg-amber/15 px-2 py-0.5 text-[0.6875rem] font-medium text-amber"
                   @click="state.errorLevel = 'H'"
                 >
                   <AlertTriangle :size="11" /> 含 Logo 建议切到 H 级
@@ -1164,8 +1164,8 @@ onBeforeUnmount(() => {
                   "
                   @click="state.errorLevel = lv.value"
                 >
-                  <div class="font-mono text-[12.5px] font-semibold">{{ lv.label }}</div>
-                  <div class="text-[10.5px] opacity-75">{{ lv.hint }}</div>
+                  <div class="font-mono text-[0.7813rem] font-semibold">{{ lv.label }}</div>
+                  <div class="text-[0.6875rem] opacity-75">{{ lv.hint }}</div>
                 </button>
               </div>
             </div>
@@ -1173,12 +1173,12 @@ onBeforeUnmount(() => {
             <!-- Size & Margin -->
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <span class="mb-1.5 block text-[12px] font-medium text-ink-2">导出尺寸</span>
+                <span class="mb-1.5 block text-[0.75rem] font-medium text-ink-2">导出尺寸</span>
                 <div class="flex flex-wrap gap-1.5">
                   <button
                     v-for="sz in sizeOptions"
                     :key="sz"
-                    class="rounded-lg border px-2.5 py-1.5 font-mono text-[12px] transition-colors"
+                    class="rounded-lg border px-2.5 py-1.5 font-mono text-[0.75rem] transition-colors"
                     :class="
                       state.size === sz
                         ? 'border-accent/50 bg-accent-soft text-accent-ink'
@@ -1192,7 +1192,7 @@ onBeforeUnmount(() => {
               </div>
 
               <div>
-                <div class="mb-1.5 flex items-center justify-between text-[12px]">
+                <div class="mb-1.5 flex items-center justify-between text-[0.75rem]">
                   <span class="font-medium text-ink-2">静区边距 (Quiet Zone)</span>
                   <span class="font-mono text-ink-3">{{ state.margin }} 模块</span>
                 </div>
@@ -1210,12 +1210,12 @@ onBeforeUnmount(() => {
             <!-- Colors -->
             <div class="space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-[12px] font-medium text-ink-2">前景色 / 背景色</span>
+                <span class="text-[0.75rem] font-medium text-ink-2">前景色 / 背景色</span>
                 <div class="flex flex-wrap items-center gap-1.5">
                   <button
                     v-for="p in colorPresets"
                     :key="p.name"
-                    class="inline-flex items-center gap-1 rounded-full border border-line bg-surface-2 px-2 py-0.5 text-[11px] text-ink-2 hover:border-accent/40 hover:text-ink"
+                    class="inline-flex items-center gap-1 rounded-full border border-line bg-surface-2 px-2 py-0.5 text-[0.6875rem] text-ink-2 hover:border-accent/40 hover:text-ink"
                     :title="p.name"
                     @click="applyPreset(p.fg, p.bg)"
                   >
@@ -1229,14 +1229,14 @@ onBeforeUnmount(() => {
               </div>
 
               <div class="flex flex-wrap items-center gap-3">
-                <label class="flex items-center gap-2 rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-[12px]">
+                <label class="flex items-center gap-2 rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-[0.75rem]">
                   <input v-model="state.fgColor" type="color" class="h-5 w-5 cursor-pointer rounded border-0 bg-transparent p-0" />
                   <span class="text-ink-3">前景</span>
                   <span class="font-mono text-ink">{{ state.fgColor }}</span>
                 </label>
 
                 <label
-                  class="flex items-center gap-2 rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-[12px]"
+                  class="flex items-center gap-2 rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-[0.75rem]"
                   :class="{ 'opacity-45': state.transparentBg }"
                 >
                   <input
@@ -1264,8 +1264,8 @@ onBeforeUnmount(() => {
                     <ImagePlus v-else :size="18" class="text-ink-3" />
                   </div>
                   <div>
-                    <p class="text-[12.5px] font-medium text-ink">中心 Logo（可选）</p>
-                    <p class="text-[11px] text-ink-3">自动加白底圆角边框并切换 H 级容错</p>
+                    <p class="text-[0.7813rem] font-medium text-ink">中心 Logo（可选）</p>
+                    <p class="text-[0.6875rem] text-ink-3">自动加白底圆角边框并切换 H 级容错</p>
                   </div>
                 </div>
 
@@ -1278,7 +1278,7 @@ onBeforeUnmount(() => {
                     @change="onLogoFileChange"
                   />
                   <button
-                    class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[12px] font-medium text-ink-2 hover:border-accent/40 hover:text-accent-ink"
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[0.75rem] font-medium text-ink-2 hover:border-accent/40 hover:text-accent-ink"
                     @click="logoInputRef?.click()"
                   >
                     <Upload :size="13" />
@@ -1286,7 +1286,7 @@ onBeforeUnmount(() => {
                   </button>
                   <button
                     v-if="logoDataUrl"
-                    class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[12px] text-rose hover:border-rose/40"
+                    class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[0.75rem] text-rose hover:border-rose/40"
                     @click="removeLogo"
                   >
                     <Trash2 :size="13" />
@@ -1295,7 +1295,7 @@ onBeforeUnmount(() => {
               </div>
 
               <div v-if="logoDataUrl" class="mt-3 flex items-center gap-3">
-                <span class="shrink-0 text-[11.5px] text-ink-2">Logo 占比</span>
+                <span class="shrink-0 text-[0.7188rem] text-ink-2">Logo 占比</span>
                 <input
                   v-model.number="state.logoRatio"
                   type="range"
@@ -1304,7 +1304,7 @@ onBeforeUnmount(() => {
                   step="0.01"
                   class="flex-1 accent-[var(--accent)]"
                 />
-                <span class="w-10 text-right font-mono text-[11.5px] text-ink-3">
+                <span class="w-10 text-right font-mono text-[0.7188rem] text-ink-3">
                   {{ Math.round(state.logoRatio * 100) }}%
                 </span>
               </div>
@@ -1317,11 +1317,11 @@ onBeforeUnmount(() => {
       <div class="lg:col-span-5">
         <section class="sticky top-6 rounded-2xl border border-line bg-surface p-5 shadow-card">
           <div class="mb-4 flex items-center justify-between">
-            <h3 class="flex items-center gap-1.5 font-display text-[14px] font-bold">
+            <h3 class="flex items-center gap-1.5 font-display text-[0.875rem] font-bold">
               <QrCode :size="15" class="text-accent" />
               实时预览
             </h3>
-            <span class="rounded-full border border-line bg-surface-2 px-2.5 py-0.5 font-mono text-[11px] text-ink-3">
+            <span class="rounded-full border border-line bg-surface-2 px-2.5 py-0.5 font-mono text-[0.6875rem] text-ink-3">
               {{ state.errorLevel }} · {{ state.size }}×{{ state.size }}
             </span>
           </div>
@@ -1330,11 +1330,11 @@ onBeforeUnmount(() => {
             class="flex min-h-[290px] items-center justify-center rounded-xl border border-line p-5"
             :class="state.transparentBg ? 'qr-checkerboard' : 'bg-surface-2'"
           >
-            <div v-if="!hasContent && !renderError" class="text-center text-[13px] text-ink-3">
+            <div v-if="!hasContent && !renderError" class="text-center text-[0.8125rem] text-ink-3">
               <QrCode :size="36" class="mx-auto mb-2 opacity-30" />
               请输入内容以生成二维码
             </div>
-            <div v-else-if="renderError" class="max-w-xs text-center text-[12.5px] text-rose">
+            <div v-else-if="renderError" class="max-w-xs text-center text-[0.7813rem] text-rose">
               <AlertTriangle :size="24" class="mx-auto mb-2" />
               {{ renderError }}
             </div>
@@ -1348,7 +1348,7 @@ onBeforeUnmount(() => {
           <div class="mt-4 grid grid-cols-2 gap-2">
             <button
               :disabled="!hasContent || !!renderError"
-              class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-accent px-3.5 py-2.5 text-[13px] font-medium text-white shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
+              class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-accent px-3.5 py-2.5 text-[0.8125rem] font-medium text-white shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
               @click="downloadPng"
             >
               <Download :size="14" />
@@ -1356,7 +1356,7 @@ onBeforeUnmount(() => {
             </button>
             <button
               :disabled="!hasContent || !!renderError"
-              class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-[13px] font-medium text-ink transition-colors hover:border-accent/40 hover:text-accent-ink disabled:cursor-not-allowed disabled:opacity-45"
+              class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-[0.8125rem] font-medium text-ink transition-colors hover:border-accent/40 hover:text-accent-ink disabled:cursor-not-allowed disabled:opacity-45"
               @click="copyPng"
             >
               <Check v-if="copiedKey === 'png'" :size="14" class="text-teal" />
@@ -1365,7 +1365,7 @@ onBeforeUnmount(() => {
             </button>
             <button
               :disabled="!hasContent || !!renderError"
-              class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2 text-[12.5px] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink disabled:cursor-not-allowed disabled:opacity-45"
+              class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2 text-[0.7813rem] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink disabled:cursor-not-allowed disabled:opacity-45"
               @click="downloadSvg"
             >
               <Download :size="13" />
@@ -1373,7 +1373,7 @@ onBeforeUnmount(() => {
             </button>
             <button
               :disabled="!hasContent || !!renderError"
-              class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2 text-[12.5px] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink disabled:cursor-not-allowed disabled:opacity-45"
+              class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2 text-[0.7813rem] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink disabled:cursor-not-allowed disabled:opacity-45"
               @click="copySvgCode"
             >
               <Check v-if="copiedKey === 'svg'" :size="13" class="text-teal" />
@@ -1393,7 +1393,7 @@ onBeforeUnmount(() => {
           <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
               <button
-                class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12.5px] font-medium transition-colors"
+                class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[0.7813rem] font-medium transition-colors"
                 :class="
                   scanSource === 'image'
                     ? 'border-accent/40 bg-accent-soft text-accent-ink'
@@ -1405,7 +1405,7 @@ onBeforeUnmount(() => {
                 上传 / 粘贴图片
               </button>
               <button
-                class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12.5px] font-medium transition-colors"
+                class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[0.7813rem] font-medium transition-colors"
                 :class="
                   scanSource === 'camera'
                     ? 'border-accent/40 bg-accent-soft text-accent-ink'
@@ -1420,7 +1420,7 @@ onBeforeUnmount(() => {
 
             <button
               v-if="scanSource === 'image' && hasDecodedImage"
-              class="inline-flex items-center gap-1 text-[12px] text-ink-3 hover:text-rose"
+              class="inline-flex items-center gap-1 text-[0.75rem] text-ink-3 hover:text-rose"
               @click="clearScanImage"
             >
               <Trash2 :size="13" /> 清除图片
@@ -1453,9 +1453,9 @@ onBeforeUnmount(() => {
               <span class="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent-ink">
                 <ScanLine :size="22" />
               </span>
-              <p class="text-[14px] font-medium text-ink">拖拽二维码图片到这里，或点击选择文件</p>
-              <p class="mt-1.5 text-[12px] text-ink-3">
-                支持直接按 <kbd class="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[11px]">⌘V / Ctrl+V</kbd> 粘贴截图即刻识别
+              <p class="text-[0.875rem] font-medium text-ink">拖拽二维码图片到这里，或点击选择文件</p>
+              <p class="mt-1.5 text-[0.75rem] text-ink-3">
+                支持直接按 <kbd class="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[0.6875rem]">⌘V / Ctrl+V</kbd> 粘贴截图即刻识别
               </p>
             </div>
 
@@ -1468,7 +1468,7 @@ onBeforeUnmount(() => {
               >
                 <canvas ref="decodeCanvasRef" class="max-h-[340px] max-w-full rounded-lg object-contain" />
               </div>
-              <div class="flex items-center justify-between text-[11.5px] text-ink-3">
+              <div class="flex items-center justify-between text-[0.7188rem] text-ink-3">
                 <span v-if="decodedImageMeta" class="font-mono">
                   原图 {{ decodedImageMeta.width }} × {{ decodedImageMeta.height }}
                 </span>
@@ -1489,7 +1489,7 @@ onBeforeUnmount(() => {
                 <button
                   v-if="!cameraActive"
                   :disabled="cameraStarting"
-                  class="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-1.5 text-[12.5px] font-medium text-white hover:opacity-90 disabled:opacity-50"
+                  class="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-1.5 text-[0.7813rem] font-medium text-white hover:opacity-90 disabled:opacity-50"
                   @click="startCamera(selectedDeviceId || undefined)"
                 >
                   <Camera :size="14" />
@@ -1497,7 +1497,7 @@ onBeforeUnmount(() => {
                 </button>
                 <button
                   v-else
-                  class="inline-flex items-center gap-1.5 rounded-lg border border-rose/40 bg-rose/10 px-3.5 py-1.5 text-[12.5px] font-medium text-rose hover:bg-rose/15"
+                  class="inline-flex items-center gap-1.5 rounded-lg border border-rose/40 bg-rose/10 px-3.5 py-1.5 text-[0.7813rem] font-medium text-rose hover:bg-rose/15"
                   @click="stopCamera"
                 >
                   <CameraOff :size="14" />
@@ -1507,7 +1507,7 @@ onBeforeUnmount(() => {
                 <select
                   v-if="cameraDevices.length > 1"
                   v-model="selectedDeviceId"
-                  class="max-w-[180px] rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-[12px] text-ink outline-none"
+                  class="max-w-[180px] rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-[0.75rem] text-ink outline-none"
                   @change="onCameraDeviceChange"
                 >
                   <option v-for="(d, idx) in cameraDevices" :key="d.deviceId" :value="d.deviceId">
@@ -1538,12 +1538,12 @@ onBeforeUnmount(() => {
 
               <div v-if="!cameraActive" class="p-6 text-center text-white/75">
                 <Camera :size="34" class="mx-auto mb-2.5 opacity-50" />
-                <p class="text-[13px]">点击「开启摄像头」即可对准二维码实时识别</p>
-                <p class="mt-1 text-[11.5px] text-white/45">画面仅在本地内存中解码，不录制、不上传</p>
+                <p class="text-[0.8125rem]">点击「开启摄像头」即可对准二维码实时识别</p>
+                <p class="mt-1 text-[0.7188rem] text-white/45">画面仅在本地内存中解码，不录制、不上传</p>
               </div>
             </div>
 
-            <p v-if="cameraError" class="flex items-center gap-1.5 rounded-lg border border-rose/30 bg-rose/10 px-3 py-2 text-[12px] text-rose">
+            <p v-if="cameraError" class="flex items-center gap-1.5 rounded-lg border border-rose/30 bg-rose/10 px-3 py-2 text-[0.75rem] text-rose">
               <AlertTriangle :size="14" class="shrink-0" />
               {{ cameraError }}
             </p>
@@ -1551,7 +1551,7 @@ onBeforeUnmount(() => {
 
           <p
             v-if="scanError"
-            class="mt-3 flex items-center gap-1.5 rounded-lg border border-amber/30 bg-amber/10 px-3 py-2 text-[12px] text-amber"
+            class="mt-3 flex items-center gap-1.5 rounded-lg border border-amber/30 bg-amber/10 px-3 py-2 text-[0.75rem] text-amber"
           >
             <AlertTriangle :size="14" class="shrink-0" />
             {{ scanError }}
@@ -1563,13 +1563,13 @@ onBeforeUnmount(() => {
       <div class="space-y-4 lg:col-span-6">
         <section class="rounded-2xl border border-line bg-surface p-5 shadow-card">
           <div class="mb-4 flex items-center justify-between gap-2">
-            <h3 class="flex items-center gap-1.5 font-display text-[14px] font-bold">
+            <h3 class="flex items-center gap-1.5 font-display text-[0.875rem] font-bold">
               <ScanLine :size="15" class="text-teal" />
               识别结果
             </h3>
             <span
               v-if="scanResult"
-              class="rounded-full border border-teal/30 bg-teal-soft px-2.5 py-0.5 font-mono text-[11px] font-medium text-teal"
+              class="rounded-full border border-teal/30 bg-teal-soft px-2.5 py-0.5 font-mono text-[0.6875rem] font-medium text-teal"
             >
               {{ scanResult.parsed.label }}
             </span>
@@ -1577,8 +1577,8 @@ onBeforeUnmount(() => {
 
           <div v-if="!scanResult" class="flex min-h-[220px] flex-col items-center justify-center rounded-xl border border-dashed border-line bg-surface-2/40 p-6 text-center">
             <QrCode :size="32" class="mb-2 text-ink-3 opacity-35" />
-            <p class="text-[13px] text-ink-2">等待识别二维码</p>
-            <p class="mt-1 text-[11.5px] text-ink-3">支持自动解析链接、Wi-Fi、2FA 令牌、电子名片与 JSON</p>
+            <p class="text-[0.8125rem] text-ink-2">等待识别二维码</p>
+            <p class="mt-1 text-[0.7188rem] text-ink-3">支持自动解析链接、Wi-Fi、2FA 令牌、电子名片与 JSON</p>
           </div>
 
           <div v-else class="space-y-4">
@@ -1590,8 +1590,8 @@ onBeforeUnmount(() => {
                 class="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface-2 px-3.5 py-2.5"
               >
                 <div class="min-w-0 flex-1">
-                  <div class="text-[11px] text-ink-3">{{ f.label }}</div>
-                  <div class="mt-0.5 truncate font-mono text-[13px] font-medium text-ink">
+                  <div class="text-[0.6875rem] text-ink-3">{{ f.label }}</div>
+                  <div class="mt-0.5 truncate font-mono text-[0.8125rem] font-medium text-ink">
                     {{ f.secret && !revealedSecrets[f.label] ? '••••••••••••' : f.value }}
                   </div>
                 </div>
@@ -1607,7 +1607,7 @@ onBeforeUnmount(() => {
                   </button>
                   <button
                     v-if="f.copyable"
-                    class="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2 py-1 text-[11.5px] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
+                    class="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2 py-1 text-[0.7188rem] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
                     @click="copyText(f.value, `field-${idx}`)"
                   >
                     <Check v-if="copiedKey === `field-${idx}`" :size="12" class="text-teal" />
@@ -1624,7 +1624,7 @@ onBeforeUnmount(() => {
                 <div class="flex items-center gap-1.5">
                   <button
                     v-if="scanResult.decodedBinaryText !== null"
-                    class="rounded-md border px-2 py-0.5 font-mono text-[11px] transition-colors"
+                    class="rounded-md border px-2 py-0.5 font-mono text-[0.6875rem] transition-colors"
                     :class="
                       binaryViewMode === 'text'
                         ? 'border-accent/40 bg-accent-soft text-accent-ink'
@@ -1641,7 +1641,7 @@ onBeforeUnmount(() => {
                       { id: 'base64', label: 'Base64' },
                     ]"
                     :key="m.id"
-                    class="rounded-md border px-2 py-0.5 font-mono text-[11px] transition-colors"
+                    class="rounded-md border px-2 py-0.5 font-mono text-[0.6875rem] transition-colors"
                     :class="
                       binaryViewMode === m.id
                         ? 'border-accent/40 bg-accent-soft text-accent-ink'
@@ -1652,16 +1652,16 @@ onBeforeUnmount(() => {
                     {{ m.label }}
                   </button>
                 </div>
-                <span class="font-mono text-[11px] text-ink-3">{{ scanResult.binaryData.length }} 字节</span>
+                <span class="font-mono text-[0.6875rem] text-ink-3">{{ scanResult.binaryData.length }} 字节</span>
               </div>
 
               <pre
                 v-if="binaryViewMode === 'text' && scanResult.decodedBinaryText !== null"
-                class="max-h-56 overflow-auto whitespace-pre-wrap break-all rounded-xl border border-teal/30 bg-teal-soft/40 p-3.5 text-[13px] leading-relaxed text-ink"
+                class="max-h-56 overflow-auto whitespace-pre-wrap break-all rounded-xl border border-teal/30 bg-teal-soft/40 p-3.5 text-[0.8125rem] leading-relaxed text-ink"
               >{{ scanResult.decodedBinaryText }}</pre>
               <pre
                 v-else
-                class="max-h-56 overflow-auto whitespace-pre rounded-xl border border-line bg-surface-2 p-3 font-mono text-[12px] leading-relaxed text-ink"
+                class="max-h-56 overflow-auto whitespace-pre rounded-xl border border-line bg-surface-2 p-3 font-mono text-[0.75rem] leading-relaxed text-ink"
               >{{
                 binaryViewMode === 'dump'
                   ? formatHexDump(scanResult.binaryData)
@@ -1673,7 +1673,7 @@ onBeforeUnmount(() => {
               <div class="flex flex-wrap items-center gap-2">
                 <button
                   v-if="scanResult.decodedBinaryText !== null"
-                  class="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-[12.5px] font-medium text-white hover:opacity-90"
+                  class="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-[0.7813rem] font-medium text-white hover:opacity-90"
                   @click="copyText(scanResult.decodedBinaryText, 'bin-text')"
                 >
                   <Check v-if="copiedKey === 'bin-text'" :size="13" />
@@ -1682,7 +1682,7 @@ onBeforeUnmount(() => {
                 </button>
 
                 <button
-                  class="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[12.5px] font-medium transition-colors"
+                  class="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[0.7813rem] font-medium transition-colors"
                   :class="
                     scanResult.decodedBinaryText !== null
                       ? 'border border-line bg-surface-2 text-ink hover:border-accent/40 hover:text-accent-ink'
@@ -1696,7 +1696,7 @@ onBeforeUnmount(() => {
                 </button>
 
                 <button
-                  class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2 text-[12.5px] font-medium text-ink transition-colors hover:border-accent/40 hover:text-accent-ink"
+                  class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2 text-[0.7813rem] font-medium text-ink transition-colors hover:border-accent/40 hover:text-accent-ink"
                   @click="copyText(bytesToBase64(scanResult.binaryData), 'bin-b64')"
                 >
                   <Check v-if="copiedKey === 'bin-b64'" :size="13" class="text-teal" />
@@ -1705,7 +1705,7 @@ onBeforeUnmount(() => {
                 </button>
 
                 <button
-                  class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2 text-[12.5px] font-medium text-ink transition-colors hover:border-accent/40 hover:text-accent-ink"
+                  class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2 text-[0.7813rem] font-medium text-ink transition-colors hover:border-accent/40 hover:text-accent-ink"
                   @click="downloadBinaryResult(scanResult.binaryData)"
                 >
                   <Download :size="13" />
@@ -1713,7 +1713,7 @@ onBeforeUnmount(() => {
                 </button>
 
                 <button
-                  class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2 text-[12.5px] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
+                  class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2 text-[0.7813rem] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
                   @click="sendToGenerate(scanResult)"
                 >
                   <ArrowRightLeft :size="13" />
@@ -1722,7 +1722,7 @@ onBeforeUnmount(() => {
 
                 <button
                   v-if="scanSource === 'camera' && !cameraActive"
-                  class="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-teal/35 bg-teal-soft px-3.5 py-2 text-[12.5px] font-medium text-teal hover:opacity-90"
+                  class="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-teal/35 bg-teal-soft px-3.5 py-2 text-[0.7813rem] font-medium text-teal hover:opacity-90"
                   @click="startCamera(selectedDeviceId || undefined)"
                 >
                   <RefreshCw :size="13" />
@@ -1735,35 +1735,35 @@ onBeforeUnmount(() => {
             <template v-else>
               <div>
                 <div class="mb-1.5 flex items-center justify-between">
-                  <span class="font-mono text-[11px] uppercase tracking-wider text-ink-3">
+                  <span class="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-3">
                     {{ showRawHexForText ? '原始字节 (Hex Dump)' : '原始内容' }}
                   </span>
                   <div class="flex items-center gap-2.5">
                     <button
-                      class="font-mono text-[11px] text-ink-3 hover:text-accent-ink"
+                      class="font-mono text-[0.6875rem] text-ink-3 hover:text-accent-ink"
                       @click="showRawHexForText = !showRawHexForText"
                     >
                       {{ showRawHexForText ? '切回文本' : '查看 Hex' }}
                     </button>
-                    <span class="font-mono text-[11px] text-ink-3">
+                    <span class="font-mono text-[0.6875rem] text-ink-3">
                       {{ showRawHexForText ? `${scanResult.binaryData.length} B` : `${scanResult.raw.length} 字符` }}
                     </span>
                   </div>
                 </div>
                 <pre
                   v-if="showRawHexForText"
-                  class="max-h-48 overflow-auto whitespace-pre rounded-xl border border-line bg-surface-2 p-3 font-mono text-[12px] leading-relaxed text-ink"
+                  class="max-h-48 overflow-auto whitespace-pre rounded-xl border border-line bg-surface-2 p-3 font-mono text-[0.75rem] leading-relaxed text-ink"
                 >{{ formatHexDump(scanResult.binaryData) }}</pre>
                 <pre
                   v-else
-                  class="max-h-44 overflow-auto whitespace-pre-wrap break-all rounded-xl border border-line bg-surface-2 p-3 font-mono text-[12.5px] leading-relaxed text-ink"
+                  class="max-h-44 overflow-auto whitespace-pre-wrap break-all rounded-xl border border-line bg-surface-2 p-3 font-mono text-[0.7813rem] leading-relaxed text-ink"
                 >{{ scanResult.raw }}</pre>
               </div>
 
               <!-- Actions -->
               <div class="flex flex-wrap items-center gap-2">
                 <button
-                  class="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-[12.5px] font-medium text-white hover:opacity-90"
+                  class="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-[0.7813rem] font-medium text-white hover:opacity-90"
                   @click="copyText(scanResult.raw, 'raw')"
                 >
                   <Check v-if="copiedKey === 'raw'" :size="13" />
@@ -1776,14 +1776,14 @@ onBeforeUnmount(() => {
                   :href="scanResult.parsed.href"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2 text-[12.5px] font-medium text-ink transition-colors hover:border-accent/40 hover:text-accent-ink"
+                  class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2 text-[0.7813rem] font-medium text-ink transition-colors hover:border-accent/40 hover:text-accent-ink"
                 >
                   <ExternalLink :size="13" />
                   打开链接
                 </a>
 
                 <button
-                  class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2 text-[12.5px] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
+                  class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2 text-[0.7813rem] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
                   @click="sendToGenerate(scanResult)"
                 >
                   <ArrowRightLeft :size="13" />
@@ -1792,7 +1792,7 @@ onBeforeUnmount(() => {
 
                 <button
                   v-if="scanSource === 'camera' && !cameraActive"
-                  class="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-teal/35 bg-teal-soft px-3.5 py-2 text-[12.5px] font-medium text-teal hover:opacity-90"
+                  class="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-teal/35 bg-teal-soft px-3.5 py-2 text-[0.7813rem] font-medium text-teal hover:opacity-90"
                   @click="startCamera(selectedDeviceId || undefined)"
                 >
                   <RefreshCw :size="13" />
@@ -1806,28 +1806,28 @@ onBeforeUnmount(() => {
         <!-- Local Persisted History -->
         <section v-if="scanHistory.length" class="rounded-2xl border border-line bg-surface p-4 shadow-card">
           <div class="mb-2.5 flex items-center justify-between">
-            <h4 class="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-ink-3">
+            <h4 class="flex items-center gap-1.5 font-mono text-[0.6875rem] uppercase tracking-wider text-ink-3">
               <History :size="12" /> 本地识别记录
-              <span class="rounded-full bg-surface-2 px-1.5 py-0.5 text-[10px]">{{ scanHistory.length }} / {{ MAX_SCAN_HISTORY }}</span>
+              <span class="rounded-full bg-surface-2 px-1.5 py-0.5 text-[0.6875rem]">{{ scanHistory.length }} / {{ MAX_SCAN_HISTORY }}</span>
             </h4>
-            <button class="text-[11px] text-ink-3 hover:text-rose" @click="clearHistory">清空</button>
+            <button class="text-[0.6875rem] text-ink-3 hover:text-rose" @click="clearHistory">清空</button>
           </div>
           <div class="max-h-72 space-y-1.5 overflow-y-auto pr-0.5">
             <div
               v-for="(item, idx) in scanHistory"
               :key="`${item.time}-${idx}`"
-              class="flex items-center justify-between gap-2 rounded-lg border border-line bg-surface-2/70 px-3 py-2 text-[12px]"
+              class="flex items-center justify-between gap-2 rounded-lg border border-line bg-surface-2/70 px-3 py-2 text-[0.75rem]"
             >
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2">
-                  <span class="rounded bg-surface px-1.5 py-0.5 font-mono text-[10px] text-ink-3">{{ item.label }}</span>
-                  <span class="font-mono text-[10.5px] text-ink-3">{{ item.time }}</span>
+                  <span class="rounded bg-surface px-1.5 py-0.5 font-mono text-[0.6875rem] text-ink-3">{{ item.label }}</span>
+                  <span class="font-mono text-[0.6875rem] text-ink-3">{{ item.time }}</span>
                 </div>
                 <p class="mt-0.5 truncate font-mono text-ink">{{ item.display }}</p>
               </div>
               <div class="flex shrink-0 items-center gap-1">
                 <button
-                  class="rounded-md border border-line bg-surface px-2 py-1 text-[11px] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
+                  class="rounded-md border border-line bg-surface px-2 py-1 text-[0.6875rem] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
                   @click="copyText(item.copyValue, `hist-${idx}`)"
                 >
                   {{ copiedKey === `hist-${idx}` ? '已复制' : '复制' }}

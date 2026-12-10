@@ -63,23 +63,23 @@ function swap() {
       <ToggleSwitch v-model="state.numberLines" label="添加行号" />
     </div>
     <div class="mb-4 flex flex-wrap items-center gap-3">
-      <label class="flex items-center gap-2 text-[13px] text-ink-2">
+      <label class="flex items-center gap-2 text-[0.8125rem] text-ink-2">
         前缀
         <input
           v-model="state.prefix"
-          class="w-32 rounded-lg border border-line bg-surface px-3 py-1.5 font-mono text-[13px] outline-none transition-colors focus:border-accent/50"
+          class="w-32 rounded-lg border border-line bg-surface px-3 py-1.5 font-mono text-[0.8125rem] outline-none transition-colors focus:border-accent/50"
           placeholder="如 - "
         />
       </label>
-      <label class="flex items-center gap-2 text-[13px] text-ink-2">
+      <label class="flex items-center gap-2 text-[0.8125rem] text-ink-2">
         后缀
         <input
           v-model="state.suffix"
-          class="w-32 rounded-lg border border-line bg-surface px-3 py-1.5 font-mono text-[13px] outline-none transition-colors focus:border-accent/50"
+          class="w-32 rounded-lg border border-line bg-surface px-3 py-1.5 font-mono text-[0.8125rem] outline-none transition-colors focus:border-accent/50"
           placeholder="如 ;"
         />
       </label>
-      <span class="inline-flex items-center gap-1.5 rounded-full border border-teal/25 bg-teal-soft px-3 py-1 font-mono text-[11.5px] font-medium text-teal">
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-teal/25 bg-teal-soft px-3 py-1 font-mono text-[0.7188rem] font-medium text-teal">
         <ListOrdered :size="13" />
         {{ result.from }} 行 → {{ result.to }} 行
       </span>
@@ -93,7 +93,7 @@ function swap() {
         <IOPanel :model-value="result.text" label="输出" readonly accent placeholder="结果实时生成…" />
       </div>
     </div>
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       处理顺序：去每行空白 → 去空行 → 去重 → 排序 → 反转 → 前后缀 → 行号。去重保留首次出现顺序。
     </p>
   </ToolShell>

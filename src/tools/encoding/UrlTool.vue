@@ -107,7 +107,7 @@ function swap() {
       <Transition name="fade-slide">
         <span
           v-if="state.mode === 'decode' && result.rounds > 0"
-          class="inline-flex items-center gap-1.5 rounded-full border border-teal/25 bg-teal-soft px-3 py-1 font-mono text-[11.5px] font-medium text-teal"
+          class="inline-flex items-center gap-1.5 rounded-full border border-teal/25 bg-teal-soft px-3 py-1 font-mono text-[0.7188rem] font-medium text-teal"
         >
           <Layers :size="13" />
           已解码 {{ result.rounds }} 层
@@ -135,7 +135,7 @@ function swap() {
         />
       </div>
     </div>
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       递归解码会逐层剥离百分号编码，直到结果不再变化（最多 16 层），适合处理被多次编码的跳转链接与日志。
       编码时：组件模式转义所有保留字符（适合参数值），完整 URL 模式保留 :/?#&amp;= 等结构字符。
     </p>

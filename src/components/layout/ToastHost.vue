@@ -11,7 +11,7 @@ const { toasts } = useToast()
       <div
         v-for="t in toasts"
         :key="t.id"
-        class="toast-in flex items-center gap-2 rounded-xl border px-4 py-2.5 text-[13px] font-medium shadow-lift"
+        class="toast-in flex items-center gap-2 rounded-xl border px-4 py-2.5 text-[0.8125rem] font-medium shadow-lift"
         :class="
           t.kind === 'success'
             ? 'border-success/30 bg-surface text-ink'

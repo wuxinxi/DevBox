@@ -159,7 +159,7 @@ async function copyText(val: string, key: string, label: string) {
 
 <template>
   <div class="space-y-4">
-    <div v-if="loading" class="flex items-center justify-center gap-2 rounded-xl border border-line bg-surface py-16 text-[13px] text-ink-3">
+    <div v-if="loading" class="flex items-center justify-center gap-2 rounded-xl border border-line bg-surface py-16 text-[0.8125rem] text-ink-3">
       <Loader2 :size="18" class="animate-spin text-blue" />
       正在按需解析 DEX 类表与常量池…
     </div>
@@ -167,7 +167,7 @@ async function copyText(val: string, key: string, label: string) {
     <template v-else>
       <div class="flex flex-wrap items-center gap-3">
         <SegmentedControl v-model="subTab" :options="SUB_TABS" />
-        <span class="font-mono text-[11.5px] text-ink-3">
+        <span class="font-mono text-[0.7188rem] text-ink-3">
           共 {{ pools.length }} 个 DEX · {{ packages.length.toLocaleString() }} 个包 · {{ totalClassCount.toLocaleString() }} 个类 · {{ totalStringCount.toLocaleString() }} 条字符串常量
         </span>
       </div>
@@ -178,13 +178,13 @@ async function copyText(val: string, key: string, label: string) {
         <section class="flex flex-col rounded-xl border border-line bg-surface p-3.5 shadow-card lg:col-span-3">
           <div class="mb-2 flex items-center gap-1.5">
             <FolderTree :size="14" class="text-blue" />
-            <span class="font-display text-[13px] font-semibold">包名 ({{ packages.length }})</span>
+            <span class="font-display text-[0.8125rem] font-semibold">包名 ({{ packages.length }})</span>
           </div>
           <div class="relative mb-2">
             <Search :size="13" class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-3" />
             <input
               v-model="pkgQuery"
-              class="w-full rounded-lg border border-line bg-surface-2 py-1.5 pl-7 pr-2.5 font-mono text-[11.5px] outline-none focus:border-blue/50 focus:bg-surface"
+              class="w-full rounded-lg border border-line bg-surface-2 py-1.5 pl-7 pr-2.5 font-mono text-[0.7188rem] outline-none focus:border-blue/50 focus:bg-surface"
               placeholder="搜索包名…"
             />
           </div>
@@ -192,7 +192,7 @@ async function copyText(val: string, key: string, label: string) {
             <button
               v-for="p in filteredPackages"
               :key="p.pkg"
-              class="flex w-full items-center justify-between gap-1.5 rounded-lg px-2 py-1.5 text-left font-mono text-[11px] transition-colors"
+              class="flex w-full items-center justify-between gap-1.5 rounded-lg px-2 py-1.5 text-left font-mono text-[0.6875rem] transition-colors"
               :class="
                 selectedPkg === p.pkg
                   ? 'bg-blue-soft font-semibold text-blue'
@@ -201,7 +201,7 @@ async function copyText(val: string, key: string, label: string) {
               @click="selectedPkg = p.pkg"
             >
               <span class="truncate" :title="p.pkg">{{ p.pkg }}</span>
-              <span class="shrink-0 rounded bg-surface-2 px-1 py-0.5 text-[9.5px] text-ink-3">{{ p.count }}</span>
+              <span class="shrink-0 rounded bg-surface-2 px-1 py-0.5 text-[0.6875rem] text-ink-3">{{ p.count }}</span>
             </button>
           </div>
         </section>
@@ -209,14 +209,14 @@ async function copyText(val: string, key: string, label: string) {
         <!-- Pane 2: Classes in Package -->
         <section class="flex flex-col rounded-xl border border-line bg-surface p-3.5 shadow-card lg:col-span-3">
           <div class="mb-2 flex items-center justify-between gap-1.5">
-            <span class="truncate font-display text-[13px] font-semibold">类列表</span>
-            <span v-if="activePkgObj" class="shrink-0 font-mono text-[10.5px] text-ink-3">{{ activePkgObj.count }}</span>
+            <span class="truncate font-display text-[0.8125rem] font-semibold">类列表</span>
+            <span v-if="activePkgObj" class="shrink-0 font-mono text-[0.6875rem] text-ink-3">{{ activePkgObj.count }}</span>
           </div>
           <div class="relative mb-2">
             <Search :size="13" class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-3" />
             <input
               v-model="clsQuery"
-              class="w-full rounded-lg border border-line bg-surface-2 py-1.5 pl-7 pr-2.5 font-mono text-[11.5px] outline-none focus:border-blue/50 focus:bg-surface"
+              class="w-full rounded-lg border border-line bg-surface-2 py-1.5 pl-7 pr-2.5 font-mono text-[0.7188rem] outline-none focus:border-blue/50 focus:bg-surface"
               placeholder="筛选类名…"
             />
           </div>
@@ -224,7 +224,7 @@ async function copyText(val: string, key: string, label: string) {
             <button
               v-for="cls in filteredClasses"
               :key="cls"
-              class="block w-full truncate rounded-lg px-2.5 py-1.5 text-left font-mono text-[11.5px] transition-colors"
+              class="block w-full truncate rounded-lg px-2.5 py-1.5 text-left font-mono text-[0.7188rem] transition-colors"
               :class="
                 selectedClassFull === (activePkgObj?.pkg === '(default)' ? cls : `${activePkgObj?.pkg}.${cls}`)
                   ? 'bg-accent-soft font-semibold text-accent-ink'
@@ -240,21 +240,21 @@ async function copyText(val: string, key: string, label: string) {
 
         <!-- Pane 3: Decompiled Class Code Viewer -->
         <section class="flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-card lg:col-span-6">
-          <div v-if="!classDetail" class="flex flex-1 items-center justify-center py-20 text-[13px] text-ink-3">
+          <div v-if="!classDetail" class="flex flex-1 items-center justify-center py-20 text-[0.8125rem] text-ink-3">
             点击左侧任意类，离线反汇编查看 Java 结构与 Smali 字节码
           </div>
           <template v-else>
             <div class="flex flex-wrap items-center gap-2 border-b border-line bg-surface-2/40 px-3.5 py-2.5">
               <Code2 :size="14" class="text-accent-ink" />
-              <span class="min-w-0 flex-1 truncate font-mono text-[12px] font-semibold text-ink" :title="classDetail.fullName">
+              <span class="min-w-0 flex-1 truncate font-mono text-[0.75rem] font-semibold text-ink" :title="classDetail.fullName">
                 {{ classDetail.simpleName }}
               </span>
-              <span class="hidden font-mono text-[10.5px] text-ink-3 sm:inline">
+              <span class="hidden font-mono text-[0.6875rem] text-ink-3 sm:inline">
                 {{ classDetail.fields.length }} 字段 · {{ classDetail.methods.length }} 方法
               </span>
               <SegmentedControl v-model="codeView" :options="CODE_VIEWS" />
               <button
-                class="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2 py-1 text-[11px] font-medium text-ink-2 hover:border-accent/40 hover:text-accent-ink"
+                class="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2 py-1 text-[0.6875rem] font-medium text-ink-2 hover:border-accent/40 hover:text-accent-ink"
                 @click="copyText(codeView === 'java' ? classDetail.javaSkeleton : fullSmaliText, 'dex-code', codeView === 'java' ? 'Java 伪代码' : 'Smali 指令')"
               >
                 <Check v-if="copied === 'dex-code'" :size="12" class="text-teal" />
@@ -262,7 +262,7 @@ async function copyText(val: string, key: string, label: string) {
                 复制
               </button>
             </div>
-            <pre class="max-h-[32rem] flex-1 overflow-auto bg-bg-deep p-4 font-mono text-[12px] leading-relaxed text-ink">{{ codeView === 'java' ? classDetail.javaSkeleton : fullSmaliText }}</pre>
+            <pre class="max-h-[32rem] flex-1 overflow-auto bg-bg-deep p-4 font-mono text-[0.75rem] leading-relaxed text-ink">{{ codeView === 'java' ? classDetail.javaSkeleton : fullSmaliText }}</pre>
           </template>
         </section>
       </div>
@@ -275,7 +275,7 @@ async function copyText(val: string, key: string, label: string) {
             <Search :size="14" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" />
             <input
               v-model="strQuery"
-              class="w-full rounded-lg border border-line bg-surface-2 py-1.5 pl-8 pr-3 font-mono text-[12px] outline-none focus:border-blue/50 focus:bg-surface"
+              class="w-full rounded-lg border border-line bg-surface-2 py-1.5 pl-8 pr-3 font-mono text-[0.75rem] outline-none focus:border-blue/50 focus:bg-surface"
               :placeholder="strMode === 'urls' ? '筛选域名/关键字，如 api / test / http://…' : '输入关键字在 DEX 常量池中全文搜索…'"
             />
           </div>
@@ -283,7 +283,7 @@ async function copyText(val: string, key: string, label: string) {
             <button
               v-for="tag in ['http://', 'test', 'dev', 'localhost', 'api']"
               :key="tag"
-              class="rounded-md border border-line bg-surface-2 px-2 py-1 font-mono text-[11px] text-ink-2 hover:border-blue/40 hover:text-blue"
+              class="rounded-md border border-line bg-surface-2 px-2 py-1 font-mono text-[0.6875rem] text-ink-2 hover:border-blue/40 hover:text-blue"
               @click="strQuery = tag"
             >
               {{ tag }}
@@ -291,15 +291,15 @@ async function copyText(val: string, key: string, label: string) {
           </div>
         </div>
 
-        <div v-if="strMode === 'text' && !strQuery.trim()" class="py-10 text-center text-[13px] text-ink-3">
+        <div v-if="strMode === 'text' && !strQuery.trim()" class="py-10 text-center text-[0.8125rem] text-ink-3">
           输入任意关键字（如域名、配置项、接口路径）即可检索全部 DEX 常量池
         </div>
-        <div v-else-if="!matchedStrings.length" class="py-10 text-center text-[13px] text-ink-3">
+        <div v-else-if="!matchedStrings.length" class="py-10 text-center text-[0.8125rem] text-ink-3">
           未找到匹配的常量字符串
         </div>
         <div v-else class="max-h-[26rem] overflow-auto rounded-lg border border-line">
-          <table class="w-full border-collapse text-left font-mono text-[12px]">
-            <thead class="sticky top-0 bg-surface-2 text-[10.5px] uppercase text-ink-3">
+          <table class="w-full border-collapse text-left font-mono text-[0.75rem]">
+            <thead class="sticky top-0 bg-surface-2 text-[0.6875rem] uppercase text-ink-3">
               <tr>
                 <th class="w-28 border-b border-line px-3 py-2">DEX</th>
                 <th class="border-b border-line px-3 py-2">
@@ -316,7 +316,7 @@ async function copyText(val: string, key: string, label: string) {
                 class="cursor-pointer border-b border-line/60 transition-colors last:border-0 hover:bg-blue-soft/35"
                 @click="copyText(item.value, `dex-s-${idx}`, '常量字符串')"
               >
-                <td class="whitespace-nowrap px-3 py-1.5 text-[11px] text-ink-3">{{ item.dex }}</td>
+                <td class="whitespace-nowrap px-3 py-1.5 text-[0.6875rem] text-ink-3">{{ item.dex }}</td>
                 <td class="break-all px-3 py-1.5 text-ink">
                   {{ copied === `dex-s-${idx}` ? '已复制 ✓ ' + item.value : item.value }}
                 </td>

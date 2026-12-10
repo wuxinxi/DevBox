@@ -160,7 +160,7 @@ async function copyOut() {
         <button
           v-for="f in FIELDS"
           :key="f.id"
-          class="rounded-lg border px-3 py-1.5 text-[12.5px] font-medium transition-all"
+          class="rounded-lg border px-3 py-1.5 text-[0.7813rem] font-medium transition-all"
           :class="state.fields[f.id]
             ? 'border-amber/45 bg-amber-soft text-amber'
             : 'border-line bg-surface text-ink-2 hover:border-line-2 hover:text-ink'"
@@ -169,12 +169,12 @@ async function copyOut() {
           {{ f.label }}
         </button>
       </div>
-      <label class="flex items-center gap-2 text-[13px] text-ink-2">
+      <label class="flex items-center gap-2 text-[0.8125rem] text-ink-2">
         条数
-        <input v-model.number="state.count" type="number" min="1" max="100" class="w-16 rounded-lg border border-line bg-surface px-2 py-1.5 font-mono text-[12.5px] outline-none focus:border-amber/50" />
+        <input v-model.number="state.count" type="number" min="1" max="100" class="w-16 rounded-lg border border-line bg-surface px-2 py-1.5 font-mono text-[0.7813rem] outline-none focus:border-amber/50" />
       </label>
       <button
-        class="inline-flex items-center gap-1.5 rounded-lg bg-accent-fill px-3.5 py-1.5 text-[12.5px] font-semibold text-white shadow-card transition-all hover:brightness-110 active:scale-95"
+        class="inline-flex items-center gap-1.5 rounded-lg bg-accent-fill px-3.5 py-1.5 text-[0.7813rem] font-semibold text-white shadow-card transition-all hover:brightness-110 active:scale-95"
         @click="generate"
       >
         <RefreshCw :size="14" />
@@ -191,12 +191,12 @@ async function copyOut() {
         ]"
       />
       <ToggleSwitch v-if="state.format !== 'lines'" v-model="state.zhKeys" label="中文键名" />
-      <span class="inline-flex items-center gap-1.5 rounded-full border border-amber/25 bg-amber-soft px-3 py-1 font-mono text-[11.5px] font-medium text-amber">
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-amber/25 bg-amber-soft px-3 py-1 font-mono text-[0.7188rem] font-medium text-amber">
         <Dices :size="13" />
         {{ rows.length }} 条 · {{ FIELDS.filter((f) => state.fields[f.id]).length }} 个字段
       </span>
       <button
-        class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[12.5px] font-medium text-ink-2 transition-all hover:border-amber/40 hover:text-amber disabled:opacity-40"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[0.7813rem] font-medium text-ink-2 transition-all hover:border-amber/40 hover:text-amber disabled:opacity-40"
         :disabled="!output"
         @click="copyOut"
       >
@@ -215,7 +215,7 @@ async function copyOut() {
       tall
       :placeholder="rows.length ? '' : '请至少选择一个字段…'"
     />
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       全部数据为随机拼装的占位内容（crypto.getRandomValues 无偏采样），不含任何真实个人信息；CSV 输出自动转义逗号与引号，可直接落盘导入。
     </p>
   </ToolShell>

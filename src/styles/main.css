@@ -86,6 +86,151 @@
   --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
+/* ---------------- Visual Style Presets (Light & Dark) ---------------- */
+
+:root[data-style='slate-minimal'] {
+  --bg: #f4f6f9;
+  --bg-deep: #eaedf2;
+  --surface: #ffffff;
+  --surface-2: #f1f4f8;
+  --ink: #0f172a;
+  --ink-2: #475569;
+  --ink-3: #94a3b8;
+  --line: #e2e8f0;
+  --line-2: #cbd5e1;
+  --accent: #2563eb;
+  --accent-strong: #1d4ed8;
+  --accent-soft: #eff6ff;
+  --accent-ink: #1d4ed8;
+  --selection: rgba(37, 99, 235, 0.2);
+  --selection-ring: rgba(37, 99, 235, 0.35);
+  --glow-a: rgba(37, 99, 235, 0.06);
+  --glow-b: rgba(14, 165, 233, 0.05);
+}
+
+:root.dark[data-style='slate-minimal'] {
+  --bg: #0f131a;
+  --bg-deep: #090c11;
+  --surface: #161b24;
+  --surface-2: #1e2532;
+  --ink: #f1f5f9;
+  --ink-2: #94a3b8;
+  --ink-3: #64748b;
+  --line: #263042;
+  --line-2: #334155;
+  --accent: #3b82f6;
+  --accent-strong: #60a5fa;
+  --accent-soft: #172554;
+  --accent-ink: #93c5fd;
+  --accent-fill: color-mix(in srgb, var(--accent) 62%, #0f172a);
+  --selection: rgba(59, 130, 246, 0.28);
+  --selection-ring: rgba(96, 165, 250, 0.45);
+  --glow-a: rgba(59, 130, 246, 0.08);
+  --glow-b: rgba(14, 165, 233, 0.05);
+}
+
+:root[data-style='jade-calm'] {
+  --bg: #f1f6f4;
+  --bg-deep: #e6efeb;
+  --surface: #fbfdfc;
+  --surface-2: #ebf2ef;
+  --ink: #13221d;
+  --ink-2: #465d55;
+  --ink-3: #839a91;
+  --line: #d9e5e0;
+  --line-2: #c5d6cf;
+  --accent: #0f766e;
+  --accent-strong: #0d5f59;
+  --accent-soft: #e6f4f1;
+  --accent-ink: #0f766e;
+  --selection: rgba(15, 118, 110, 0.2);
+  --selection-ring: rgba(15, 118, 110, 0.35);
+  --glow-a: rgba(15, 118, 110, 0.07);
+  --glow-b: rgba(16, 185, 129, 0.05);
+}
+
+:root.dark[data-style='jade-calm'] {
+  --bg: #0f1614;
+  --bg-deep: #0a100e;
+  --surface: #151f1c;
+  --surface-2: #1d2b27;
+  --ink: #ecf4f1;
+  --ink-2: #97b0a7;
+  --ink-3: #627d73;
+  --line: #243630;
+  --line-2: #324a42;
+  --accent: #2dd4bf;
+  --accent-strong: #5eead4;
+  --accent-soft: #12302c;
+  --accent-ink: #5eead4;
+  --accent-fill: color-mix(in srgb, var(--accent) 55%, #0c1f1c);
+  --selection: rgba(45, 212, 191, 0.25);
+  --selection-ring: rgba(94, 234, 212, 0.42);
+  --glow-a: rgba(45, 212, 191, 0.08);
+  --glow-b: rgba(16, 185, 129, 0.05);
+}
+
+:root[data-style='violet-studio'] {
+  --bg: #f5f3f9;
+  --bg-deep: #ece8f4;
+  --surface: #fcfbfd;
+  --surface-2: #f1eef7;
+  --ink: #1b1626;
+  --ink-2: #574f68;
+  --ink-3: #968da8;
+  --line: #e3ddf0;
+  --line-2: #d3cae6;
+  --accent: #7c3aed;
+  --accent-strong: #6d28d9;
+  --accent-soft: #f1eafd;
+  --accent-ink: #6d28d9;
+  --selection: rgba(124, 58, 237, 0.2);
+  --selection-ring: rgba(124, 58, 237, 0.35);
+  --glow-a: rgba(124, 58, 237, 0.07);
+  --glow-b: rgba(219, 39, 119, 0.05);
+}
+
+:root.dark[data-style='violet-studio'] {
+  --bg: #13101a;
+  --bg-deep: #0d0a12;
+  --surface: #1b1726;
+  --surface-2: #241f33;
+  --ink: #f3f0fa;
+  --ink-2: #aba2bf;
+  --ink-3: #716787;
+  --line: #2d263e;
+  --line-2: #3e3554;
+  --accent: #a78bfa;
+  --accent-strong: #c4b5fd;
+  --accent-soft: #26203a;
+  --accent-ink: #c4b5fd;
+  --accent-fill: color-mix(in srgb, var(--accent) 58%, #1a122b);
+  --selection: rgba(167, 139, 250, 0.28);
+  --selection-ring: rgba(196, 181, 253, 0.45);
+  --glow-a: rgba(167, 139, 250, 0.09);
+  --glow-b: rgba(244, 114, 182, 0.05);
+}
+
+/* ---------------- Font Family & Background Preferences ---------------- */
+
+:root[data-ui-font='system'] {
+  --font-display: system-ui, -apple-system, 'SF Pro Display', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', sans-serif;
+  --font-sans: system-ui, -apple-system, 'SF Pro Text', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', sans-serif;
+}
+
+:root[data-ui-font='mono'] {
+  --font-display: var(--font-mono);
+  --font-sans: var(--font-mono);
+}
+
+:root[data-code-font='system'] {
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+}
+
+:root[data-bg-pattern='off'] body {
+  background-image: none;
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-bg-deep: var(--bg-deep);
@@ -132,7 +277,7 @@ body {
   background-color: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 0.9375rem;
   line-height: 1.6;
   letter-spacing: 0.01em;
   text-rendering: optimizeLegibility;
@@ -304,7 +449,7 @@ input::placeholder, textarea::placeholder, .cm-placeholder {
 }
 .cm-editor .cm-scroller {
   font-family: var(--font-mono) !important;
-  font-size: 13px;
+  font-size: 0.875rem;
   line-height: 1.7;
   font-variant-ligatures: contextual;
 }

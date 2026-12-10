@@ -83,14 +83,14 @@ async function copyAll() {
     <div class="mb-4 grid grid-cols-1 gap-4 rounded-xl border border-line bg-surface p-4 shadow-card lg:grid-cols-[1fr_auto]">
       <div>
         <div class="mb-3 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <label class="flex items-center gap-3 text-[13px] text-ink-2">
+          <label class="flex items-center gap-3 text-[0.8125rem] text-ink-2">
             长度
             <input v-model.number="state.length" type="range" min="4" max="64" class="w-40 accent-[var(--accent)]" />
-            <span class="w-8 rounded-md bg-surface-2 text-center font-mono text-[12.5px] font-semibold text-accent-ink">{{ state.length }}</span>
+            <span class="w-8 rounded-md bg-surface-2 text-center font-mono text-[0.7813rem] font-semibold text-accent-ink">{{ state.length }}</span>
           </label>
-          <label class="flex items-center gap-2 text-[13px] text-ink-2">
+          <label class="flex items-center gap-2 text-[0.8125rem] text-ink-2">
             数量
-            <input v-model.number="state.count" type="number" min="1" max="50" class="w-16 rounded-lg border border-line bg-surface px-2 py-1 font-mono text-[12.5px] outline-none focus:border-amber/50" />
+            <input v-model.number="state.count" type="number" min="1" max="50" class="w-16 rounded-lg border border-line bg-surface px-2 py-1 font-mono text-[0.7813rem] outline-none focus:border-amber/50" />
           </label>
         </div>
         <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -104,31 +104,31 @@ async function copyAll() {
       <div class="flex min-w-52 flex-col justify-center gap-2 lg:border-l lg:border-line lg:pl-5">
         <div class="flex items-center gap-2">
           <ShieldCheck :size="15" :style="{ color: strength.color }" />
-          <span class="font-display text-[13px] font-semibold" :style="{ color: strength.color }">{{ strength.label }}</span>
-          <span class="ml-auto font-mono text-[11.5px] text-ink-3">{{ entropy }} bit</span>
+          <span class="font-display text-[0.8125rem] font-semibold" :style="{ color: strength.color }">{{ strength.label }}</span>
+          <span class="ml-auto font-mono text-[0.7188rem] text-ink-3">{{ entropy }} bit</span>
         </div>
         <div class="h-1.5 overflow-hidden rounded-full bg-surface-2">
           <div class="h-full rounded-full transition-all duration-300" :style="{ width: strength.pct + '%', background: strength.color }" />
         </div>
-        <p class="font-mono text-[11px] text-ink-3">字符池 {{ pool.length }} 个</p>
+        <p class="font-mono text-[0.6875rem] text-ink-3">字符池 {{ pool.length }} 个</p>
       </div>
     </div>
     <div class="mb-3 flex flex-wrap items-center gap-3">
       <button
-        class="inline-flex items-center gap-1.5 rounded-lg bg-accent-fill px-3.5 py-1.5 text-[12.5px] font-semibold text-white shadow-card transition-all hover:brightness-110 active:scale-95"
+        class="inline-flex items-center gap-1.5 rounded-lg bg-accent-fill px-3.5 py-1.5 text-[0.7813rem] font-semibold text-white shadow-card transition-all hover:brightness-110 active:scale-95"
         @click="generate"
       >
         <RefreshCw :size="14" /> 重新生成
       </button>
       <button
-        class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[12.5px] font-medium text-ink-2 transition-all hover:border-amber/40 hover:text-amber disabled:opacity-40"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[0.7813rem] font-medium text-ink-2 transition-all hover:border-amber/40 hover:text-amber disabled:opacity-40"
         :disabled="!list.length"
         @click="copyAll"
       >
         <Check v-if="copiedAll" :size="14" class="text-teal" />
         <Copy v-else :size="14" /> 复制全部
       </button>
-      <span class="inline-flex items-center gap-1.5 rounded-full border border-amber/25 bg-amber-soft px-3 py-1 font-mono text-[11.5px] font-medium text-amber">
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-amber/25 bg-amber-soft px-3 py-1 font-mono text-[0.7188rem] font-medium text-amber">
         <KeyRound :size="13" /> 密码学安全随机
       </span>
     </div>
@@ -139,17 +139,17 @@ async function copyAll() {
           :key="i"
           class="group flex items-center gap-3 rounded-lg bg-surface-2/60 px-3 py-2 transition-colors hover:bg-amber-soft/40"
         >
-          <span class="w-7 shrink-0 font-mono text-[11px] text-ink-3">{{ String(i + 1).padStart(2, '0') }}</span>
-          <span class="min-w-0 flex-1 truncate font-mono text-[13.5px] tracking-wide text-ink">{{ p }}</span>
+          <span class="w-7 shrink-0 font-mono text-[0.6875rem] text-ink-3">{{ String(i + 1).padStart(2, '0') }}</span>
+          <span class="min-w-0 flex-1 truncate font-mono text-[0.8438rem] tracking-wide text-ink">{{ p }}</span>
           <button class="rounded-md p-1.5 text-ink-3 opacity-0 transition-all hover:bg-surface hover:text-accent-ink group-hover:opacity-100" title="复制" @click="copyOne(i)">
             <Check v-if="copied === i" :size="14" class="text-teal" />
             <Copy v-else :size="14" />
           </button>
         </li>
-        <li v-if="!list.length" class="py-8 text-center text-[13px] text-ink-3">请至少开启一类字符</li>
+        <li v-if="!list.length" class="py-8 text-center text-[0.8125rem] text-ink-3">请至少开启一类字符</li>
       </ul>
     </div>
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       拒绝采样消除模偏差，熵 = 长度 × log2(字符池)。建议 ≥ 60 bit 用于账户密码，≥ 80 bit 用于密钥与令牌。
     </p>
   </ToolShell>

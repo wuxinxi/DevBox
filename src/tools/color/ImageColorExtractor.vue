@@ -278,21 +278,21 @@ function clearImage() {
       <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-pink/25 bg-pink-soft text-pink">
         <Pipette :size="22" />
       </div>
-      <p class="font-display text-[15px] font-semibold text-ink">
-        直接按 <kbd class="rounded border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[12px]">⌘V / Ctrl+V</kbd> 粘贴截图，或拖入图片
+      <p class="font-display text-[0.9375rem] font-semibold text-ink">
+        直接按 <kbd class="rounded border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[0.75rem]">⌘V / Ctrl+V</kbd> 粘贴截图，或拖入图片
       </p>
-      <p class="mt-1.5 max-w-md text-[12.5px] text-ink-3">
+      <p class="mt-1.5 max-w-md text-[0.7813rem] text-ink-3">
         支持像素级放大镜精准取色（跨浏览器可用，不依赖系统 EyeDropper）并自动提取画面 Top 8 主色板。
       </p>
       <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-        <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-pink/30 bg-pink-soft px-3.5 py-2 text-[12.5px] font-medium text-pink transition-opacity hover:opacity-85">
+        <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-pink/30 bg-pink-soft px-3.5 py-2 text-[0.7813rem] font-medium text-pink transition-opacity hover:opacity-85">
           <ImagePlus :size="14" />
           选择本地图片
           <input type="file" accept="image/*" class="hidden" @change="onFileChange" />
         </label>
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-3.5 py-2 text-[12.5px] font-medium text-ink-2 transition-colors hover:border-line-strong hover:text-ink"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-3.5 py-2 text-[0.7813rem] font-medium text-ink-2 transition-colors hover:border-line-strong hover:text-ink"
           @click="loadDemoImage"
         >
           <Sparkles :size="14" />
@@ -306,18 +306,18 @@ function clearImage() {
       <div class="rounded-xl border border-line bg-surface p-3.5 shadow-card">
         <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <span class="font-mono text-[11.5px] font-semibold text-ink">{{ imageMeta.name }}</span>
-            <span class="rounded border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[10.5px] text-ink-3">
+            <span class="font-mono text-[0.7188rem] font-semibold text-ink">{{ imageMeta.name }}</span>
+            <span class="rounded border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[0.6875rem] text-ink-3">
               {{ imageMeta.width }} × {{ imageMeta.height }}
             </span>
-            <span class="hidden font-mono text-[11px] text-ink-3 sm:inline">
+            <span class="hidden font-mono text-[0.6875rem] text-ink-3 sm:inline">
               移动鼠标放大镜取色 · 点击像素即可复制并同步到多端代码
             </span>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
-              class="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[12px] font-medium transition-colors"
+              class="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[0.75rem] font-medium transition-colors"
               :class="
                 greyscaleTest
                   ? 'border-ink bg-ink text-surface'
@@ -329,18 +329,18 @@ function clearImage() {
               <Contrast :size="12" />
               {{ greyscaleTest ? '灰度检验中' : '灰度检验' }}
             </button>
-            <span class="hidden items-center gap-1 font-mono text-[11px] text-ink-3 sm:inline-flex">
+            <span class="hidden items-center gap-1 font-mono text-[0.6875rem] text-ink-3 sm:inline-flex">
               <ClipboardPaste :size="12" />
               随时 ⌘V 换图
             </span>
-            <label class="inline-flex cursor-pointer items-center gap-1 rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[12px] text-ink-2 hover:text-ink">
+            <label class="inline-flex cursor-pointer items-center gap-1 rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[0.75rem] text-ink-2 hover:text-ink">
               <ImagePlus :size="12" />
               换图
               <input type="file" accept="image/*" class="hidden" @change="onFileChange" />
             </label>
             <button
               type="button"
-              class="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[12px] text-ink-3 hover:text-danger"
+              class="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[0.75rem] text-ink-3 hover:text-danger"
               @click="clearImage"
             >
               <Trash2 :size="12" />
@@ -379,8 +379,8 @@ function clearImage() {
                   :style="{ background: hoverHex }"
                 />
                 <div class="min-w-0 flex-1 leading-tight">
-                  <div class="font-mono text-[11px] font-semibold text-ink">{{ hoverHex }}</div>
-                  <div class="truncate font-mono text-[9.5px] text-ink-3">({{ hoverCoord.x }}, {{ hoverCoord.y }})</div>
+                  <div class="font-mono text-[0.6875rem] font-semibold text-ink">{{ hoverHex }}</div>
+                  <div class="truncate font-mono text-[0.6875rem] text-ink-3">({{ hoverCoord.x }}, {{ hoverCoord.y }})</div>
                 </div>
               </div>
             </div>
@@ -389,7 +389,7 @@ function clearImage() {
 
         <p
           v-if="greyscaleTest"
-          class="mt-2 rounded-lg border border-line bg-surface-2/70 px-3 py-1.5 font-mono text-[11px] text-ink-2"
+          class="mt-2 rounded-lg border border-line bg-surface-2/70 px-3 py-1.5 font-mono text-[0.6875rem] text-ink-2"
         >
           灰度检验已开启：如果黑白状态下主按钮、标题、次要文本的层级依然清晰，说明明度对比合理（点击画布仍取原图色值）。
         </p>
@@ -398,10 +398,10 @@ function clearImage() {
       <!-- Extracted Dominant Palette -->
       <div v-if="dominantColors.length" class="rounded-xl border border-line bg-surface p-4 shadow-card">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <span class="font-display text-[13.5px] font-semibold text-ink">
+          <span class="font-display text-[0.8438rem] font-semibold text-ink">
             自动提取主色板（Top {{ dominantColors.length }}）
           </span>
-          <span class="font-mono text-[11px] text-ink-3">点击色块直接复制 HEX 并同步为当前工作色</span>
+          <span class="font-mono text-[0.6875rem] text-ink-3">点击色块直接复制 HEX 并同步为当前工作色</span>
         </div>
 
         <!-- Proportional distribution bar -->
@@ -428,8 +428,8 @@ function clearImage() {
             <div class="h-12 w-full" :style="{ background: c.hex }" />
             <div class="flex items-center justify-between px-2 py-1.5">
               <div class="min-w-0">
-                <div class="truncate font-mono text-[11.5px] font-semibold text-ink">{{ c.hex }}</div>
-                <div class="font-mono text-[10px] text-ink-3">{{ c.ratio.toFixed(1) }}%</div>
+                <div class="truncate font-mono text-[0.7188rem] font-semibold text-ink">{{ c.hex }}</div>
+                <div class="font-mono text-[0.6875rem] text-ink-3">{{ c.ratio.toFixed(1) }}%</div>
               </div>
               <Check v-if="copiedHex === c.hex" :size="12" class="shrink-0 text-teal" />
               <Copy v-else :size="12" class="shrink-0 text-ink-3 opacity-0 transition-opacity group-hover:opacity-100" />
@@ -439,7 +439,7 @@ function clearImage() {
 
         <p
           v-if="greyscaleTest"
-          class="mt-2 rounded-lg border border-line bg-surface-2/70 px-3 py-1.5 font-mono text-[11px] text-ink-2"
+          class="mt-2 rounded-lg border border-line bg-surface-2/70 px-3 py-1.5 font-mono text-[0.6875rem] text-ink-2"
         >
           灰度检验已开启：如果黑白状态下主按钮、标题、次要文本的层级依然清晰，说明明度对比合理（点击画布仍取原图色值）。
         </p>

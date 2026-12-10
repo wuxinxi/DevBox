@@ -24,14 +24,14 @@ const recentTools = computed(() => recents.map((id) => getTool(id)).filter((t) =
 <template>
   <div class="mx-auto max-w-5xl">
     <section class="rise-in pb-8 pt-2">
-      <p class="mb-3 inline-flex items-center gap-1.5 rounded-full border border-teal/25 bg-teal-soft px-3 py-1 font-mono text-[11px] font-medium text-teal">
+      <p class="mb-3 inline-flex items-center gap-1.5 rounded-full border border-teal/25 bg-teal-soft px-3 py-1 font-mono text-[0.6875rem] font-medium text-teal">
         <ShieldCheck :size="13" />
         100% 本地运算 · 数据不出浏览器
       </p>
       <h1 class="font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
         开发者的<span class="text-accent">顺手</span>工具箱
       </h1>
-      <p class="mt-3 max-w-xl text-[14px] leading-relaxed text-ink-2">
+      <p class="mt-3 max-w-xl text-[0.875rem] leading-relaxed text-ink-2">
         编码解码、字符串、JSON、时间戳、哈希——日常开发里那些「搜一下在线工具」的瞬间，
         在这里一步到位。当前已上线 <span class="font-mono font-semibold text-accent-ink">{{ tools.length }}</span> 个工具，持续扩充中。
       </p>
@@ -40,7 +40,7 @@ const recentTools = computed(() => recents.map((id) => getTool(id)).filter((t) =
         <Search :size="17" class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-3" />
         <input
           v-model="query"
-          class="w-full rounded-xl border border-line bg-surface py-3 pl-11 pr-10 text-[14px] shadow-card outline-none transition-all placeholder:text-ink-3 focus:border-accent/50 focus:shadow-lift"
+          class="w-full rounded-xl border border-line bg-surface py-3 pl-11 pr-10 text-[0.875rem] shadow-card outline-none transition-all placeholder:text-ink-3 focus:border-accent/50 focus:shadow-lift"
           placeholder="搜索工具：base64、url、转义…"
         />
         <button
@@ -53,14 +53,14 @@ const recentTools = computed(() => recents.map((id) => getTool(id)).filter((t) =
       </div>
 
       <div v-if="recentTools.length && !searching" class="mt-5 flex flex-wrap items-center gap-2">
-        <span class="flex items-center gap-1 font-mono text-[11px] uppercase tracking-widest text-ink-3">
+        <span class="flex items-center gap-1 font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">
           <History :size="12" /> 最近使用
         </span>
         <RouterLink
           v-for="t in recentTools"
           :key="t.id"
           :to="`/tool/${t.id}`"
-          class="flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-[12px] text-ink-2 transition-all hover:border-accent/40 hover:text-accent-ink"
+          class="flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-[0.75rem] text-ink-2 transition-all hover:border-accent/40 hover:text-accent-ink"
         >
           <component :is="t.icon" :size="12" />
           {{ t.name }}
@@ -69,15 +69,15 @@ const recentTools = computed(() => recents.map((id) => getTool(id)).filter((t) =
     </section>
 
     <section v-if="searching" class="pb-10">
-      <p class="mb-4 font-mono text-[11px] uppercase tracking-widest text-ink-3">
+      <p class="mb-4 font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">
         {{ searchResults.length }} 个匹配结果
       </p>
       <div v-if="searchResults.length" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <ToolCard v-for="(t, i) in searchResults" :key="t.id" :tool="t" :index="i" class="rise-in" />
       </div>
       <div v-else class="rounded-xl border border-dashed border-line-2 py-14 text-center">
-        <p class="text-[14px] text-ink-2">没有找到「{{ query }}」相关的工具</p>
-        <p class="mt-1.5 text-[12.5px] text-ink-3">试试「编码」「url」「unicode」，或按 ⌘K 全局搜索</p>
+        <p class="text-[0.875rem] text-ink-2">没有找到「{{ query }}」相关的工具</p>
+        <p class="mt-1.5 text-[0.7813rem] text-ink-3">试试「编码」「url」「unicode」，或按 ⌘K 全局搜索</p>
       </div>
     </section>
 
@@ -98,8 +98,8 @@ const recentTools = computed(() => recents.map((id) => getTool(id)).filter((t) =
             <component :is="g.category.icon" :size="17" :style="{ color: g.category.color }" />
             {{ g.category.name }}
           </h2>
-          <span class="hidden font-mono text-[11px] text-ink-3 sm:inline">{{ g.category.tagline }}</span>
-          <span class="ml-auto font-mono text-[11px] text-ink-3">{{ g.tools.length }} 个工具</span>
+          <span class="hidden font-mono text-[0.6875rem] text-ink-3 sm:inline">{{ g.category.tagline }}</span>
+          <span class="ml-auto font-mono text-[0.6875rem] text-ink-3">{{ g.tools.length }} 个工具</span>
         </div>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <ToolCard v-for="(t, i) in g.tools" :key="t.id" :tool="t" :index="i" class="rise-in" />
@@ -113,15 +113,15 @@ const recentTools = computed(() => recents.map((id) => getTool(id)).filter((t) =
               <Zap :size="17" />
             </span>
             <div>
-              <h3 class="font-display text-[15px] font-bold">即将上线</h3>
-              <p class="mt-1 text-[13px] leading-relaxed text-ink-2">
+              <h3 class="font-display text-[0.9375rem] font-bold">即将上线</h3>
+              <p class="mt-1 text-[0.8125rem] leading-relaxed text-ink-2">
                 Chmod 权限计算、Proto / OpenAPI 解析等更多开发者顺手工具持续扩充中。
               </p>
               <div class="mt-3 flex flex-wrap gap-2">
                 <span
                   v-for="c in ['Chmod 权限', 'Protobuf 解析', '更多工具规划中']"
                   :key="c"
-                  class="rounded-full border border-line bg-surface-2 px-3 py-1 font-mono text-[11px] text-ink-3"
+                  class="rounded-full border border-line bg-surface-2 px-3 py-1 font-mono text-[0.6875rem] text-ink-3"
                 >
                   {{ c }}
                 </span>
@@ -132,14 +132,14 @@ const recentTools = computed(() => recents.map((id) => getTool(id)).filter((t) =
 
         <section class="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-6 shadow-card sm:flex-row sm:items-center lg:col-span-7">
           <div class="min-w-0 flex-1">
-            <p class="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft px-2.5 py-0.5 font-mono text-[10.5px] font-medium text-accent-ink">
+            <p class="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft px-2.5 py-0.5 font-mono text-[0.6875rem] font-medium text-accent-ink">
               <QrCode :size="11" />
               关于作者 · 微信公众号
             </p>
-            <h3 class="mt-2.5 font-display text-[17px] font-bold tracking-tight text-ink">
+            <h3 class="mt-2.5 font-display text-[1.0625rem] font-bold tracking-tight text-ink">
               唐人的 Console
             </h3>
-            <p class="mt-1.5 text-[13px] leading-relaxed text-ink-2">
+            <p class="mt-1.5 text-[0.8125rem] leading-relaxed text-ink-2">
               专注开发者效率工具、全栈实践与技术干货分享。如果你有想加的新工具或优化建议，欢迎微信扫码关注交流。
             </p>
             <div class="mt-3.5 flex flex-wrap items-center gap-2">
@@ -147,7 +147,7 @@ const recentTools = computed(() => recents.map((id) => getTool(id)).filter((t) =
                 href="https://github.com/wuxinxi/DevBox"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-3 py-1.5 font-mono text-[11.5px] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-3 py-1.5 font-mono text-[0.7188rem] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
               >
                 GitHub 仓库
                 <ExternalLink :size="12" />

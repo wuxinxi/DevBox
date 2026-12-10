@@ -81,7 +81,7 @@ function swap() {
       <Transition name="fade-slide">
         <span
           v-if="state.mode === 'compress' && result.inBytes > 0"
-          class="inline-flex items-center gap-1.5 rounded-full border border-teal/25 bg-teal-soft px-3 py-1 font-mono text-[11.5px] font-medium text-teal"
+          class="inline-flex items-center gap-1.5 rounded-full border border-teal/25 bg-teal-soft px-3 py-1 font-mono text-[0.7188rem] font-medium text-teal"
         >
           <FileArchive :size="13" />
           {{ result.inBytes }} B → {{ result.outBytes }} B · {{ ratio }}%
@@ -111,7 +111,7 @@ function swap() {
         />
       </div>
     </div>
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       基于 LZ 的浏览器端压缩，适合 localStorage 缓存与 URL 传参。Base64 通用、UTF-16 更紧凑、URI 可直接放入链接。
     </p>
   </ToolShell>

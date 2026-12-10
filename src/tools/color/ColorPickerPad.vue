@@ -99,7 +99,7 @@ function startDrag(e: PointerEvent, updater: (ev: PointerEvent) => void) {
 
     <!-- Hue Bar -->
     <div class="flex items-center gap-3">
-      <span class="w-6 shrink-0 font-mono text-[10.5px] uppercase text-ink-3">H</span>
+      <span class="w-6 shrink-0 font-mono text-[0.6875rem] uppercase text-ink-3">H</span>
       <div
         ref="hueRef"
         class="relative h-3.5 flex-1 cursor-ew-resize rounded-full border border-line touch-none"
@@ -111,12 +111,12 @@ function startDrag(e: PointerEvent, updater: (ev: PointerEvent) => void) {
           :style="{ left: `${(modelValue.h / 360) * 100}%`, backgroundColor: pureHueHex }"
         />
       </div>
-      <span class="w-9 shrink-0 text-right font-mono text-[11px] text-ink-2">{{ modelValue.h }}°</span>
+      <span class="w-9 shrink-0 text-right font-mono text-[0.6875rem] text-ink-2">{{ modelValue.h }}°</span>
     </div>
 
     <!-- Alpha Bar -->
     <div class="flex items-center gap-3">
-      <span class="w-6 shrink-0 font-mono text-[10.5px] uppercase text-ink-3">A</span>
+      <span class="w-6 shrink-0 font-mono text-[0.6875rem] uppercase text-ink-3">A</span>
       <div
         ref="alphaRef"
         class="color-checker relative h-3.5 flex-1 cursor-ew-resize rounded-full border border-line touch-none"
@@ -131,7 +131,7 @@ function startDrag(e: PointerEvent, updater: (ev: PointerEvent) => void) {
           :style="{ left: `${modelValue.a * 100}%`, backgroundColor: currentSolidHex }"
         />
       </div>
-      <span class="w-9 shrink-0 text-right font-mono text-[11px] text-ink-2">{{ Math.round(modelValue.a * 100) }}%</span>
+      <span class="w-9 shrink-0 text-right font-mono text-[0.6875rem] text-ink-2">{{ Math.round(modelValue.a * 100) }}%</span>
     </div>
   </div>
 </template>

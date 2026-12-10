@@ -29,13 +29,13 @@ const ErrorFallback = defineComponent({
       'div',
       { class: 'rounded-xl border border-danger/30 bg-danger-soft px-6 py-10 text-center' },
       [
-        h('p', { class: 'text-[14px] font-medium text-danger' }, '工具模块加载失败'),
-        h('p', { class: 'mt-1.5 text-[12.5px] text-ink-2' }, '请检查网络连接或刷新页面重试'),
+        h('p', { class: 'text-[0.875rem] font-medium text-danger' }, '工具模块加载失败'),
+        h('p', { class: 'mt-1.5 text-[0.7813rem] text-ink-2' }, '请检查网络连接或刷新页面重试'),
         h(
           'button',
           {
             class:
-              'mt-4 rounded-lg border border-line bg-surface px-4 py-1.5 text-[12.5px] font-medium text-ink transition-colors hover:border-accent/40 hover:text-accent-ink',
+              'mt-4 rounded-lg border border-line bg-surface px-4 py-1.5 text-[0.7813rem] font-medium text-ink transition-colors hover:border-accent/40 hover:text-accent-ink',
             onClick: () => window.location.reload(),
           },
           '重新加载',

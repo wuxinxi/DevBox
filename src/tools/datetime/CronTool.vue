@@ -134,7 +134,7 @@ const WEEK = ['日', '一', '二', '三', '四', '五', '六']
       <button
         v-for="p in PRESETS"
         :key="p.expr"
-        class="rounded-lg border px-3 py-1.5 font-mono text-[12px] transition-all"
+        class="rounded-lg border px-3 py-1.5 font-mono text-[0.75rem] transition-all"
         :class="state.input.trim() === p.expr ? 'border-blue/45 bg-blue-soft text-blue' : 'border-line bg-surface text-ink-2 hover:border-line-2 hover:text-ink'"
         @click="state.input = p.expr"
       >
@@ -143,34 +143,34 @@ const WEEK = ['日', '一', '二', '三', '四', '五', '六']
     </div>
     <div class="flex flex-col gap-3">
       <div class="rounded-xl border border-line bg-surface p-4 shadow-card">
-        <label class="mb-2 block font-mono text-[11px] uppercase tracking-widest text-ink-3">Cron 表达式（5 或 6 段）</label>
+        <label class="mb-2 block font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">Cron 表达式（5 或 6 段）</label>
         <input
           v-model="state.input"
-          class="w-full rounded-lg border border-line bg-surface-2 px-4 py-3 font-mono text-[16px] tracking-wide outline-none transition-colors placeholder:text-ink-3 focus:border-blue/50 focus:bg-surface"
+          class="w-full rounded-lg border border-line bg-surface-2 px-4 py-3 font-mono text-[1rem] tracking-wide outline-none transition-colors placeholder:text-ink-3 focus:border-blue/50 focus:bg-surface"
           placeholder="*/5 * * * *"
         />
-        <p v-if="parsed.error" class="mt-2 flex items-center gap-1.5 text-[12.5px] text-danger">
+        <p v-if="parsed.error" class="mt-2 flex items-center gap-1.5 text-[0.7813rem] text-danger">
           <AlertTriangle :size="14" /> {{ parsed.error }}
         </p>
         <div v-else-if="parsed.ok" class="mt-3 flex flex-wrap gap-x-5 gap-y-1">
-          <span v-for="d in parsed.desc" :key="d" class="font-mono text-[12px] text-ink-2">{{ d }}</span>
+          <span v-for="d in parsed.desc" :key="d" class="font-mono text-[0.75rem] text-ink-2">{{ d }}</span>
         </div>
       </div>
       <div v-if="runs.length" class="rounded-xl border border-line bg-surface p-4 shadow-card">
-        <p class="mb-3 flex items-center gap-2 font-display text-[13px] font-semibold">
+        <p class="mb-3 flex items-center gap-2 font-display text-[0.8125rem] font-semibold">
           <CalendarClock :size="15" class="text-blue" />
           接下来 5 次执行（本地时区）
         </p>
         <ol class="space-y-1.5">
           <li v-for="(r, i) in runs" :key="i" class="flex items-center gap-3 border-b border-line/60 pb-1.5 last:border-0">
-            <span class="w-6 shrink-0 rounded-md bg-blue-soft text-center font-mono text-[11px] font-semibold text-blue">{{ i + 1 }}</span>
-            <span class="font-mono text-[13px] text-ink">{{ fmt(r) }}</span>
-            <span class="ml-auto font-mono text-[11.5px] text-ink-3">周{{ WEEK[r.getDay()] }}</span>
+            <span class="w-6 shrink-0 rounded-md bg-blue-soft text-center font-mono text-[0.6875rem] font-semibold text-blue">{{ i + 1 }}</span>
+            <span class="font-mono text-[0.8125rem] text-ink">{{ fmt(r) }}</span>
+            <span class="ml-auto font-mono text-[0.7188rem] text-ink-3">周{{ WEEK[r.getDay()] }}</span>
           </li>
         </ol>
       </div>
     </div>
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       支持 * 、列表 a,b 、区间 a-b 、步长 */n 与 a-b/n；6 段首列为秒。日与周同时限定时按「或」匹配（标准 cron 语义）。
     </p>
   </ToolShell>

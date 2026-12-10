@@ -111,14 +111,14 @@ const replaced = computed(() => {
   <ToolShell :tool="tool">
     <div class="mb-4 flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 shadow-card">
       <div class="flex flex-wrap items-center gap-3">
-        <span class="font-mono text-[15px] text-ink-3">/</span>
+        <span class="font-mono text-[0.9375rem] text-ink-3">/</span>
         <input
           v-model="state.pattern"
-          class="min-w-0 flex-1 rounded-lg border border-line bg-surface-2 px-3 py-2 font-mono text-[14px] outline-none transition-colors placeholder:text-ink-3 focus:border-teal/50 focus:bg-surface"
+          class="min-w-0 flex-1 rounded-lg border border-line bg-surface-2 px-3 py-2 font-mono text-[0.875rem] outline-none transition-colors placeholder:text-ink-3 focus:border-teal/50 focus:bg-surface"
           placeholder="正则表达式，例如 \d{3}-\d{4}"
         />
-        <span class="font-mono text-[15px] text-ink-3">/</span>
-        <span class="rounded-md bg-teal-soft px-2 py-1 font-mono text-[12.5px] font-semibold text-teal">{{ flagStr || '—' }}</span>
+        <span class="font-mono text-[0.9375rem] text-ink-3">/</span>
+        <span class="rounded-md bg-teal-soft px-2 py-1 font-mono text-[0.7813rem] font-semibold text-teal">{{ flagStr || '—' }}</span>
       </div>
       <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
         <ToggleSwitch v-model="state.flags.g" label="g 全局" />
@@ -128,7 +128,7 @@ const replaced = computed(() => {
         <ToggleSwitch v-model="state.flags.u" label="u Unicode" />
         <ToggleSwitch v-model="state.flags.y" label="y 粘性" />
       </div>
-      <p v-if="compiled.error" class="flex items-center gap-1.5 text-[12.5px] text-danger">
+      <p v-if="compiled.error" class="flex items-center gap-1.5 text-[0.7813rem] text-danger">
         <AlertTriangle :size="14" /> {{ compiled.error }}
       </p>
     </div>
@@ -140,34 +140,34 @@ const replaced = computed(() => {
         <div class="flex h-full flex-col rounded-xl border border-line bg-surface shadow-card">
           <div class="flex items-center gap-2 border-b border-line px-4 py-2.5">
             <Regex :size="14" class="text-teal" />
-            <span class="font-mono text-[11px] uppercase tracking-widest text-ink-3">匹配高亮</span>
-            <span class="ml-auto rounded-full bg-teal-soft px-2 py-0.5 font-mono text-[11px] font-semibold text-teal">{{ matches.length }} 处</span>
+            <span class="font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">匹配高亮</span>
+            <span class="ml-auto rounded-full bg-teal-soft px-2 py-0.5 font-mono text-[0.6875rem] font-semibold text-teal">{{ matches.length }} 处</span>
           </div>
-          <pre class="min-h-64 flex-1 overflow-auto whitespace-pre-wrap break-words p-4 font-mono text-[13px] leading-relaxed text-ink-2 lg:max-h-[clamp(26rem,48vh,36rem)]"><template v-for="(s, i) in segments" :key="i"><mark v-if="s.hit" class="rounded-sm bg-teal-soft px-0.5 text-teal ring-1 ring-teal/30">{{ s.text }}</mark><template v-else>{{ s.text }}</template></template></pre>
+          <pre class="min-h-64 flex-1 overflow-auto whitespace-pre-wrap break-words p-4 font-mono text-[0.8125rem] leading-relaxed text-ink-2 lg:max-h-[clamp(26rem,48vh,36rem)]"><template v-for="(s, i) in segments" :key="i"><mark v-if="s.hit" class="rounded-sm bg-teal-soft px-0.5 text-teal ring-1 ring-teal/30">{{ s.text }}</mark><template v-else>{{ s.text }}</template></template></pre>
         </div>
       </div>
     </div>
     <div v-if="matches.length" class="mt-3 rounded-xl border border-line bg-surface p-4 shadow-card">
-      <p class="mb-3 font-display text-[13px] font-semibold">匹配明细</p>
+      <p class="mb-3 font-display text-[0.8125rem] font-semibold">匹配明细</p>
       <div class="max-h-56 space-y-1.5 overflow-y-auto pr-1">
         <div v-for="(m, i) in matches" :key="i" class="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line/60 pb-1.5 last:border-0">
-          <span class="w-8 shrink-0 font-mono text-[11px] text-ink-3">#{{ i + 1 }}</span>
-          <span class="font-mono text-[12.5px] font-medium text-teal">{{ m.text || '(空)' }}</span>
-          <span class="font-mono text-[11px] text-ink-3">@{{ m.index }}</span>
-          <span v-for="(g, gi) in m.groups" :key="gi" class="rounded-md bg-surface-2 px-1.5 font-mono text-[11px] text-ink-2">${{ gi + 1 }}={{ g }}</span>
+          <span class="w-8 shrink-0 font-mono text-[0.6875rem] text-ink-3">#{{ i + 1 }}</span>
+          <span class="font-mono text-[0.7813rem] font-medium text-teal">{{ m.text || '(空)' }}</span>
+          <span class="font-mono text-[0.6875rem] text-ink-3">@{{ m.index }}</span>
+          <span v-for="(g, gi) in m.groups" :key="gi" class="rounded-md bg-surface-2 px-1.5 font-mono text-[0.6875rem] text-ink-2">${{ gi + 1 }}={{ g }}</span>
         </div>
       </div>
     </div>
     <div class="mt-3 rounded-xl border border-line bg-surface p-4 shadow-card">
-      <label class="mb-2 block font-mono text-[11px] uppercase tracking-widest text-ink-3">替换模板（支持 $1 / $&lt;name&gt; / $&）</label>
+      <label class="mb-2 block font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">替换模板（支持 $1 / $&lt;name&gt; / $&）</label>
       <input
         v-model="state.replacement"
-        class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 font-mono text-[13px] outline-none transition-colors placeholder:text-ink-3 focus:border-teal/50 focus:bg-surface"
+        class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 font-mono text-[0.8125rem] outline-none transition-colors placeholder:text-ink-3 focus:border-teal/50 focus:bg-surface"
         placeholder="例如 [$&] 或 <$1>"
       />
-      <pre v-if="replaced" class="mt-3 max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-surface-2 p-3 font-mono text-[12.5px] text-ink-2">{{ replaced }}</pre>
+      <pre v-if="replaced" class="mt-3 max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-surface-2 p-3 font-mono text-[0.7813rem] text-ink-2">{{ replaced }}</pre>
     </div>
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       实时编译与匹配，最多展示 500 处；空匹配自动前进避免死循环。替换使用 String.replace 语义。
     </p>
   </ToolShell>

@@ -352,14 +352,14 @@ function sanTypeClass(type: string): string {
       <SegmentedControl v-model="prefs.tab" :options="MAIN_TABS" />
 
       <div class="flex flex-wrap items-center gap-2">
-        <span class="inline-flex items-center gap-1.5 rounded-full border border-teal/25 bg-teal-soft px-3 py-1 font-mono text-[11.5px] font-medium text-teal">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-teal/25 bg-teal-soft px-3 py-1 font-mono text-[0.7188rem] font-medium text-teal">
           <Lock :size="12" />
           100% 本地离线解析
         </span>
         <Transition name="fade-slide">
           <span
             v-if="hasPrivateMaterial"
-            class="inline-flex items-center gap-1.5 rounded-full border border-rose/30 bg-rose-soft px-3 py-1 font-mono text-[11.5px] font-medium text-rose"
+            class="inline-flex items-center gap-1.5 rounded-full border border-rose/30 bg-rose-soft px-3 py-1 font-mono text-[0.7188rem] font-medium text-rose"
           >
             <ShieldAlert :size="12" />
             检测到私钥 · 仅驻留内存不缓存
@@ -382,26 +382,26 @@ function sanTypeClass(type: string): string {
       >
         <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <span class="font-mono text-[11px] font-semibold uppercase tracking-widest text-ink-3">
+            <span class="font-mono text-[0.6875rem] font-semibold uppercase tracking-widest text-ink-3">
               证书 / 证书链 / CSR 输入（PEM、Base64 DER 或拖入文件）
             </span>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
-              class="rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[12px] text-ink-2 transition-colors hover:border-line-strong hover:text-ink"
+              class="rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[0.75rem] text-ink-2 transition-colors hover:border-line-strong hover:text-ink"
               @click="certInput = SAMPLE_CERT_CHAIN"
             >
               示例证书链
             </button>
             <button
               type="button"
-              class="rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[12px] text-ink-2 transition-colors hover:border-line-strong hover:text-ink"
+              class="rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[0.75rem] text-ink-2 transition-colors hover:border-line-strong hover:text-ink"
               @click="certInput = SAMPLE_CSR"
             >
               示例 CSR
             </button>
-            <label class="inline-flex cursor-pointer items-center gap-1 rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[12px] text-ink-2 transition-colors hover:border-line-strong hover:text-ink">
+            <label class="inline-flex cursor-pointer items-center gap-1 rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[0.75rem] text-ink-2 transition-colors hover:border-line-strong hover:text-ink">
               <Upload :size="12" />
               上传文件
               <input
@@ -414,7 +414,7 @@ function sanTypeClass(type: string): string {
             <button
               v-if="certInput"
               type="button"
-              class="rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[12px] text-ink-3 transition-colors hover:text-danger"
+              class="rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[0.75rem] text-ink-3 transition-colors hover:text-danger"
               @click="certInput = ''"
             >
               清空
@@ -427,10 +427,10 @@ function sanTypeClass(type: string): string {
           rows="5"
           spellcheck="false"
           placeholder="粘贴 -----BEGIN CERTIFICATE----- / -----BEGIN CERTIFICATE REQUEST-----，或将 .crt / .cer / .pem / .der / .csr 文件拖入此处…"
-          class="w-full resize-y rounded-lg border border-line bg-surface-2/60 p-2.5 font-mono text-[12px] leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
+          class="w-full resize-y rounded-lg border border-line bg-surface-2/60 p-2.5 font-mono text-[0.75rem] leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
         />
 
-        <p v-if="certError" class="mt-2 flex items-center gap-1.5 font-mono text-[12px] text-danger">
+        <p v-if="certError" class="mt-2 flex items-center gap-1.5 font-mono text-[0.75rem] text-danger">
           <AlertTriangle :size="14" class="shrink-0" />
           {{ certError }}
         </p>
@@ -439,7 +439,7 @@ function sanTypeClass(type: string): string {
       <!-- Multi-Certificate Chain Switcher -->
       <div v-if="certDocs.length > 1" class="rounded-xl border border-line bg-surface p-3 shadow-card">
         <div class="mb-2 flex items-center justify-between">
-          <span class="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-widest text-ink-3">
+          <span class="flex items-center gap-1.5 font-mono text-[0.6875rem] font-semibold uppercase tracking-widest text-ink-3">
             <Link2 :size="13" />
             检测到证书链（共 {{ certDocs.length }} 级）
           </span>
@@ -448,7 +448,7 @@ function sanTypeClass(type: string): string {
           <template v-for="(doc, idx) in certDocs" :key="idx">
             <button
               type="button"
-              class="flex items-center gap-2 rounded-lg border px-3 py-1.5 text-left text-[12.5px] transition-all"
+              class="flex items-center gap-2 rounded-lg border px-3 py-1.5 text-left text-[0.7813rem] transition-all"
               :class="
                 activeCertIndex === idx
                   ? 'border-accent bg-accent-soft text-accent-ink shadow-card'
@@ -456,18 +456,18 @@ function sanTypeClass(type: string): string {
               "
               @click="activeCertIndex = idx"
             >
-              <span class="font-mono text-[11px] opacity-75">#{{ idx + 1 }}</span>
+              <span class="font-mono text-[0.6875rem] opacity-75">#{{ idx + 1 }}</span>
               <span class="max-w-[220px] truncate font-medium">{{ doc.commonName }}</span>
               <span
                 v-if="doc.kind === 'certificate' && doc.extensions.basicConstraints?.isCA"
-                class="rounded bg-violet-soft px-1.5 py-0.5 font-mono text-[10px] text-violet"
+                class="rounded bg-violet-soft px-1.5 py-0.5 font-mono text-[0.6875rem] text-violet"
               >
                 CA
               </span>
             </button>
             <span
               v-if="idx < certDocs.length - 1"
-              class="inline-flex items-center gap-1 font-mono text-[11px]"
+              class="inline-flex items-center gap-1 font-mono text-[0.6875rem]"
               :class="chainLinks[idx]?.valid ? 'text-teal' : 'text-amber'"
               :title="chainLinks[idx]?.note"
             >
@@ -484,26 +484,26 @@ function sanTypeClass(type: string): string {
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div class="flex flex-wrap items-center gap-2">
-                <span class="rounded-md border border-rose/25 bg-rose-soft px-2 py-0.5 font-mono text-[11px] font-semibold text-rose">
+                <span class="rounded-md border border-rose/25 bg-rose-soft px-2 py-0.5 font-mono text-[0.6875rem] font-semibold text-rose">
                   {{ activeDoc.kind === 'certificate' ? `X.509 ${activeDoc.version}` : `PKCS#10 CSR (${activeDoc.version})` }}
                 </span>
-                <h2 class="font-display text-[17px] font-semibold text-ink">
+                <h2 class="font-display text-[1.0625rem] font-semibold text-ink">
                   {{ activeDoc.commonName }}
                 </h2>
                 <span
                   v-if="activeDoc.kind === 'certificate' && activeDoc.isSelfSigned"
-                  class="rounded-full border border-amber/30 bg-amber-soft px-2 py-0.5 font-mono text-[10.5px] text-amber"
+                  class="rounded-full border border-amber/30 bg-amber-soft px-2 py-0.5 font-mono text-[0.6875rem] text-amber"
                 >
                   自签名
                 </span>
                 <span
                   v-if="activeDoc.extensions.basicConstraints?.isCA"
-                  class="rounded-full border border-violet/30 bg-violet-soft px-2 py-0.5 font-mono text-[10.5px] text-violet"
+                  class="rounded-full border border-violet/30 bg-violet-soft px-2 py-0.5 font-mono text-[0.6875rem] text-violet"
                 >
                   CA 证书
                 </span>
               </div>
-              <p class="mt-1 break-all font-mono text-[12px] text-ink-3">
+              <p class="mt-1 break-all font-mono text-[0.75rem] text-ink-3">
                 {{ activeDoc.subjectDn }}
               </p>
             </div>
@@ -511,7 +511,7 @@ function sanTypeClass(type: string): string {
             <div class="flex flex-wrap items-center gap-2">
               <span
                 v-if="activeDoc.kind === 'certificate'"
-                class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[12px] font-medium"
+                class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[0.75rem] font-medium"
                 :class="validityBadgeClass(activeDoc.validity.status)"
               >
                 <ShieldCheck v-if="activeDoc.validity.status === 'valid'" :size="14" />
@@ -524,31 +524,31 @@ function sanTypeClass(type: string): string {
           <!-- Key Metrics Strip -->
           <div class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             <div class="rounded-lg border border-line/80 bg-surface-2/50 p-2.5">
-              <p class="font-mono text-[10.5px] uppercase tracking-wider text-ink-3">公钥算法</p>
-              <p class="mt-0.5 font-mono text-[13px] font-semibold text-ink">
+              <p class="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-3">公钥算法</p>
+              <p class="mt-0.5 font-mono text-[0.8125rem] font-semibold text-ink">
                 {{ activeDoc.publicKey.algorithm }} · {{ activeDoc.publicKey.keySize }}
               </p>
             </div>
             <div class="rounded-lg border border-line/80 bg-surface-2/50 p-2.5">
-              <p class="font-mono text-[10.5px] uppercase tracking-wider text-ink-3">签名算法</p>
-              <p class="mt-0.5 truncate font-mono text-[13px] font-semibold text-ink" :title="activeDoc.signatureAlgorithm">
+              <p class="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-3">签名算法</p>
+              <p class="mt-0.5 truncate font-mono text-[0.8125rem] font-semibold text-ink" :title="activeDoc.signatureAlgorithm">
                 {{ activeDoc.signatureAlgorithm }}
               </p>
             </div>
             <div class="rounded-lg border border-line/80 bg-surface-2/50 p-2.5">
-              <p class="font-mono text-[10.5px] uppercase tracking-wider text-ink-3">
+              <p class="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-3">
                 {{ activeDoc.kind === 'certificate' ? '序列号 (Hex)' : 'DER 体积' }}
               </p>
               <p
-                class="mt-0.5 truncate font-mono text-[12.5px] font-semibold text-ink"
+                class="mt-0.5 truncate font-mono text-[0.7813rem] font-semibold text-ink"
                 :title="activeDoc.kind === 'certificate' ? activeDoc.serialColon : `${activeDoc.derSize} bytes`"
               >
                 {{ activeDoc.kind === 'certificate' ? activeDoc.serialHex : `${activeDoc.derSize} bytes` }}
               </p>
             </div>
             <div class="rounded-lg border border-line/80 bg-surface-2/50 p-2.5">
-              <p class="font-mono text-[10.5px] uppercase tracking-wider text-ink-3">SAN / 扩展数</p>
-              <p class="mt-0.5 font-mono text-[13px] font-semibold text-ink">
+              <p class="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-3">SAN / 扩展数</p>
+              <p class="mt-0.5 font-mono text-[0.8125rem] font-semibold text-ink">
                 {{ activeDoc.extensions.san.length }} SAN · {{ activeDoc.extensions.items.length }} 扩展
               </p>
             </div>
@@ -565,7 +565,7 @@ function sanTypeClass(type: string): string {
           <!-- Subject & Issuer -->
           <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
             <div class="rounded-xl border border-line bg-surface p-4 shadow-card">
-              <p class="mb-2.5 flex items-center gap-1.5 font-display text-[13.5px] font-semibold">
+              <p class="mb-2.5 flex items-center gap-1.5 font-display text-[0.8438rem] font-semibold">
                 <FileText :size="14" class="text-rose" />
                 使用者（Subject）
               </p>
@@ -575,14 +575,14 @@ function sanTypeClass(type: string): string {
                   :key="`${item.oid}-${i}`"
                   class="flex items-baseline gap-3 border-b border-line/50 pb-1.5 last:border-0 last:pb-0"
                 >
-                  <span class="w-16 shrink-0 font-mono text-[11.5px] font-semibold text-accent-ink">{{ item.attr }}</span>
-                  <span class="break-all font-mono text-[12.5px] text-ink-2">{{ item.value }}</span>
+                  <span class="w-16 shrink-0 font-mono text-[0.7188rem] font-semibold text-accent-ink">{{ item.attr }}</span>
+                  <span class="break-all font-mono text-[0.7813rem] text-ink-2">{{ item.value }}</span>
                 </div>
               </div>
             </div>
 
             <div v-if="activeDoc.kind === 'certificate'" class="rounded-xl border border-line bg-surface p-4 shadow-card">
-              <p class="mb-2.5 flex items-center gap-1.5 font-display text-[13.5px] font-semibold">
+              <p class="mb-2.5 flex items-center gap-1.5 font-display text-[0.8438rem] font-semibold">
                 <ShieldCheck :size="14" class="text-teal" />
                 颁发者（Issuer） & 有效期
               </p>
@@ -592,16 +592,16 @@ function sanTypeClass(type: string): string {
                   :key="`${item.oid}-${i}`"
                   class="flex items-baseline gap-3 border-b border-line/50 pb-1.5"
                 >
-                  <span class="w-16 shrink-0 font-mono text-[11.5px] font-semibold text-teal">{{ item.attr }}</span>
-                  <span class="break-all font-mono text-[12.5px] text-ink-2">{{ item.value }}</span>
+                  <span class="w-16 shrink-0 font-mono text-[0.7188rem] font-semibold text-teal">{{ item.attr }}</span>
+                  <span class="break-all font-mono text-[0.7813rem] text-ink-2">{{ item.value }}</span>
                 </div>
                 <div class="flex items-baseline gap-3 pt-1">
-                  <span class="w-16 shrink-0 font-mono text-[11.5px] font-semibold text-ink-3">生效于</span>
-                  <span class="font-mono text-[12.5px] text-ink-2">{{ formatDate(activeDoc.validity.notBefore) }}</span>
+                  <span class="w-16 shrink-0 font-mono text-[0.7188rem] font-semibold text-ink-3">生效于</span>
+                  <span class="font-mono text-[0.7813rem] text-ink-2">{{ formatDate(activeDoc.validity.notBefore) }}</span>
                 </div>
                 <div class="flex items-baseline gap-3">
-                  <span class="w-16 shrink-0 font-mono text-[11.5px] font-semibold text-ink-3">过期于</span>
-                  <span class="font-mono text-[12.5px] text-ink-2">{{ formatDate(activeDoc.validity.notAfter) }}</span>
+                  <span class="w-16 shrink-0 font-mono text-[0.7188rem] font-semibold text-ink-3">过期于</span>
+                  <span class="font-mono text-[0.7813rem] text-ink-2">{{ formatDate(activeDoc.validity.notAfter) }}</span>
                 </div>
               </div>
             </div>
@@ -610,29 +610,29 @@ function sanTypeClass(type: string): string {
           <!-- SAN & Usages -->
           <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
             <div class="rounded-xl border border-line bg-surface p-4 shadow-card">
-              <p class="mb-2.5 font-display text-[13.5px] font-semibold">使用者可选名称（SAN）</p>
+              <p class="mb-2.5 font-display text-[0.8438rem] font-semibold">使用者可选名称（SAN）</p>
               <div v-if="activeDoc.extensions.san.length" class="flex flex-wrap gap-2">
                 <span
                   v-for="(s, idx) in activeDoc.extensions.san"
                   :key="idx"
-                  class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[12px] transition-opacity hover:opacity-80"
+                  class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[0.75rem] transition-opacity hover:opacity-80"
                   :class="sanTypeClass(s.type)"
                   title="点击复制"
                   @click="copyText(s.value, `san-${idx}`, `已复制 ${s.value}`)"
                 >
-                  <span class="text-[10px] font-bold opacity-75">{{ s.type }}</span>
+                  <span class="text-[0.6875rem] font-bold opacity-75">{{ s.type }}</span>
                   <span>{{ s.value }}</span>
                 </span>
               </div>
-              <p v-else class="font-mono text-[12px] text-ink-3">未包含 SAN 扩展</p>
+              <p v-else class="font-mono text-[0.75rem] text-ink-3">未包含 SAN 扩展</p>
             </div>
 
             <div class="rounded-xl border border-line bg-surface p-4 shadow-card">
-              <p class="mb-2.5 font-display text-[13.5px] font-semibold">密钥用途与基本约束</p>
+              <p class="mb-2.5 font-display text-[0.8438rem] font-semibold">密钥用途与基本约束</p>
               <div class="space-y-2.5">
                 <div v-if="activeDoc.extensions.basicConstraints" class="flex flex-wrap items-center gap-2">
-                  <span class="font-mono text-[11px] text-ink-3">Basic Constraints:</span>
-                  <span class="rounded border border-line bg-surface-2 px-2 py-0.5 font-mono text-[11.5px] text-ink">
+                  <span class="font-mono text-[0.6875rem] text-ink-3">Basic Constraints:</span>
+                  <span class="rounded border border-line bg-surface-2 px-2 py-0.5 font-mono text-[0.7188rem] text-ink">
                     {{
                       activeDoc.extensions.basicConstraints.isCA
                         ? `CA: TRUE${activeDoc.extensions.basicConstraints.pathLen !== undefined ? ` (pathlen=${activeDoc.extensions.basicConstraints.pathLen})` : ''}`
@@ -641,28 +641,28 @@ function sanTypeClass(type: string): string {
                   </span>
                 </div>
                 <div v-if="activeDoc.extensions.keyUsage.length" class="flex flex-wrap items-center gap-1.5">
-                  <span class="mr-1 font-mono text-[11px] text-ink-3">Key Usage:</span>
+                  <span class="mr-1 font-mono text-[0.6875rem] text-ink-3">Key Usage:</span>
                   <span
                     v-for="u in activeDoc.extensions.keyUsage"
                     :key="u"
-                    class="rounded border border-blue/20 bg-blue-soft px-2 py-0.5 font-mono text-[11px] text-blue"
+                    class="rounded border border-blue/20 bg-blue-soft px-2 py-0.5 font-mono text-[0.6875rem] text-blue"
                   >
                     {{ u }}
                   </span>
                 </div>
                 <div v-if="activeDoc.extensions.extKeyUsage.length" class="flex flex-wrap items-center gap-1.5">
-                  <span class="mr-1 font-mono text-[11px] text-ink-3">EKU:</span>
+                  <span class="mr-1 font-mono text-[0.6875rem] text-ink-3">EKU:</span>
                   <span
                     v-for="u in activeDoc.extensions.extKeyUsage"
                     :key="u"
-                    class="rounded border border-violet/20 bg-violet-soft px-2 py-0.5 font-mono text-[11px] text-violet"
+                    class="rounded border border-violet/20 bg-violet-soft px-2 py-0.5 font-mono text-[0.6875rem] text-violet"
                   >
                     {{ u }}
                   </span>
                 </div>
                 <p
                   v-if="!activeDoc.extensions.basicConstraints && !activeDoc.extensions.keyUsage.length && !activeDoc.extensions.extKeyUsage.length"
-                  class="font-mono text-[12px] text-ink-3"
+                  class="font-mono text-[0.75rem] text-ink-3"
                 >
                   未包含密钥用途或基本约束扩展
                 </p>
@@ -672,13 +672,13 @@ function sanTypeClass(type: string): string {
 
           <!-- All Extensions Table -->
           <div v-if="activeDoc.extensions.items.length" class="rounded-xl border border-line bg-surface p-4 shadow-card">
-            <p class="mb-3 font-display text-[13.5px] font-semibold">
+            <p class="mb-3 font-display text-[0.8438rem] font-semibold">
               全部 X.509 扩展（{{ activeDoc.extensions.items.length }} 项）
             </p>
             <div class="overflow-x-auto">
-              <table class="w-full border-collapse text-left font-mono text-[12px]">
+              <table class="w-full border-collapse text-left font-mono text-[0.75rem]">
                 <thead>
-                  <tr class="border-b border-line text-[11px] text-ink-3">
+                  <tr class="border-b border-line text-[0.6875rem] text-ink-3">
                     <th class="py-2 pr-3 font-medium">扩展名称 / OID</th>
                     <th class="py-2 pr-3 font-medium">关键</th>
                     <th class="py-2 font-medium">解析摘要</th>
@@ -692,11 +692,11 @@ function sanTypeClass(type: string): string {
                   >
                     <td class="py-2 pr-3 align-top">
                       <div class="font-medium text-ink">{{ ext.name }}</div>
-                      <div class="text-[10.5px] text-ink-3">{{ ext.oid }}</div>
+                      <div class="text-[0.6875rem] text-ink-3">{{ ext.oid }}</div>
                     </td>
                     <td class="py-2 pr-3 align-top">
                       <span
-                        class="rounded px-1.5 py-0.5 text-[10.5px]"
+                        class="rounded px-1.5 py-0.5 text-[0.6875rem]"
                         :class="ext.critical ? 'bg-rose-soft text-rose' : 'bg-surface-2 text-ink-3'"
                       >
                         {{ ext.critical ? 'CRITICAL' : '可选' }}
@@ -714,7 +714,7 @@ function sanTypeClass(type: string): string {
         <div v-else-if="prefs.inspectSubTab === 'export'" class="flex flex-col gap-3">
           <!-- Fingerprints -->
           <div class="rounded-xl border border-line bg-surface p-4 shadow-card">
-            <p class="mb-3 flex items-center gap-1.5 font-display text-[13.5px] font-semibold">
+            <p class="mb-3 flex items-center gap-1.5 font-display text-[0.8438rem] font-semibold">
               <Fingerprint :size="15" class="text-rose" />
               证书指纹（DER 摘要）
             </p>
@@ -729,13 +729,13 @@ function sanTypeClass(type: string): string {
                 class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line/70 bg-surface-2/50 px-3 py-2"
               >
                 <div class="min-w-0 flex-1">
-                  <span class="mr-2 inline-block w-16 font-mono text-[11px] font-semibold text-rose">{{ fp.label }}</span>
-                  <span class="break-all font-mono text-[12px] text-ink">{{ fp.val }}</span>
+                  <span class="mr-2 inline-block w-16 font-mono text-[0.6875rem] font-semibold text-rose">{{ fp.label }}</span>
+                  <span class="break-all font-mono text-[0.75rem] text-ink">{{ fp.val }}</span>
                 </div>
                 <div class="flex shrink-0 items-center gap-1.5">
                   <button
                     type="button"
-                    class="inline-flex items-center gap-1 rounded border border-line bg-surface px-2 py-1 font-mono text-[11px] text-ink-2 hover:text-ink"
+                    class="inline-flex items-center gap-1 rounded border border-line bg-surface px-2 py-1 font-mono text-[0.6875rem] text-ink-2 hover:text-ink"
                     @click="copyText(fp.val, fp.id, `已复制 ${fp.label}（冒号格式）`)"
                   >
                     <Check v-if="copiedKey === fp.id" :size="11" class="text-teal" />
@@ -744,7 +744,7 @@ function sanTypeClass(type: string): string {
                   </button>
                   <button
                     type="button"
-                    class="inline-flex items-center gap-1 rounded border border-line bg-surface px-2 py-1 font-mono text-[11px] text-ink-2 hover:text-ink"
+                    class="inline-flex items-center gap-1 rounded border border-line bg-surface px-2 py-1 font-mono text-[0.6875rem] text-ink-2 hover:text-ink"
                     @click="copyText(fp.val.replace(/:/g, '').toLowerCase(), `${fp.id}-raw`, `已复制 ${fp.label}（紧凑小写）`)"
                   >
                     <Check v-if="copiedKey === `${fp.id}-raw`" :size="11" class="text-teal" />
@@ -760,12 +760,12 @@ function sanTypeClass(type: string): string {
           <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
             <div class="rounded-xl border border-line bg-surface p-3.5 shadow-card">
               <div class="mb-2 flex items-center justify-between">
-                <span class="font-mono text-[11px] font-semibold uppercase tracking-widest text-rose">
+                <span class="font-mono text-[0.6875rem] font-semibold uppercase tracking-widest text-rose">
                   提取公钥 · SPKI PEM
                 </span>
                 <button
                   type="button"
-                  class="inline-flex items-center gap-1 rounded border border-line bg-surface-2 px-2 py-0.5 font-mono text-[11px] text-ink-2 hover:text-ink"
+                  class="inline-flex items-center gap-1 rounded border border-line bg-surface-2 px-2 py-0.5 font-mono text-[0.6875rem] text-ink-2 hover:text-ink"
                   @click="copyText(activeDoc.publicKey.spkiPem, 'cert-spki', '已复制公钥 PEM')"
                 >
                   <Copy :size="11" />
@@ -777,13 +777,13 @@ function sanTypeClass(type: string): string {
 
             <div class="rounded-xl border border-line bg-surface p-3.5 shadow-card">
               <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <span class="font-mono text-[11px] font-semibold uppercase tracking-widest text-rose">
+                <span class="font-mono text-[0.6875rem] font-semibold uppercase tracking-widest text-rose">
                   提取公钥 · JWK (RFC 7517)
                 </span>
                 <div v-if="activeDoc.publicKey.jwk" class="flex items-center gap-1.5">
                   <button
                     type="button"
-                    class="inline-flex items-center gap-1 rounded border border-line bg-surface-2 px-2 py-0.5 font-mono text-[11px] text-ink-2 hover:text-ink"
+                    class="inline-flex items-center gap-1 rounded border border-line bg-surface-2 px-2 py-0.5 font-mono text-[0.6875rem] text-ink-2 hover:text-ink"
                     @click="copyText(activeDoc.publicKey.kid, 'cert-kid', '已复制 RFC 7638 kid')"
                   >
                     <KeyRound :size="11" />
@@ -791,7 +791,7 @@ function sanTypeClass(type: string): string {
                   </button>
                   <button
                     type="button"
-                    class="inline-flex items-center gap-1 rounded border border-line bg-surface-2 px-2 py-0.5 font-mono text-[11px] text-ink-2 hover:text-ink"
+                    class="inline-flex items-center gap-1 rounded border border-line bg-surface-2 px-2 py-0.5 font-mono text-[0.6875rem] text-ink-2 hover:text-ink"
                     @click="copyText(JSON.stringify(activeDoc.publicKey.jwk, null, 2), 'cert-jwk', '已复制公钥 JWK')"
                   >
                     <Copy :size="11" />
@@ -805,7 +805,7 @@ function sanTypeClass(type: string): string {
                 lang="json"
                 readonly
               />
-              <p v-else class="rounded-lg border border-amber/30 bg-amber-soft p-3 font-mono text-[12px] text-amber">
+              <p v-else class="rounded-lg border border-amber/30 bg-amber-soft p-3 font-mono text-[0.75rem] text-amber">
                 {{ activeDoc.publicKey.jwkError || '暂不支持导出 JWK' }}
               </p>
             </div>
@@ -815,21 +815,21 @@ function sanTypeClass(type: string): string {
         <!-- Sub-tab 3: ASN.1 Raw Tree -->
         <div v-else class="rounded-xl border border-line bg-surface p-4 shadow-card">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <p class="flex items-center gap-1.5 font-display text-[13.5px] font-semibold">
+            <p class="flex items-center gap-1.5 font-display text-[0.8438rem] font-semibold">
               <FolderTree :size="15" class="text-blue" />
               ASN.1 DER 原始节点树（{{ activeDoc.derSize }} bytes）
             </p>
             <div class="flex items-center gap-1.5">
               <button
                 type="button"
-                class="rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[12px] text-ink-2 hover:text-ink"
+                class="rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[0.75rem] text-ink-2 hover:text-ink"
                 @click="expandSignal++"
               >
                 全部展开
               </button>
               <button
                 type="button"
-                class="rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[12px] text-ink-2 hover:text-ink"
+                class="rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[0.75rem] text-ink-2 hover:text-ink"
                 @click="collapseSignal++"
               >
                 折叠至顶层
@@ -859,19 +859,19 @@ function sanTypeClass(type: string): string {
         <div class="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
-            class="rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[12px] text-ink-2 hover:text-ink"
+            class="rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[0.75rem] text-ink-2 hover:text-ink"
             @click="loadSamplePem"
           >
             示例私钥 PEM
           </button>
           <button
             type="button"
-            class="rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[12px] text-ink-2 hover:text-ink"
+            class="rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[0.75rem] text-ink-2 hover:text-ink"
             @click="loadSampleJwks"
           >
             示例 JWKS
           </button>
-          <label class="inline-flex cursor-pointer items-center gap-1 rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[12px] text-ink-2 hover:text-ink">
+          <label class="inline-flex cursor-pointer items-center gap-1 rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[0.75rem] text-ink-2 hover:text-ink">
             <Upload :size="12" />
             导入文件
             <input
@@ -894,13 +894,13 @@ function sanTypeClass(type: string): string {
           @drop.prevent="onConvertDrop"
         >
           <div class="mb-2 flex items-center justify-between">
-            <span class="font-mono text-[11px] font-semibold uppercase tracking-widest text-ink-3">
+            <span class="font-mono text-[0.6875rem] font-semibold uppercase tracking-widest text-ink-3">
               {{ prefs.convertDirection === 'pem-to-jwk' ? 'PEM 输入（SPKI / PKCS#8 / PKCS#1 / SEC1 / 证书）' : 'JWK 或 JWKS JSON 输入' }}
             </span>
             <button
               v-if="convertInput"
               type="button"
-              class="font-mono text-[11px] text-ink-3 hover:text-danger"
+              class="font-mono text-[0.6875rem] text-ink-3 hover:text-danger"
               @click="convertInput = ''"
             >
               清空
@@ -911,17 +911,17 @@ function sanTypeClass(type: string): string {
             rows="12"
             spellcheck="false"
             :placeholder="prefs.convertDirection === 'pem-to-jwk' ? '粘贴 PEM 公钥、私钥、证书或 CSR…' : '粘贴单个 JWK 或 { &quot;keys&quot;: [...] } JWKS JSON…'"
-            class="w-full flex-1 resize-y rounded-lg border border-line bg-surface-2/60 p-2.5 font-mono text-[12px] leading-relaxed text-ink outline-none focus:border-accent"
+            class="w-full flex-1 resize-y rounded-lg border border-line bg-surface-2/60 p-2.5 font-mono text-[0.75rem] leading-relaxed text-ink outline-none focus:border-accent"
           />
 
           <!-- JWKS Key Selector -->
           <div v-if="jwksKeys.length > 1" class="mt-2.5 flex flex-wrap items-center gap-1.5">
-            <span class="font-mono text-[11px] text-ink-3">选择 JWKS 密钥：</span>
+            <span class="font-mono text-[0.6875rem] text-ink-3">选择 JWKS 密钥：</span>
             <button
               v-for="(k, idx) in jwksKeys"
               :key="idx"
               type="button"
-              class="rounded-md border px-2 py-0.5 font-mono text-[11px] transition-colors"
+              class="rounded-md border px-2 py-0.5 font-mono text-[0.6875rem] transition-colors"
               :class="
                 activeJwksIdx === idx
                   ? 'border-accent bg-accent-soft text-accent-ink'
@@ -933,7 +933,7 @@ function sanTypeClass(type: string): string {
             </button>
           </div>
 
-          <p v-if="convertError" class="mt-2 flex items-center gap-1.5 font-mono text-[12px] text-danger">
+          <p v-if="convertError" class="mt-2 flex items-center gap-1.5 font-mono text-[0.75rem] text-danger">
             <AlertTriangle :size="14" class="shrink-0" />
             {{ convertError }}
           </p>
@@ -945,27 +945,27 @@ function sanTypeClass(type: string): string {
             <!-- Metadata Pills -->
             <div class="rounded-xl border border-line bg-surface p-3.5 shadow-card">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="rounded-full border border-blue/25 bg-blue-soft px-2.5 py-0.5 font-mono text-[11.5px] font-medium text-blue">
+                <span class="rounded-full border border-blue/25 bg-blue-soft px-2.5 py-0.5 font-mono text-[0.7188rem] font-medium text-blue">
                   {{ convertResult.sourceType }}
                 </span>
-                <span class="rounded-full border border-line bg-surface-2 px-2.5 py-0.5 font-mono text-[11.5px] text-ink-2">
+                <span class="rounded-full border border-line bg-surface-2 px-2.5 py-0.5 font-mono text-[0.7188rem] text-ink-2">
                   {{ convertResult.algorithm }} · {{ convertResult.keySize }}
                 </span>
                 <span
-                  class="rounded-full border px-2.5 py-0.5 font-mono text-[11.5px] font-medium"
+                  class="rounded-full border px-2.5 py-0.5 font-mono text-[0.7188rem] font-medium"
                   :class="convertResult.isPrivate ? 'border-rose/30 bg-rose-soft text-rose' : 'border-teal/25 bg-teal-soft text-teal'"
                 >
                   {{ convertResult.isPrivate ? '包含私钥' : '仅公钥' }}
                 </span>
               </div>
               <div class="mt-2.5 flex items-center justify-between gap-2 rounded-lg border border-line/70 bg-surface-2/50 px-2.5 py-1.5">
-                <div class="min-w-0 flex-1 font-mono text-[11.5px]">
+                <div class="min-w-0 flex-1 font-mono text-[0.7188rem]">
                   <span class="mr-2 text-ink-3">RFC 7638 kid:</span>
                   <span class="break-all font-medium text-ink">{{ convertResult.kid }}</span>
                 </div>
                 <button
                   type="button"
-                  class="shrink-0 rounded border border-line bg-surface px-2 py-0.5 font-mono text-[11px] text-ink-2 hover:text-ink"
+                  class="shrink-0 rounded border border-line bg-surface px-2 py-0.5 font-mono text-[0.6875rem] text-ink-2 hover:text-ink"
                   @click="copyText(convertResult.kid, 'conv-kid', '已复制 RFC 7638 kid')"
                 >
                   复制
@@ -976,17 +976,17 @@ function sanTypeClass(type: string): string {
             <!-- PEM -> JWK Result -->
             <div v-if="prefs.convertDirection === 'pem-to-jwk'" class="rounded-xl border border-line bg-surface p-3.5 shadow-card">
               <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <span class="font-mono text-[11px] font-semibold uppercase tracking-widest text-rose">
+                <span class="font-mono text-[0.6875rem] font-semibold uppercase tracking-widest text-rose">
                   JWK 输出
                 </span>
                 <div class="flex items-center gap-2">
-                  <label v-if="convertResult.isPrivate" class="inline-flex cursor-pointer items-center gap-1.5 font-mono text-[11.5px] text-ink-2">
+                  <label v-if="convertResult.isPrivate" class="inline-flex cursor-pointer items-center gap-1.5 font-mono text-[0.7188rem] text-ink-2">
                     <input v-model="prefs.jwkPublicOnly" type="checkbox" class="accent-accent" />
                     仅输出公钥字段
                   </label>
                   <button
                     type="button"
-                    class="inline-flex items-center gap-1 rounded border border-line bg-surface-2 px-2 py-0.5 font-mono text-[11px] text-ink-2 hover:text-ink"
+                    class="inline-flex items-center gap-1 rounded border border-line bg-surface-2 px-2 py-0.5 font-mono text-[0.6875rem] text-ink-2 hover:text-ink"
                     @click="copyText(formattedJwkOutput, 'conv-jwk', '已复制 JWK')"
                   >
                     <Copy :size="11" />
@@ -1001,12 +1001,12 @@ function sanTypeClass(type: string): string {
             <template v-else>
               <div v-if="convertResult.spkiPem" class="rounded-xl border border-line bg-surface p-3.5 shadow-card">
                 <div class="mb-2 flex items-center justify-between">
-                  <span class="font-mono text-[11px] font-semibold uppercase tracking-widest text-teal">
+                  <span class="font-mono text-[0.6875rem] font-semibold uppercase tracking-widest text-teal">
                     SPKI 公钥 PEM
                   </span>
                   <button
                     type="button"
-                    class="inline-flex items-center gap-1 rounded border border-line bg-surface-2 px-2 py-0.5 font-mono text-[11px] text-ink-2 hover:text-ink"
+                    class="inline-flex items-center gap-1 rounded border border-line bg-surface-2 px-2 py-0.5 font-mono text-[0.6875rem] text-ink-2 hover:text-ink"
                     @click="copyText(convertResult.spkiPem!, 'conv-spki', '已复制公钥 PEM')"
                   >
                     <Copy :size="11" />
@@ -1018,12 +1018,12 @@ function sanTypeClass(type: string): string {
 
               <div v-if="convertResult.pkcs8Pem" class="rounded-xl border border-line bg-surface p-3.5 shadow-card">
                 <div class="mb-2 flex items-center justify-between">
-                  <span class="font-mono text-[11px] font-semibold uppercase tracking-widest text-rose">
+                  <span class="font-mono text-[0.6875rem] font-semibold uppercase tracking-widest text-rose">
                     PKCS#8 私钥 PEM
                   </span>
                   <button
                     type="button"
-                    class="inline-flex items-center gap-1 rounded border border-line bg-surface-2 px-2 py-0.5 font-mono text-[11px] text-ink-2 hover:text-ink"
+                    class="inline-flex items-center gap-1 rounded border border-line bg-surface-2 px-2 py-0.5 font-mono text-[0.6875rem] text-ink-2 hover:text-ink"
                     @click="copyText(convertResult.pkcs8Pem!, 'conv-pkcs8', '已复制私钥 PEM')"
                   >
                     <Copy :size="11" />
@@ -1040,7 +1040,7 @@ function sanTypeClass(type: string): string {
             class="flex min-h-[240px] flex-col items-center justify-center rounded-xl border border-dashed border-line bg-surface/50 p-6 text-center"
           >
             <FileKey2 :size="28" class="mb-2 text-ink-3" />
-            <p class="font-mono text-[12.5px] text-ink-3">在左侧粘贴 PEM 或 JWK / JWKS 即可实时双向转换</p>
+            <p class="font-mono text-[0.7813rem] text-ink-3">在左侧粘贴 PEM 或 JWK / JWKS 即可实时双向转换</p>
           </div>
         </div>
       </div>
@@ -1051,20 +1051,20 @@ function sanTypeClass(type: string): string {
     <!-- ================================================================== -->
     <div v-else class="flex flex-col gap-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <p class="text-[13px] text-ink-2">
+        <p class="text-[0.8125rem] text-ink-2">
           离线比对任意两份凭据（证书 / CSR / 公钥 / 私钥 / JWK）的公钥指纹与 RFC 7638 Thumbprint，快速排查 HTTPS 证书与私钥不匹配报错。
         </p>
         <div class="flex items-center gap-1.5">
           <button
             type="button"
-            class="rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[12px] text-ink-2 hover:text-ink"
+            class="rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[0.75rem] text-ink-2 hover:text-ink"
             @click="loadMatchSuccessSample"
           >
             加载匹配示例
           </button>
           <button
             type="button"
-            class="rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[12px] text-ink-2 hover:text-ink"
+            class="rounded-md border border-line bg-surface-2 px-2.5 py-1 text-[0.75rem] text-ink-2 hover:text-ink"
             @click="loadMatchFailSample"
           >
             加载不匹配示例
@@ -1085,26 +1085,26 @@ function sanTypeClass(type: string): string {
         <CheckCircle2 v-if="matchResult.matched" :size="22" class="mt-0.5 shrink-0" />
         <XCircle v-else :size="22" class="mt-0.5 shrink-0" />
         <div class="min-w-0 flex-1">
-          <p class="font-display text-[15px] font-semibold">
+          <p class="font-display text-[0.9375rem] font-semibold">
             {{ matchResult.matched ? '配对成功：公钥完全一致' : '配对失败：公钥不匹配' }}
           </p>
-          <p class="mt-0.5 text-[12.5px] opacity-90">{{ matchResult.reason }}</p>
-          <div class="mt-3 grid grid-cols-1 gap-2 rounded-lg bg-surface/80 p-2.5 font-mono text-[11.5px] text-ink lg:grid-cols-2">
+          <p class="mt-0.5 text-[0.7813rem] opacity-90">{{ matchResult.reason }}</p>
+          <div class="mt-3 grid grid-cols-1 gap-2 rounded-lg bg-surface/80 p-2.5 font-mono text-[0.7188rem] text-ink lg:grid-cols-2">
             <div>
               <div class="text-ink-3">左侧：{{ matchResult.leftType }} · {{ matchResult.leftAlgorithm }}</div>
               <div class="mt-0.5 break-all">kid: {{ matchResult.leftKid }}</div>
-              <div class="mt-0.5 break-all text-[10.5px] text-ink-2">SPKI SHA-256: {{ matchResult.leftFingerprint }}</div>
+              <div class="mt-0.5 break-all text-[0.6875rem] text-ink-2">SPKI SHA-256: {{ matchResult.leftFingerprint }}</div>
             </div>
             <div>
               <div class="text-ink-3">右侧：{{ matchResult.rightType }} · {{ matchResult.rightAlgorithm }}</div>
               <div class="mt-0.5 break-all">kid: {{ matchResult.rightKid }}</div>
-              <div class="mt-0.5 break-all text-[10.5px] text-ink-2">SPKI SHA-256: {{ matchResult.rightFingerprint }}</div>
+              <div class="mt-0.5 break-all text-[0.6875rem] text-ink-2">SPKI SHA-256: {{ matchResult.rightFingerprint }}</div>
             </div>
           </div>
         </div>
       </div>
 
-      <p v-else-if="matchError" class="flex items-center gap-1.5 rounded-lg border border-danger/30 bg-danger-soft px-3 py-2 font-mono text-[12px] text-danger">
+      <p v-else-if="matchError" class="flex items-center gap-1.5 rounded-lg border border-danger/30 bg-danger-soft px-3 py-2 font-mono text-[0.75rem] text-danger">
         <AlertTriangle :size="14" class="shrink-0" />
         {{ matchError }}
       </p>
@@ -1113,13 +1113,13 @@ function sanTypeClass(type: string): string {
       <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
         <div class="rounded-xl border border-line bg-surface p-3.5 shadow-card">
           <div class="mb-2 flex items-center justify-between">
-            <span class="font-mono text-[11px] font-semibold uppercase tracking-widest text-ink-3">
+            <span class="font-mono text-[0.6875rem] font-semibold uppercase tracking-widest text-ink-3">
               左侧凭据（证书 / CSR / 公钥 / JWK）
             </span>
             <button
               v-if="matchLeft"
               type="button"
-              class="font-mono text-[11px] text-ink-3 hover:text-danger"
+              class="font-mono text-[0.6875rem] text-ink-3 hover:text-danger"
               @click="matchLeft = ''"
             >
               清空
@@ -1130,19 +1130,19 @@ function sanTypeClass(type: string): string {
             rows="10"
             spellcheck="false"
             placeholder="粘贴 X.509 证书、CSR、公钥 PEM 或 JWK…"
-            class="w-full resize-y rounded-lg border border-line bg-surface-2/60 p-2.5 font-mono text-[12px] leading-relaxed text-ink outline-none focus:border-accent"
+            class="w-full resize-y rounded-lg border border-line bg-surface-2/60 p-2.5 font-mono text-[0.75rem] leading-relaxed text-ink outline-none focus:border-accent"
           />
         </div>
 
         <div class="rounded-xl border border-line bg-surface p-3.5 shadow-card">
           <div class="mb-2 flex items-center justify-between">
-            <span class="font-mono text-[11px] font-semibold uppercase tracking-widest text-ink-3">
+            <span class="font-mono text-[0.6875rem] font-semibold uppercase tracking-widest text-ink-3">
               右侧凭据（私钥 / 公钥 / JWK）
             </span>
             <button
               v-if="matchRight"
               type="button"
-              class="font-mono text-[11px] text-ink-3 hover:text-danger"
+              class="font-mono text-[0.6875rem] text-ink-3 hover:text-danger"
               @click="matchRight = ''"
             >
               清空
@@ -1153,13 +1153,13 @@ function sanTypeClass(type: string): string {
             rows="10"
             spellcheck="false"
             placeholder="粘贴 PKCS#8 / PKCS#1 / SEC1 私钥 PEM、公钥或 JWK…"
-            class="w-full resize-y rounded-lg border border-line bg-surface-2/60 p-2.5 font-mono text-[12px] leading-relaxed text-ink outline-none focus:border-accent"
+            class="w-full resize-y rounded-lg border border-line bg-surface-2/60 p-2.5 font-mono text-[0.75rem] leading-relaxed text-ink outline-none focus:border-accent"
           />
         </div>
       </div>
     </div>
 
-    <p class="mt-4 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-4 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       所有解析、ASN.1 解码与 Web Crypto 密钥转换均在本地浏览器完成，绝不上传至任何服务器；私钥与证书内容仅存于当前内存，刷新页面即自动清除。
     </p>
   </ToolShell>

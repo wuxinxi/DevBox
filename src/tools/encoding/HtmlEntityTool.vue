@@ -93,7 +93,7 @@ function swap() {
         />
       </div>
     </div>
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       转义 &amp; &lt; &gt; &quot; &#39; 五个危险字符；还原支持全部命名实体与数字实体（&#123; / &#x7B;）。
     </p>
   </ToolShell>

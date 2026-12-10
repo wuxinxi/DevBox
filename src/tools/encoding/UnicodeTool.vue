@@ -106,7 +106,7 @@ function swap() {
         />
       </div>
     </div>
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       \uXXXX 使用 UTF-16 代理对表示 Emoji；\u{...} 直接表示码点。还原时两种格式可混用。
     </p>
   </ToolShell>

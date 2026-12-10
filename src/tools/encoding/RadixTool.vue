@@ -243,12 +243,12 @@ function setCustomOut(e: Event) {
   <ToolShell :tool="tool">
     <div class="mb-4 flex flex-wrap items-center gap-x-5 gap-y-3">
       <div class="flex items-center gap-2">
-        <span class="text-[12.5px] font-medium text-ink-2">输入进制</span>
+        <span class="text-[0.7813rem] font-medium text-ink-2">输入进制</span>
         <div class="flex gap-1">
           <button
             v-for="b in QUICK_BASES"
             :key="b"
-            class="rounded-lg border px-2.5 py-1 font-mono text-[12.5px] font-medium transition-all"
+            class="rounded-lg border px-2.5 py-1 font-mono text-[0.7813rem] font-medium transition-all"
             :class="
               state.base === b
                 ? 'border-accent/50 bg-accent-soft text-accent-ink'
@@ -260,7 +260,7 @@ function setCustomOut(e: Event) {
           </button>
         </div>
         <select
-          class="rounded-lg border border-line bg-surface px-2 py-1.5 text-[12.5px] text-ink-2 outline-none transition-colors hover:text-ink"
+          class="rounded-lg border border-line bg-surface px-2 py-1.5 text-[0.7813rem] text-ink-2 outline-none transition-colors hover:text-ink"
           :value="state.base"
           @change="state.base = Number(($event.target as HTMLSelectElement).value)"
         >
@@ -268,27 +268,27 @@ function setCustomOut(e: Event) {
         </select>
       </div>
       <div class="flex items-center gap-2">
-        <span class="text-[12.5px] font-medium text-ink-2">小数精度</span>
+        <span class="text-[0.7813rem] font-medium text-ink-2">小数精度</span>
         <select
-          class="rounded-lg border border-line bg-surface px-2 py-1.5 text-[12.5px] text-ink-2 outline-none transition-colors hover:text-ink"
+          class="rounded-lg border border-line bg-surface px-2 py-1.5 text-[0.7813rem] text-ink-2 outline-none transition-colors hover:text-ink"
           :value="state.precision"
           @change="state.precision = Number(($event.target as HTMLSelectElement).value)"
         >
           <option v-for="p in PRECISIONS" :key="p" :value="p">{{ p }} 位</option>
         </select>
       </div>
-      <label class="flex items-center gap-1.5 text-[12.5px] text-ink-2">
+      <label class="flex items-center gap-1.5 text-[0.7813rem] text-ink-2">
         <input v-model="state.upper" type="checkbox" class="accent-(--accent)" />
         字母大写
       </label>
-      <label class="flex items-center gap-1.5 text-[12.5px] text-ink-2">
+      <label class="flex items-center gap-1.5 text-[0.7813rem] text-ink-2">
         <input v-model="state.group" type="checkbox" class="accent-(--accent)" />
         分组显示
       </label>
       <div class="flex items-center gap-2">
-        <span class="text-[12.5px] font-medium text-ink-2">更多输出</span>
+        <span class="text-[0.7813rem] font-medium text-ink-2">更多输出</span>
         <select
-          class="rounded-lg border border-line bg-surface px-2 py-1.5 text-[12.5px] text-ink-2 outline-none transition-colors hover:text-ink"
+          class="rounded-lg border border-line bg-surface px-2 py-1.5 text-[0.7813rem] text-ink-2 outline-none transition-colors hover:text-ink"
           :value="state.customOut ?? ''"
           @change="setCustomOut"
         >
@@ -305,7 +305,7 @@ function setCustomOut(e: Event) {
       sample="3.141592653589793"
     />
 
-    <div v-if="parsed.error" class="mt-3 rounded-xl border border-danger/40 bg-danger-soft px-4 py-2.5 text-[12.5px] leading-relaxed text-danger">
+    <div v-if="parsed.error" class="mt-3 rounded-xl border border-danger/40 bg-danger-soft px-4 py-2.5 text-[0.7813rem] leading-relaxed text-danger">
       {{ parsed.error }}
     </div>
 
@@ -318,7 +318,7 @@ function setCustomOut(e: Event) {
           @click="pickCard(card.base, card.value)"
         >
           <div class="flex items-center justify-between">
-            <span class="font-mono text-[10.5px] font-medium uppercase tracking-widest text-ink-3">{{ card.label }}</span>
+            <span class="font-mono text-[0.6875rem] font-medium uppercase tracking-widest text-ink-3">{{ card.label }}</span>
             <span
               class="text-success transition-opacity"
               :class="lastCopied === String(card.base) ? 'opacity-100' : 'opacity-0'"
@@ -327,19 +327,19 @@ function setCustomOut(e: Event) {
             </span>
             <Copy :size="13" class="text-ink-3 opacity-0 transition-opacity group-hover:opacity-100" />
           </div>
-          <p class="mt-2 min-h-[1.5em] break-all font-mono text-[13.5px] leading-relaxed text-ink">
+          <p class="mt-2 min-h-[1.5em] break-all font-mono text-[0.8438rem] leading-relaxed text-ink">
             {{ card.value || '—' }}
           </p>
         </button>
       </div>
 
-      <p v-if="bitInfo || truncated" class="mt-3 font-mono text-[11px] text-ink-3">
+      <p v-if="bitInfo || truncated" class="mt-3 font-mono text-[0.6875rem] text-ink-3">
         {{ [bitInfo, truncated ? `小数按 ${state.precision} 位精度展开（循环小数无法精确表示）` : ''].filter(Boolean).join(' · ') }}
       </p>
 
       <section class="mt-4 overflow-hidden rounded-xl border border-line bg-surface shadow-card">
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-2.5">
-          <h3 class="flex items-center gap-1.5 font-display text-[13px] font-semibold tracking-tight">
+          <h3 class="flex items-center gap-1.5 font-display text-[0.8125rem] font-semibold tracking-tight">
             <Calculator :size="15" class="text-accent-ink" />
             换算过程
           </h3>
@@ -351,12 +351,12 @@ function setCustomOut(e: Event) {
             >
               <RotateCcw :size="14" />
             </button>
-            <span class="text-[11.5px] text-ink-3">目标进制</span>
+            <span class="text-[0.7188rem] text-ink-3">目标进制</span>
             <div class="flex gap-1">
               <button
                 v-for="b in OUT_BASES"
                 :key="b"
-                class="rounded-lg border px-2.5 py-1 font-mono text-[12px] font-medium transition-all"
+                class="rounded-lg border px-2.5 py-1 font-mono text-[0.75rem] font-medium transition-all"
                 :class="
                   state.stepBase === b
                     ? 'border-accent/50 bg-accent-soft text-accent-ink'
@@ -371,29 +371,29 @@ function setCustomOut(e: Event) {
         </div>
 
         <div :key="animKey" class="px-4 py-3.5">
-          <p v-if="state.stepBase === state.base" class="text-[12.5px] text-ink-2">
+          <p v-if="state.stepBase === state.base" class="text-[0.7813rem] text-ink-2">
             目标进制与输入进制相同，无需换算。
           </p>
 
           <template v-else>
             <p
               v-if="parsed.v?.negative"
-              class="mb-3 rounded-lg bg-amber-soft px-3 py-1.5 text-[11.5px] leading-relaxed text-amber"
+              class="mb-3 rounded-lg bg-amber-soft px-3 py-1.5 text-[0.7188rem] leading-relaxed text-amber"
             >
               输入为负数：以下过程按绝对值演示，最终结果取负。
             </p>
 
             <template v-if="state.stepBase === 10 && expand">
               <div>
-                <p class="mb-1.5 text-[11.5px] font-medium text-ink-3">整数部分 · 按权展开</p>
-                <p class="font-mono text-[12.5px] leading-loose">
+                <p class="mb-1.5 text-[0.7188rem] font-medium text-ink-3">整数部分 · 按权展开</p>
+                <p class="font-mono text-[0.7813rem] leading-loose">
                   <template v-for="(t, i) in expand.intTerms" :key="i">
                     <span
                       class="fade-in inline-flex items-baseline"
                       :style="{ animationDelay: `${delay(i, 40, 600)}ms` }"
                     >
                       <span :class="t.digit === '0' ? 'text-ink-3' : 'text-ink'">{{ t.digit }}</span>
-                      <span class="text-ink-2"> × {{ state.base }}<sup class="text-[10px]">{{ t.exp }}</sup></span>
+                      <span class="text-ink-2"> × {{ state.base }}<sup class="text-[0.6875rem]">{{ t.exp }}</sup></span>
                     </span>
                     <span v-if="i < expand.intTerms.length - 1" class="text-ink-3"> + </span>
                   </template>
@@ -401,19 +401,19 @@ function setCustomOut(e: Event) {
                   <span
                     class="fade-in font-semibold text-accent-ink"
                     :style="{ animationDelay: `${delay(expand.intTerms.length, 40, 600) + 120}ms` }"
-                  >{{ expand.intDecimal }}<sub class="text-[10px] font-normal">10</sub></span>
+                  >{{ expand.intDecimal }}<sub class="text-[0.6875rem] font-normal">10</sub></span>
                 </p>
               </div>
               <div v-if="expand.fracTerms.length">
-                <p class="mb-1.5 mt-3 text-[11.5px] font-medium text-ink-3">小数部分 · 负指数按权展开</p>
-                <p class="font-mono text-[12.5px] leading-loose">
+                <p class="mb-1.5 mt-3 text-[0.7188rem] font-medium text-ink-3">小数部分 · 负指数按权展开</p>
+                <p class="font-mono text-[0.7813rem] leading-loose">
                   <template v-for="(t, i) in expand.fracTerms" :key="i">
                     <span
                       class="fade-in inline-flex items-baseline"
                       :style="{ animationDelay: `${delay(i, 40, 600)}ms` }"
                     >
                       <span :class="t.digit === '0' ? 'text-ink-3' : 'text-ink'">{{ t.digit }}</span>
-                      <span class="text-ink-2"> × {{ state.base }}<sup class="text-[10px]">-{{ t.exp }}</sup></span>
+                      <span class="text-ink-2"> × {{ state.base }}<sup class="text-[0.6875rem]">-{{ t.exp }}</sup></span>
                     </span>
                     <span v-if="i < expand.fracTerms.length - 1" class="text-ink-3"> + </span>
                   </template>
@@ -438,15 +438,15 @@ function setCustomOut(e: Event) {
               />
 
               <div v-if="state.stepMethod === 'divide'">
-                <p class="mb-2 text-[11.5px] leading-relaxed text-ink-3">
+                <p class="mb-2 text-[0.7188rem] leading-relaxed text-ink-3">
                   整数部分：不断除以 {{ state.stepBase }}、记下余数，直到商为 0<span v-if="state.base !== 10">（数值以 {{ state.base }} 进制书写）</span>
                 </p>
-                <p v-if="!divSteps.rows.length" class="text-[12.5px] text-ink-2">0 无需除法，直接得 0。</p>
+                <p v-if="!divSteps.rows.length" class="text-[0.7813rem] text-ink-2">0 无需除法，直接得 0。</p>
                 <div v-else class="overflow-hidden rounded-lg border border-line">
                   <div
                     v-for="(r, i) in divSteps.rows"
                     :key="i"
-                    class="step-in flex flex-wrap items-center gap-x-2 gap-y-0.5 border-b border-line px-3 py-1.5 font-mono text-[12.5px] last:border-b-0 odd:bg-surface-2"
+                    class="step-in flex flex-wrap items-center gap-x-2 gap-y-0.5 border-b border-line px-3 py-1.5 font-mono text-[0.7813rem] last:border-b-0 odd:bg-surface-2"
                     :style="{ animationDelay: `${delay(i)}ms` }"
                   >
                     <span class="w-6 text-right text-ink-3">{{ i + 1 }}</span>
@@ -459,19 +459,19 @@ function setCustomOut(e: Event) {
                     <span class="font-semibold text-accent-ink">{{ r.r }}</span>
                   </div>
                 </div>
-                <p v-if="divSteps.capped" class="mt-1.5 text-[11px] text-ink-3">数值较大，仅展示前 100 步。</p>
+                <p v-if="divSteps.capped" class="mt-1.5 text-[0.6875rem] text-ink-3">数值较大，仅展示前 100 步。</p>
                 <p
                   v-if="divSteps.rows.length"
-                  class="step-in mt-2 font-mono text-[12.5px]"
+                  class="step-in mt-2 font-mono text-[0.7813rem]"
                   :style="{ animationDelay: `${delay(divSteps.rows.length) + 120}ms` }"
                 >
                   <span class="text-ink-3">余数自下而上读取 → </span>
-                  <span class="font-semibold text-accent-ink">{{ divSteps.readUp }}<sub class="text-[10px] font-normal">{{ state.stepBase }}</sub></span>
+                  <span class="font-semibold text-accent-ink">{{ divSteps.readUp }}<sub class="text-[0.6875rem] font-normal">{{ state.stepBase }}</sub></span>
                 </p>
               </div>
 
               <div v-else>
-                <p class="mb-2 text-[11.5px] leading-relaxed text-ink-3">
+                <p class="mb-2 text-[0.7188rem] leading-relaxed text-ink-3">
                   整数部分：从高位到低位检查 {{ state.stepBase }} 的幂，能减去的标亮，剩下的数字就是各位<span v-if="state.base !== 10">（数值以十进制展示）</span>
                 </p>
                 <div class="flex flex-wrap gap-1.5">
@@ -482,30 +482,30 @@ function setCustomOut(e: Event) {
                     :class="t.used ? 'border-accent/50 bg-accent-soft text-accent-ink' : 'border-line bg-surface-2 text-ink-3'"
                     :style="{ animationDelay: `${delay(i, 60, 900)}ms` }"
                   >
-                    <span class="font-display text-[13px] font-bold leading-none">{{ t.digit }}</span>
-                    <span class="mt-1 font-mono text-[9.5px] leading-none">{{ t.weight }}</span>
+                    <span class="font-display text-[0.8125rem] font-bold leading-none">{{ t.digit }}</span>
+                    <span class="mt-1 font-mono text-[0.6875rem] leading-none">{{ t.weight }}</span>
                   </div>
                 </div>
-                <p v-if="powers.length > 40" class="mt-1.5 text-[11px] text-ink-3">位数较多，仅展示最高 40 位。</p>
+                <p v-if="powers.length > 40" class="mt-1.5 text-[0.6875rem] text-ink-3">位数较多，仅展示最高 40 位。</p>
                 <p
-                  class="step-in mt-2 break-all font-mono text-[12.5px] leading-loose"
+                  class="step-in mt-2 break-all font-mono text-[0.7813rem] leading-loose"
                   :style="{ animationDelay: `${delay(powers.length, 60, 900) + 150}ms` }"
                 >
                   <span class="text-ink-3">求和 → </span>{{ powersEquation }}
                   <span class="text-ink-3"> → </span>
-                  <span class="font-semibold text-accent-ink">{{ powersDigits }}<sub class="text-[10px] font-normal">{{ state.stepBase }}</sub></span>
+                  <span class="font-semibold text-accent-ink">{{ powersDigits }}<sub class="text-[0.6875rem] font-normal">{{ state.stepBase }}</sub></span>
                 </p>
               </div>
 
               <div v-if="mulSteps.rows.length" class="mt-4 border-t border-line pt-3">
-                <p class="mb-2 text-[11.5px] leading-relaxed text-ink-3">
+                <p class="mb-2 text-[0.7188rem] leading-relaxed text-ink-3">
                   小数部分：不断乘以 {{ state.stepBase }}、取走整数部分，直到小数归零或达到精度上限（以十进制演示）
                 </p>
                 <div class="overflow-hidden rounded-lg border border-line">
                   <div
                     v-for="(r, i) in mulSteps.rows"
                     :key="i"
-                    class="step-in flex flex-wrap items-center gap-x-2 gap-y-0.5 border-b border-line px-3 py-1.5 font-mono text-[12.5px] last:border-b-0 odd:bg-surface-2"
+                    class="step-in flex flex-wrap items-center gap-x-2 gap-y-0.5 border-b border-line px-3 py-1.5 font-mono text-[0.7813rem] last:border-b-0 odd:bg-surface-2"
                     :style="{ animationDelay: `${delay(i)}ms` }"
                   >
                     <span class="w-6 text-right text-ink-3">{{ i + 1 }}</span>
@@ -519,13 +519,13 @@ function setCustomOut(e: Event) {
                     <span v-if="r.rest !== '0'" class="text-ink-3">余 {{ r.rest }}</span>
                   </div>
                 </div>
-                <p v-if="mulSteps.capped" class="mt-1.5 text-[11px] text-ink-3">已达 {{ state.precision }} 位精度上限，仅展示前 24 步。</p>
+                <p v-if="mulSteps.capped" class="mt-1.5 text-[0.6875rem] text-ink-3">已达 {{ state.precision }} 位精度上限，仅展示前 24 步。</p>
                 <p
-                  class="step-in mt-2 font-mono text-[12.5px]"
+                  class="step-in mt-2 font-mono text-[0.7813rem]"
                   :style="{ animationDelay: `${delay(mulSteps.rows.length) + 120}ms` }"
                 >
                   <span class="text-ink-3">整数自上而下读取 → 小数 </span>
-                  <span class="font-semibold text-accent-ink">0.{{ mulSteps.readDown }}<sub class="text-[10px] font-normal">{{ state.stepBase }}</sub></span>
+                  <span class="font-semibold text-accent-ink">0.{{ mulSteps.readDown }}<sub class="text-[0.6875rem] font-normal">{{ state.stepBase }}</sub></span>
                 </p>
               </div>
             </template>
@@ -534,7 +534,7 @@ function setCustomOut(e: Event) {
       </section>
     </template>
 
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       整数用 BigInt 精确转换（支持超大数），支持 0x / 0b / 0o 前缀、下划线分隔与负数；小数按选定精度精确展开。「换算过程」演示短除法、位权拆解与按权展开，可切换目标进制。
     </p>
   </ToolShell>

@@ -76,19 +76,19 @@ function swap() {
         ]"
       />
       <template v-if="state.mode === 'json2xml'">
-        <label class="flex items-center gap-1.5 text-[12.5px] text-ink-2">
+        <label class="flex items-center gap-1.5 text-[0.7813rem] text-ink-2">
           根元素
-          <input v-model="state.rootName" class="w-24 rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-[12.5px] outline-none focus:border-accent/50" />
+          <input v-model="state.rootName" class="w-24 rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-[0.7813rem] outline-none focus:border-accent/50" />
         </label>
-        <label class="flex items-center gap-1.5 text-[12.5px] text-ink-2">
+        <label class="flex items-center gap-1.5 text-[0.7813rem] text-ink-2">
           数组项名
-          <input v-model="state.itemName" class="w-24 rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-[12.5px] outline-none focus:border-accent/50" />
+          <input v-model="state.itemName" class="w-24 rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-[0.7813rem] outline-none focus:border-accent/50" />
         </label>
         <ToggleSwitch v-model="state.decl" label="XML 声明头" />
       </template>
-      <label class="flex items-center gap-1.5 text-[12.5px] text-ink-2">
+      <label class="flex items-center gap-1.5 text-[0.7813rem] text-ink-2">
         属性前缀
-        <input v-model="state.attrPrefix" class="w-16 rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-[12.5px] outline-none focus:border-accent/50" />
+        <input v-model="state.attrPrefix" class="w-16 rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-[0.7813rem] outline-none focus:border-accent/50" />
       </label>
     </div>
     <div class="flex flex-col gap-3 lg:flex-row lg:items-stretch">
@@ -114,7 +114,7 @@ function swap() {
         />
       </div>
     </div>
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       属性以「{{ state.attrPrefix }}」为前缀；数组展开为同名兄弟元素，混排文本归入 {{ '#text' }}；非法标签字符自动替换为 _。
     </p>
   </ToolShell>

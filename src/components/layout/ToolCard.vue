@@ -26,8 +26,8 @@ const { isFavorite, toggleFavorite } = useFavorites()
         <component :is="tool.icon" :size="19" />
       </div>
       <div class="min-w-0 flex-1">
-        <h3 class="font-display text-[15px] font-semibold tracking-tight">{{ tool.name }}</h3>
-        <p class="mt-0.5 font-mono text-[10.5px] font-medium uppercase tracking-widest" :style="{ color: category.color }">
+        <h3 class="font-display text-[0.9375rem] font-semibold tracking-tight">{{ tool.name }}</h3>
+        <p class="mt-0.5 font-mono text-[0.6875rem] font-medium uppercase tracking-widest" :style="{ color: category.color }">
           {{ category.name }}
         </p>
       </div>
@@ -40,10 +40,10 @@ const { isFavorite, toggleFavorite } = useFavorites()
         <Star :size="15" :fill="isFavorite(tool.id) ? 'currentColor' : 'none'" />
       </button>
     </div>
-    <p class="mt-3 line-clamp-2 flex-1 text-[12.5px] leading-relaxed text-ink-2">
+    <p class="mt-3 line-clamp-2 flex-1 text-[0.7813rem] leading-relaxed text-ink-2">
       {{ tool.description }}
     </p>
-    <div class="mt-3 flex items-center gap-1 text-[12px] font-medium text-accent-ink opacity-0 transition-all duration-200 group-hover:opacity-100">
+    <div class="mt-3 flex items-center gap-1 text-[0.75rem] font-medium text-accent-ink opacity-0 transition-all duration-200 group-hover:opacity-100">
       打开工具
       <ArrowUpRight :size="13" class="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
     </div>

@@ -178,7 +178,7 @@ function genSecret(target: 'aes' | 'hmac') {
     <!-- Mode Switcher -->
     <div class="mb-4 flex flex-wrap items-center gap-3">
       <SegmentedControl v-model="state.tab" :options="TABS" />
-      <span class="inline-flex items-center gap-1.5 rounded-full border border-teal/25 bg-teal-soft px-3 py-1 font-mono text-[11px] font-medium text-teal">
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-teal/25 bg-teal-soft px-3 py-1 font-mono text-[0.6875rem] font-medium text-teal">
         <ShieldCheck :size="13" />
         纯本地 Web Crypto · 密钥不落盘
       </span>
@@ -192,7 +192,7 @@ function genSecret(target: 'aes' | 'hmac') {
           <SegmentedControl v-model="state.encoding" :options="ENCODINGS" />
 
           <button
-            class="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-accent-fill px-4 py-1.5 text-[12.5px] font-semibold text-white shadow-card transition-all hover:brightness-110 active:scale-95 disabled:opacity-40"
+            class="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-accent-fill px-4 py-1.5 text-[0.7813rem] font-semibold text-white shadow-card transition-all hover:brightness-110 active:scale-95 disabled:opacity-40"
             :disabled="busy || !aesInput.trim() || !aesPassphrase"
             @click="runAes"
           >
@@ -204,7 +204,7 @@ function genSecret(target: 'aes' | 'hmac') {
 
         <div class="mt-3.5 grid grid-cols-1 gap-3 lg:grid-cols-12">
           <div class="lg:col-span-7">
-            <label class="mb-1.5 block font-mono text-[11px] uppercase tracking-widest text-ink-3">
+            <label class="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">
               口令 / 密钥（PBKDF2-SHA256 100,000 次派生 256-bit 密钥）
             </label>
             <div class="flex items-center gap-1.5">
@@ -212,7 +212,7 @@ function genSecret(target: 'aes' | 'hmac') {
                 <input
                   v-model="aesPassphrase"
                   :type="showPass ? 'text' : 'password'"
-                  class="w-full rounded-lg border border-line bg-surface-2 py-2 pl-3 pr-9 font-mono text-[13px] outline-none transition-colors focus:border-rose/50 focus:bg-surface"
+                  class="w-full rounded-lg border border-line bg-surface-2 py-2 pl-3 pr-9 font-mono text-[0.8125rem] outline-none transition-colors focus:border-rose/50 focus:bg-surface"
                   placeholder="输入加密或解密口令…"
                   @keydown.enter="runAes"
                 />
@@ -227,7 +227,7 @@ function genSecret(target: 'aes' | 'hmac') {
               </div>
               <button
                 type="button"
-                class="inline-flex shrink-0 items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-2 text-[12px] font-medium text-ink-2 transition-colors hover:border-rose/40 hover:text-rose"
+                class="inline-flex shrink-0 items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-2 text-[0.75rem] font-medium text-ink-2 transition-colors hover:border-rose/40 hover:text-rose"
                 title="生成随机高强度口令"
                 @click="genSecret('aes')"
               >
@@ -238,12 +238,12 @@ function genSecret(target: 'aes' | 'hmac') {
           </div>
 
           <div class="lg:col-span-5">
-            <label class="mb-1.5 block font-mono text-[11px] uppercase tracking-widest text-ink-3">
+            <label class="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">
               AAD 附加认证数据（可选）
             </label>
             <input
               v-model="aesAad"
-              class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 font-mono text-[13px] outline-none transition-colors placeholder:text-ink-3 focus:border-rose/50 focus:bg-surface"
+              class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 font-mono text-[0.8125rem] outline-none transition-colors placeholder:text-ink-3 focus:border-rose/50 focus:bg-surface"
               placeholder="留空则不使用；加解密需保持一致"
               @keydown.enter="runAes"
             />
@@ -275,7 +275,7 @@ function genSecret(target: 'aes' | 'hmac') {
         </div>
       </div>
 
-      <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+      <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
         每次加密均随机生成 16B Salt 与 12B IV，封装格式为 <code class="text-ink-2">v1(1B) + salt(16B) + iv(12B) + ciphertext + tag(16B)</code>；AES-GCM 自带完整性校验，密文被篡改或口令错误会立即拒绝解密。
       </p>
     </template>
@@ -291,7 +291,7 @@ function genSecret(target: 'aes' | 'hmac') {
               <input
                 v-model="hmacSecret"
                 :type="showHmacSecret ? 'text' : 'password'"
-                class="w-full rounded-lg border border-line bg-surface-2 py-2 pl-9 pr-9 font-mono text-[13px] outline-none transition-colors focus:border-rose/50 focus:bg-surface"
+                class="w-full rounded-lg border border-line bg-surface-2 py-2 pl-9 pr-9 font-mono text-[0.8125rem] outline-none transition-colors focus:border-rose/50 focus:bg-surface"
                 placeholder="输入 HMAC Secret Key…"
               />
               <button
@@ -305,7 +305,7 @@ function genSecret(target: 'aes' | 'hmac') {
             </div>
             <button
               type="button"
-              class="inline-flex shrink-0 items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-2 text-[12px] font-medium text-ink-2 transition-colors hover:border-rose/40 hover:text-rose"
+              class="inline-flex shrink-0 items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-2 text-[0.75rem] font-medium text-ink-2 transition-colors hover:border-rose/40 hover:text-rose"
               @click="genSecret('hmac')"
             >
               <Shuffle :size="13" />
@@ -331,36 +331,36 @@ function genSecret(target: 'aes' | 'hmac') {
           @click="copyText(c.value, c.key, c.label)"
         >
           <div class="mb-1 flex items-center gap-2">
-            <span class="font-mono text-[10.5px] font-semibold uppercase tracking-widest text-rose">
+            <span class="font-mono text-[0.6875rem] font-semibold uppercase tracking-widest text-rose">
               HMAC-{{ state.hmacAlgo }} · {{ c.label }}
             </span>
             <Check v-if="copied === c.key" :size="13" class="ml-auto text-teal" />
             <Copy v-else :size="13" class="ml-auto text-ink-3 opacity-0 transition-opacity group-hover:opacity-100" />
           </div>
-          <p class="break-all font-mono text-[12.5px] text-ink">{{ c.value }}</p>
+          <p class="break-all font-mono text-[0.7813rem] text-ink">{{ c.value }}</p>
         </button>
       </div>
 
       <!-- Webhook Signature Verifier -->
       <section class="mt-4 rounded-xl border border-line bg-surface p-4 shadow-card">
         <div class="mb-2 flex flex-wrap items-center gap-2">
-          <span class="font-display text-[13px] font-semibold">签名核验（支持自动去除 sha256= 前缀）</span>
+          <span class="font-display text-[0.8125rem] font-semibold">签名核验（支持自动去除 sha256= 前缀）</span>
           <span
             v-if="verifyState === 'match'"
-            class="ml-auto inline-flex items-center gap-1 rounded-full border border-teal/30 bg-teal-soft px-2.5 py-0.5 font-mono text-[11px] font-semibold text-teal"
+            class="ml-auto inline-flex items-center gap-1 rounded-full border border-teal/30 bg-teal-soft px-2.5 py-0.5 font-mono text-[0.6875rem] font-semibold text-teal"
           >
             <CheckCircle2 :size="13" /> 签名一致
           </span>
           <span
             v-else-if="verifyState === 'mismatch'"
-            class="ml-auto inline-flex items-center gap-1 rounded-full border border-rose/30 bg-rose-soft px-2.5 py-0.5 font-mono text-[11px] font-semibold text-rose"
+            class="ml-auto inline-flex items-center gap-1 rounded-full border border-rose/30 bg-rose-soft px-2.5 py-0.5 font-mono text-[0.6875rem] font-semibold text-rose"
           >
             <XCircle :size="13" /> 签名不匹配
           </span>
         </div>
         <input
           v-model="hmacExpected"
-          class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 font-mono text-[12.5px] outline-none transition-colors placeholder:text-ink-3 focus:border-rose/50 focus:bg-surface"
+          class="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 font-mono text-[0.7813rem] outline-none transition-colors placeholder:text-ink-3 focus:border-rose/50 focus:bg-surface"
           placeholder="粘贴待比对的签名，例如 sha256=a1b2c3... 或 Base64 签名"
         />
       </section>

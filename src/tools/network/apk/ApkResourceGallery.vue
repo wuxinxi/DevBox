@@ -289,7 +289,7 @@ const SUB_TABS = computed(() => {
       <SegmentedControl v-model="subTab" :options="SUB_TABS" />
 
       <button
-        class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[12px] font-medium text-ink-2 transition-colors hover:text-ink"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[0.75rem] font-medium text-ink-2 transition-colors hover:text-ink"
         title="切换透明棋盘格底色（方便查看白色图标）"
         @click="bgDark = !bgDark"
       >
@@ -299,7 +299,7 @@ const SUB_TABS = computed(() => {
       </button>
 
       <div v-if="subTab === 'drawables'" class="flex items-center gap-1.5">
-        <span class="font-mono text-[11px] text-ink-3">矢量着色</span>
+        <span class="font-mono text-[0.6875rem] text-ink-3">矢量着色</span>
         <button
           v-for="c in TINT_SWATCHES"
           :key="c"
@@ -313,7 +313,7 @@ const SUB_TABS = computed(() => {
 
       <button
         v-if="subTab === 'images'"
-        class="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-blue/35 bg-blue-soft px-3 py-1.5 text-[12px] font-semibold text-blue transition-all hover:border-blue hover:bg-blue hover:text-white disabled:opacity-40"
+        class="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-blue/35 bg-blue-soft px-3 py-1.5 text-[0.75rem] font-semibold text-blue transition-all hover:border-blue hover:bg-blue hover:text-white disabled:opacity-40"
         :disabled="!filteredImages.length"
         @click="exportFilteredImagesZip"
       >
@@ -323,7 +323,7 @@ const SUB_TABS = computed(() => {
 
       <button
         v-else-if="subTab === 'drawables'"
-        class="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-blue/35 bg-blue-soft px-3 py-1.5 text-[12px] font-semibold text-blue transition-all hover:border-blue hover:bg-blue hover:text-white disabled:opacity-40"
+        class="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-blue/35 bg-blue-soft px-3 py-1.5 text-[0.75rem] font-semibold text-blue transition-all hover:border-blue hover:bg-blue hover:text-white disabled:opacity-40"
         :disabled="!filteredDrawables.length"
         @click="exportFilteredDrawablesZip"
       >
@@ -344,7 +344,7 @@ const SUB_TABS = computed(() => {
             ...(imageCounts.other > 0 ? [{ id: 'other', label: `其他/混淆 (${imageCounts.other})` }] : []),
           ]"
           :key="g.id"
-          class="rounded-lg border px-2.5 py-1 font-mono text-[11.5px] transition-all"
+          class="rounded-lg border px-2.5 py-1 font-mono text-[0.7188rem] transition-all"
           :class="
             imageGroup === g.id
               ? 'border-blue/40 bg-blue-soft font-semibold text-blue'
@@ -359,7 +359,7 @@ const SUB_TABS = computed(() => {
           <Search :size="14" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" />
           <input
             v-model="imageQuery"
-            class="w-full rounded-lg border border-line bg-surface py-1.5 pl-8 pr-3 font-mono text-[12px] outline-none focus:border-blue/50"
+            class="w-full rounded-lg border border-line bg-surface py-1.5 pl-8 pr-3 font-mono text-[0.75rem] outline-none focus:border-blue/50"
             placeholder="搜索图标/图片名，如 ic_launcher…"
           />
         </div>
@@ -377,8 +377,8 @@ const SUB_TABS = computed(() => {
           <img :src="selectedImageUrl" :alt="selectedImage.name" class="max-h-full max-w-full object-contain" />
         </div>
         <div class="min-w-0 flex-1 space-y-1">
-          <p class="break-all font-mono text-[13px] font-semibold text-ink">{{ selectedImage.name }}</p>
-          <p class="font-mono text-[11.5px] text-ink-3">
+          <p class="break-all font-mono text-[0.8125rem] font-semibold text-ink">{{ selectedImage.name }}</p>
+          <p class="font-mono text-[0.7188rem] text-ink-3">
             原始 {{ formatSize(selectedImage.uncompressedSize) }} · 压缩 {{ formatSize(selectedImage.compressedSize) }}
             <span v-if="selectedImage.name.endsWith('.9.png')" class="ml-2 rounded bg-amber-soft px-1.5 py-0.5 text-amber">
               9-Patch
@@ -386,14 +386,14 @@ const SUB_TABS = computed(() => {
           </p>
           <div class="flex flex-wrap gap-2 pt-2">
             <button
-              class="inline-flex items-center gap-1.5 rounded-lg bg-accent-fill px-3 py-1.5 text-[12px] font-semibold text-white hover:brightness-110"
+              class="inline-flex items-center gap-1.5 rounded-lg bg-accent-fill px-3 py-1.5 text-[0.75rem] font-semibold text-white hover:brightness-110"
               @click="downloadSingle(selectedImage)"
             >
               <Download :size="13" />
               提取原图
             </button>
             <button
-              class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-[12px] font-medium text-ink-2 hover:border-blue/40 hover:text-blue"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-[0.75rem] font-medium text-ink-2 hover:border-blue/40 hover:text-blue"
               @click="copyImageBase64(selectedImage)"
             >
               <Check v-if="copied === 'img-b64'" :size="13" class="text-teal" />
@@ -405,7 +405,7 @@ const SUB_TABS = computed(() => {
       </section>
 
       <!-- Image Grid -->
-      <div v-if="!pagedImages.length" class="rounded-xl border border-dashed border-line-2 py-12 text-center text-[13px] text-ink-3">
+      <div v-if="!pagedImages.length" class="rounded-xl border border-dashed border-line-2 py-12 text-center text-[0.8125rem] text-ink-3">
         <ImageIcon :size="24" class="mx-auto mb-2 opacity-50" />
         没有找到匹配的图片资源
       </div>
@@ -431,20 +431,20 @@ const SUB_TABS = computed(() => {
             />
             <span
               v-if="entry.name.endsWith('.9.png')"
-              class="absolute right-1 top-1 rounded bg-black/55 px-1 font-mono text-[9px] text-white"
+              class="absolute right-1 top-1 rounded bg-black/55 px-1 font-mono text-[0.6875rem] text-white"
             >
               .9
             </span>
           </div>
           <div class="border-t border-line px-2 py-1.5">
-            <p class="truncate font-mono text-[10.5px] font-medium text-ink">{{ baseName(entry.name) }}</p>
-            <p class="font-mono text-[9.5px] text-ink-3">{{ formatSize(entry.compressedSize) }}</p>
+            <p class="truncate font-mono text-[0.6875rem] font-medium text-ink">{{ baseName(entry.name) }}</p>
+            <p class="font-mono text-[0.6875rem] text-ink-3">{{ formatSize(entry.compressedSize) }}</p>
           </div>
         </button>
       </div>
 
       <!-- Pagination -->
-      <div v-if="imageTotalPages > 1" class="flex items-center justify-center gap-3 pt-1 font-mono text-[12px]">
+      <div v-if="imageTotalPages > 1" class="flex items-center justify-center gap-3 pt-1 font-mono text-[0.75rem]">
         <button
           class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-ink-2 disabled:opacity-40"
           :disabled="imagePage <= 1"
@@ -466,7 +466,7 @@ const SUB_TABS = computed(() => {
     <!-- DRAWABLE XML GALLERY -->
     <template v-else-if="subTab === 'drawables'">
       <div class="flex flex-wrap items-center gap-2">
-        <span class="inline-flex items-center gap-1.5 font-mono text-[11.5px] text-ink-3">
+        <span class="inline-flex items-center gap-1.5 font-mono text-[0.7188rem] text-ink-3">
           <Sparkles :size="13" class="text-accent" />
           自动反编译二进制 Drawable XML，支持 &lt;vector&gt; 矢量渲染与 &lt;shape&gt; 样式预览
         </span>
@@ -474,13 +474,13 @@ const SUB_TABS = computed(() => {
           <Search :size="14" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" />
           <input
             v-model="drawableQuery"
-            class="w-full rounded-lg border border-line bg-surface py-1.5 pl-8 pr-3 font-mono text-[12px] outline-none focus:border-blue/50"
+            class="w-full rounded-lg border border-line bg-surface py-1.5 pl-8 pr-3 font-mono text-[0.75rem] outline-none focus:border-blue/50"
             placeholder="搜索 Drawable XML，如 ic_ / bg_…"
           />
         </div>
       </div>
 
-      <div v-if="!drawablePreviews.length" class="rounded-xl border border-dashed border-line-2 py-12 text-center text-[13px] text-ink-3">
+      <div v-if="!drawablePreviews.length" class="rounded-xl border border-dashed border-line-2 py-12 text-center text-[0.8125rem] text-ink-3">
         <FileCode2 :size="24" class="mx-auto mb-2 opacity-50" />
         没有找到匹配的 Drawable XML 资源
       </div>
@@ -513,12 +513,12 @@ const SUB_TABS = computed(() => {
                 />
                 <span
                   v-else
-                  class="rounded-md border border-line bg-surface/90 px-2 py-0.5 font-mono text-[10.5px] text-ink-2"
+                  class="rounded-md border border-line bg-surface/90 px-2 py-0.5 font-mono text-[0.6875rem] text-ink-2"
                 >
                   &lt;{{ item.preview.rootTag }}&gt;
                 </span>
                 <span
-                  class="absolute right-1.5 top-1 rounded px-1 font-mono text-[9px] font-semibold uppercase"
+                  class="absolute right-1.5 top-1 rounded px-1 font-mono text-[0.6875rem] font-semibold uppercase"
                   :class="
                     item.preview.kind === 'vector'
                       ? 'bg-teal-soft text-teal'
@@ -531,12 +531,12 @@ const SUB_TABS = computed(() => {
                 </span>
               </div>
               <div class="border-t border-line px-2.5 py-1.5">
-                <p class="truncate font-mono text-[10.5px] font-medium text-ink">{{ baseName(item.entry.name) }}</p>
+                <p class="truncate font-mono text-[0.6875rem] font-medium text-ink">{{ baseName(item.entry.name) }}</p>
               </div>
             </button>
           </div>
 
-          <div v-if="drawableTotalPages > 1" class="flex items-center justify-center gap-3 font-mono text-[12px]">
+          <div v-if="drawableTotalPages > 1" class="flex items-center justify-center gap-3 font-mono text-[0.75rem]">
             <button
               class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-ink-2 disabled:opacity-40"
               :disabled="drawablePage <= 1"
@@ -561,26 +561,26 @@ const SUB_TABS = computed(() => {
           class="flex flex-col overflow-hidden rounded-xl border border-line bg-surface p-4 shadow-card lg:col-span-6"
         >
           <div class="mb-3 flex flex-wrap items-center gap-2 border-b border-line pb-2.5">
-            <span class="min-w-0 flex-1 break-all font-mono text-[12.5px] font-semibold text-ink">
+            <span class="min-w-0 flex-1 break-all font-mono text-[0.7813rem] font-semibold text-ink">
               {{ selectedDrawable.entry.name }}
             </span>
             <button
               v-if="selectedDrawable.preview.svg"
-              class="inline-flex items-center gap-1 rounded-lg bg-accent-fill px-2.5 py-1 text-[11.5px] font-semibold text-white hover:brightness-110"
+              class="inline-flex items-center gap-1 rounded-lg bg-accent-fill px-2.5 py-1 text-[0.7188rem] font-semibold text-white hover:brightness-110"
               @click="downloadTextFile(selectedDrawable.preview.svg!, baseName(selectedDrawable.entry.name).replace(/\.xml$/i, '.svg'), 'image/svg+xml;charset=utf-8')"
             >
               <Download :size="12" />
               导出 SVG
             </button>
             <button
-              class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[11.5px] font-medium text-ink-2 hover:border-blue/40 hover:text-blue"
+              class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[0.7188rem] font-medium text-ink-2 hover:border-blue/40 hover:text-blue"
               @click="downloadTextFile(selectedDrawable.preview.xml, baseName(selectedDrawable.entry.name), 'application/xml;charset=utf-8')"
             >
               <Download :size="12" />
               导出 XML
             </button>
             <button
-              class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[11.5px] font-medium text-ink-2 hover:border-blue/40 hover:text-blue"
+              class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[0.7188rem] font-medium text-ink-2 hover:border-blue/40 hover:text-blue"
               @click="copyText(selectedDrawable.preview.xml, 'drawable-xml', 'XML 源码')"
             >
               <Check v-if="copied === 'drawable-xml'" :size="12" class="text-teal" />
@@ -607,7 +607,7 @@ const SUB_TABS = computed(() => {
             />
           </div>
 
-          <pre class="max-h-80 flex-1 overflow-auto rounded-lg border border-line bg-bg-deep p-3.5 font-mono text-[11.5px] leading-relaxed text-ink">{{ selectedDrawable.preview.xml }}</pre>
+          <pre class="max-h-80 flex-1 overflow-auto rounded-lg border border-line bg-bg-deep p-3.5 font-mono text-[0.7188rem] leading-relaxed text-ink">{{ selectedDrawable.preview.xml }}</pre>
         </section>
       </div>
     </template>
@@ -615,27 +615,27 @@ const SUB_TABS = computed(() => {
     <!-- ARSC STRINGS & COLORS TABLE -->
     <template v-else>
       <div class="flex flex-wrap items-center gap-3">
-        <span class="font-mono text-[11.5px] text-ink-3">
+        <span class="font-mono text-[0.7188rem] text-ink-3">
           来自 <code class="text-ink-2">resources.arsc</code>：{{ report.resTable?.colors.length ?? 0 }} 个颜色 · {{ report.resTable?.strings.length ?? 0 }} 条字符串
         </span>
         <div class="relative ml-auto w-full sm:w-72">
           <Search :size="14" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" />
           <input
             v-model="arscQuery"
-            class="w-full rounded-lg border border-line bg-surface py-1.5 pl-8 pr-3 font-mono text-[12px] outline-none focus:border-blue/50"
+            class="w-full rounded-lg border border-line bg-surface py-1.5 pl-8 pr-3 font-mono text-[0.75rem] outline-none focus:border-blue/50"
             placeholder="搜索资源名、色值或文案…"
           />
         </div>
       </div>
 
-      <div v-if="!report.resTable" class="rounded-xl border border-dashed border-line-2 py-12 text-center text-[13px] text-ink-3">
+      <div v-if="!report.resTable" class="rounded-xl border border-dashed border-line-2 py-12 text-center text-[0.8125rem] text-ink-3">
         未在 APK 中解析到 resources.arsc 资源表
       </div>
 
       <div v-else class="space-y-4">
         <!-- Colors Swatches -->
         <section v-if="filteredArscColors.length" class="rounded-xl border border-line bg-surface p-4 shadow-card">
-          <p class="mb-3 font-display text-[13px] font-semibold">
+          <p class="mb-3 font-display text-[0.8125rem] font-semibold">
             颜色资源 Colors ({{ filteredArscColors.length }} / {{ report.resTable.colors.length }})
           </p>
           <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
@@ -648,8 +648,8 @@ const SUB_TABS = computed(() => {
             >
               <span class="h-6 w-6 shrink-0 rounded-md border border-black/15" :style="{ background: c.hex }" />
               <div class="min-w-0 flex-1 font-mono">
-                <p class="truncate text-[10.5px] font-semibold text-ink">{{ c.name }}</p>
-                <p class="text-[10px] text-ink-3">{{ copied === `arsc-c-${c.id}` ? '已复制 ✓' : c.hex }}</p>
+                <p class="truncate text-[0.6875rem] font-semibold text-ink">{{ c.name }}</p>
+                <p class="text-[0.6875rem] text-ink-3">{{ copied === `arsc-c-${c.id}` ? '已复制 ✓' : c.hex }}</p>
               </div>
             </button>
           </div>
@@ -657,13 +657,13 @@ const SUB_TABS = computed(() => {
 
         <!-- Strings Table -->
         <section class="rounded-xl border border-line bg-surface p-4 shadow-card">
-          <p class="mb-3 font-display text-[13px] font-semibold">
+          <p class="mb-3 font-display text-[0.8125rem] font-semibold">
             字符串资源 Strings ({{ filteredArscStrings.length }} / {{ report.resTable.strings.length }})
           </p>
-          <div v-if="!filteredArscStrings.length" class="py-6 text-center text-[12.5px] text-ink-3">无匹配字符串</div>
+          <div v-if="!filteredArscStrings.length" class="py-6 text-center text-[0.7813rem] text-ink-3">无匹配字符串</div>
           <div v-else class="max-h-96 overflow-auto rounded-lg border border-line">
-            <table class="w-full border-collapse text-left font-mono text-[12px]">
-              <thead class="sticky top-0 bg-surface-2 text-[10.5px] uppercase text-ink-3">
+            <table class="w-full border-collapse text-left font-mono text-[0.75rem]">
+              <thead class="sticky top-0 bg-surface-2 text-[0.6875rem] uppercase text-ink-3">
                 <tr>
                   <th class="w-1/3 border-b border-line px-3 py-2">Key</th>
                   <th class="border-b border-line px-3 py-2">Value（点击复制）</th>

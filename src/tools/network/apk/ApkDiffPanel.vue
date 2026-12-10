@@ -185,10 +185,10 @@ const visibleFileDeltas = computed(() => {
         <Loader2 v-if="loading" :size="22" class="animate-spin" />
         <GitCompare v-else :size="22" />
       </div>
-      <h3 class="font-display text-[16px] font-bold">
+      <h3 class="font-display text-[1rem] font-bold">
         {{ loading ? '正在解析对比 APK…' : '拖入第二个 APK 进行版本体积对比' }}
       </h3>
-      <p class="mt-1.5 max-w-md text-[12.5px] leading-relaxed text-ink-2">
+      <p class="mt-1.5 max-w-md text-[0.7813rem] leading-relaxed text-ink-2">
         当前已载入基准包 <code class="font-mono text-ink">{{ baseReport.fileName }}</code>（{{ formatSize(baseReport.fileSize) }}）。
         再拖入一个新版本 APK，即可离线对比体积净增减、变大文件排行与权限变更。
       </p>
@@ -197,7 +197,7 @@ const visibleFileDeltas = computed(() => {
     <!-- Comparison Report -->
     <template v-else>
       <section class="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface p-4 shadow-card">
-        <div class="flex flex-wrap items-center gap-2 font-mono text-[12.5px]">
+        <div class="flex flex-wrap items-center gap-2 font-mono text-[0.7813rem]">
           <span class="rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-ink-2">
             基准 A：{{ diff.a.fileName }} ({{ diff.a.manifest.versionName || formatSize(diff.a.fileSize) }})
           </span>
@@ -208,7 +208,7 @@ const visibleFileDeltas = computed(() => {
         </div>
 
         <button
-          class="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-[12px] font-medium text-ink-2 hover:border-blue/40 hover:text-blue"
+          class="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-[0.75rem] font-medium text-ink-2 hover:border-blue/40 hover:text-blue"
           @click="fileInputRef?.click()"
         >
           <Upload :size="13" />
@@ -219,55 +219,55 @@ const visibleFileDeltas = computed(() => {
       <!-- Delta Metric Cards -->
       <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div class="rounded-xl border border-line bg-surface p-3.5 shadow-card">
-          <p class="font-mono text-[10.5px] uppercase tracking-widest text-ink-3">总体积净变化</p>
+          <p class="font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">总体积净变化</p>
           <p
-            class="mt-1 font-mono text-[18px] font-bold"
+            class="mt-1 font-mono text-[1.125rem] font-bold"
             :class="diff.sizeDelta > 0 ? 'text-rose' : diff.sizeDelta < 0 ? 'text-teal' : 'text-ink'"
           >
             {{ formatDelta(diff.sizeDelta) }}
           </p>
-          <p class="font-mono text-[11px] text-ink-3">{{ formatSize(diff.a.fileSize) }} → {{ formatSize(diff.b.fileSize) }}</p>
+          <p class="font-mono text-[0.6875rem] text-ink-3">{{ formatSize(diff.a.fileSize) }} → {{ formatSize(diff.b.fileSize) }}</p>
         </div>
 
         <div class="rounded-xl border border-line bg-surface p-3.5 shadow-card">
-          <p class="font-mono text-[10.5px] uppercase tracking-widest text-ink-3">DEX 方法数变化</p>
+          <p class="font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">DEX 方法数变化</p>
           <p
-            class="mt-1 font-mono text-[18px] font-bold"
+            class="mt-1 font-mono text-[1.125rem] font-bold"
             :class="diff.methodDelta > 0 ? 'text-amber' : diff.methodDelta < 0 ? 'text-teal' : 'text-ink'"
           >
             {{ diff.methodDelta >= 0 ? `+${diff.methodDelta.toLocaleString()}` : diff.methodDelta.toLocaleString() }}
           </p>
-          <p class="font-mono text-[11px] text-ink-3">{{ diff.aMethods.toLocaleString() }} → {{ diff.bMethods.toLocaleString() }}</p>
+          <p class="font-mono text-[0.6875rem] text-ink-3">{{ diff.aMethods.toLocaleString() }} → {{ diff.bMethods.toLocaleString() }}</p>
         </div>
 
         <div class="rounded-xl border border-line bg-surface p-3.5 shadow-card">
-          <p class="font-mono text-[10.5px] uppercase tracking-widest text-ink-3">权限变更</p>
-          <p class="mt-1 font-mono text-[16px] font-bold">
+          <p class="font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">权限变更</p>
+          <p class="mt-1 font-mono text-[1rem] font-bold">
             <span class="text-rose">+{{ diff.addedPerms.length }}</span>
             <span class="mx-1.5 text-ink-3">/</span>
             <span class="text-teal">-{{ diff.removedPerms.length }}</span>
           </p>
-          <p class="font-mono text-[11px] text-ink-3">
+          <p class="font-mono text-[0.6875rem] text-ink-3">
             {{ diff.a.manifest.permissions.length }} → {{ diff.b.manifest.permissions.length }} 项
           </p>
         </div>
 
         <div class="rounded-xl border border-line bg-surface p-3.5 shadow-card">
-          <p class="font-mono text-[10.5px] uppercase tracking-widest text-ink-3">targetSdk 变化</p>
-          <p class="mt-1 font-mono text-[18px] font-bold text-ink">
+          <p class="font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">targetSdk 变化</p>
+          <p class="mt-1 font-mono text-[1.125rem] font-bold text-ink">
             {{ diff.a.manifest.targetSdk || '?' }} → {{ diff.b.manifest.targetSdk || '?' }}
           </p>
-          <p class="font-mono text-[11px] text-ink-3">minSdk: {{ diff.a.manifest.minSdk || '?' }} → {{ diff.b.manifest.minSdk || '?' }}</p>
+          <p class="font-mono text-[0.6875rem] text-ink-3">minSdk: {{ diff.a.manifest.minSdk || '?' }} → {{ diff.b.manifest.minSdk || '?' }}</p>
         </div>
       </div>
 
       <!-- Category Diff & Permissions Diff -->
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <section class="rounded-xl border border-line bg-surface p-4 shadow-card lg:col-span-7">
-          <p class="mb-3 font-display text-[13.5px] font-semibold">分类体积净变化</p>
+          <p class="mb-3 font-display text-[0.8438rem] font-semibold">分类体积净变化</p>
           <div class="overflow-x-auto rounded-lg border border-line">
-            <table class="w-full border-collapse text-left font-mono text-[12px]">
-              <thead class="bg-surface-2 text-[10.5px] uppercase text-ink-3">
+            <table class="w-full border-collapse text-left font-mono text-[0.75rem]">
+              <thead class="bg-surface-2 text-[0.6875rem] uppercase text-ink-3">
                 <tr>
                   <th class="border-b border-line px-3 py-2">分类</th>
                   <th class="border-b border-line px-3 py-2 text-right">基准 A</th>
@@ -293,11 +293,11 @@ const visibleFileDeltas = computed(() => {
         </section>
 
         <section class="rounded-xl border border-line bg-surface p-4 shadow-card lg:col-span-5">
-          <p class="mb-3 font-display text-[13.5px] font-semibold">权限增减明细</p>
-          <div v-if="!diff.addedPerms.length && !diff.removedPerms.length" class="py-8 text-center text-[12.5px] text-ink-3">
+          <p class="mb-3 font-display text-[0.8438rem] font-semibold">权限增减明细</p>
+          <div v-if="!diff.addedPerms.length && !diff.removedPerms.length" class="py-8 text-center text-[0.7813rem] text-ink-3">
             两个版本声明的权限完全一致
           </div>
-          <div v-else class="max-h-56 space-y-1.5 overflow-auto pr-1 font-mono text-[11.5px]">
+          <div v-else class="max-h-56 space-y-1.5 overflow-auto pr-1 font-mono text-[0.7188rem]">
             <div
               v-for="p in diff.addedPerms"
               :key="'add-' + p"
@@ -321,19 +321,19 @@ const visibleFileDeltas = computed(() => {
       <!-- File-Level Diff Top 60 -->
       <section class="rounded-xl border border-line bg-surface p-4 shadow-card">
         <div class="mb-3 flex flex-wrap items-center gap-3">
-          <span class="font-display text-[13.5px] font-semibold">
+          <span class="font-display text-[0.8438rem] font-semibold">
             文件体积变化排行（共 {{ diff.fileDeltas.length }} 处差异）
           </span>
           <div class="ml-auto">
             <SegmentedControl v-model="filterMode" :options="FILTER_OPTS" />
           </div>
         </div>
-        <div v-if="!visibleFileDeltas.length" class="py-8 text-center text-[12.5px] text-ink-3">
+        <div v-if="!visibleFileDeltas.length" class="py-8 text-center text-[0.7813rem] text-ink-3">
           当前筛选条件下无差异文件
         </div>
         <div v-else class="max-h-80 overflow-auto rounded-lg border border-line">
-          <table class="w-full border-collapse text-left font-mono text-[12px]">
-            <thead class="sticky top-0 bg-surface-2 text-[10.5px] uppercase text-ink-3">
+          <table class="w-full border-collapse text-left font-mono text-[0.75rem]">
+            <thead class="sticky top-0 bg-surface-2 text-[0.6875rem] uppercase text-ink-3">
               <tr>
                 <th class="border-b border-line px-3 py-2">路径</th>
                 <th class="border-b border-line px-3 py-2 text-right">基准 A</th>
@@ -345,7 +345,7 @@ const visibleFileDeltas = computed(() => {
               <tr v-for="f in visibleFileDeltas" :key="f.name" class="border-b border-line/60 last:border-0">
                 <td class="break-all px-3 py-1.5 text-ink">
                   <span
-                    class="mr-1.5 inline-block rounded px-1 py-0.5 text-[9.5px] font-bold uppercase"
+                    class="mr-1.5 inline-block rounded px-1 py-0.5 text-[0.6875rem] font-bold uppercase"
                     :class="
                       f.kind === 'added'
                         ? 'bg-rose-soft text-rose'

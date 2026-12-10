@@ -125,9 +125,9 @@ function downloadOut() {
     <!-- Top Controls -->
     <div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2.5">
       <div class="flex items-center gap-2">
-        <span class="font-mono text-[11px] uppercase tracking-widest text-ink-3">源</span>
+        <span class="font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">源</span>
         <SegmentedControl v-model="state.from" :options="FORMAT_OPTS" />
-        <span class="font-mono text-[12px] text-ink-3">→</span>
+        <span class="font-mono text-[0.75rem] text-ink-3">→</span>
         <SegmentedControl v-model="state.to" :options="FORMAT_OPTS" />
       </div>
 
@@ -141,29 +141,29 @@ function downloadOut() {
       <ToggleSwitch v-if="state.to === 'env'" v-model="state.envExportPrefix" label="export 前缀" />
 
       <div class="ml-auto flex flex-wrap items-center gap-1.5">
-        <span class="hidden items-center gap-1 font-mono text-[11px] uppercase tracking-widest text-ink-3 sm:inline-flex">
+        <span class="hidden items-center gap-1 font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3 sm:inline-flex">
           <Sparkles :size="12" /> 示例
         </span>
         <button
-          class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[12px] font-medium text-ink-2 transition-all hover:border-violet/40 hover:text-violet"
+          class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.75rem] font-medium text-ink-2 transition-all hover:border-violet/40 hover:text-violet"
           @click="loadSample('yaml', SAMPLE_YAML)"
         >
           Docker YAML
         </button>
         <button
-          class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[12px] font-medium text-ink-2 transition-all hover:border-violet/40 hover:text-violet"
+          class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.75rem] font-medium text-ink-2 transition-all hover:border-violet/40 hover:text-violet"
           @click="loadSample('json', SAMPLE_JSON)"
         >
           JSON 配置
         </button>
         <button
-          class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[12px] font-medium text-ink-2 transition-all hover:border-violet/40 hover:text-violet"
+          class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.75rem] font-medium text-ink-2 transition-all hover:border-violet/40 hover:text-violet"
           @click="loadSample('env', SAMPLE_ENV)"
         >
           .env
         </button>
         <button
-          class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1 text-[12px] font-medium text-ink-2 transition-all hover:border-accent/40 hover:text-accent-ink disabled:opacity-40"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.75rem] font-medium text-ink-2 transition-all hover:border-accent/40 hover:text-accent-ink disabled:opacity-40"
           :disabled="!result.output"
           @click="downloadOut"
         >
@@ -206,7 +206,7 @@ function downloadOut() {
       </div>
     </div>
 
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       支持 JSON、YAML 与 .env 三向互转；开启「双下划线嵌套 (__)」可将 <code class="text-ink-2">DATABASE__HOST</code> 自动还原为嵌套对象，导出 .env 时自动处理引号与转义。
     </p>
   </ToolShell>

@@ -43,7 +43,7 @@ function swap() {
       <Transition name="fade-slide">
         <span
           v-if="result.removed > 0"
-          class="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft px-3 py-1 font-mono text-[11.5px] font-medium text-accent-ink"
+          class="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft px-3 py-1 font-mono text-[0.7188rem] font-medium text-accent-ink"
         >
           <Scissors :size="13" />
           移除 {{ result.removed }} 字符
@@ -64,7 +64,7 @@ function swap() {
         <IOPanel :model-value="result.text" label="输出" readonly accent placeholder="结果实时生成…" />
       </div>
     </div>
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       按「删除换行 → 合并连续空白 → 删除所有空白 → 去首尾」顺序处理，含全角空格（U+3000）与制表符。
     </p>
   </ToolShell>

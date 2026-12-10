@@ -260,21 +260,21 @@ function onDropFile(e: DragEvent) {
           @change="onFileChange"
         />
         <button
-          class="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-[12.5px] font-medium text-white shadow-sm hover:opacity-90"
+          class="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-[0.7813rem] font-medium text-white shadow-sm hover:opacity-90"
           @click="mode === 'gfxinfo' ? gfxFileInputRef?.click() : anrFileInputRef?.click()"
         >
           <Upload :size="14" />
           导入日志文件
         </button>
         <button
-          class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-[12.5px] font-medium text-ink-2 hover:border-accent/40 hover:text-accent-ink"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-[0.7813rem] font-medium text-ink-2 hover:border-accent/40 hover:text-accent-ink"
           @click="loadSample"
         >
           <Sparkles :size="13" />
           加载示例数据
         </button>
         <button
-          class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-[12px] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-[0.75rem] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
           @click="showAdbHelp = !showAdbHelp"
         >
           <Code2 :size="13" />
@@ -284,7 +284,7 @@ function onDropFile(e: DragEvent) {
         </button>
         <button
           v-if="(mode === 'gfxinfo' && gfxRawText) || (mode === 'anr' && anrRawText)"
-          class="inline-flex items-center gap-1 rounded-xl border border-line bg-surface px-2.5 py-2 text-[12px] text-ink-3 hover:border-rose/40 hover:text-rose"
+          class="inline-flex items-center gap-1 rounded-xl border border-line bg-surface px-2.5 py-2 text-[0.75rem] text-ink-3 hover:border-rose/40 hover:text-rose"
           @click="clearCurrent"
         >
           <Trash2 :size="13" />
@@ -298,11 +298,11 @@ function onDropFile(e: DragEvent) {
       class="mb-4 rounded-2xl border border-line bg-surface p-4 shadow-card"
     >
       <div class="mb-2 flex items-center justify-between">
-        <span class="font-mono text-[12px] font-semibold text-ink">
+        <span class="font-mono text-[0.75rem] font-semibold text-ink">
           {{ mode === 'gfxinfo' ? '采集逐帧 framestats 命令' : '采集 ANR / 线程堆栈命令' }}
         </span>
         <button
-          class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[11.5px] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
+          class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[0.7188rem] text-ink-2 hover:border-accent/40 hover:text-accent-ink"
           @click="copyText(mode === 'gfxinfo' ? ADB_GFXINFO_COMMANDS : ADB_ANR_COMMANDS, 'adb')"
         >
           <Check v-if="copiedKey === 'adb'" :size="12" class="text-teal" />
@@ -310,7 +310,7 @@ function onDropFile(e: DragEvent) {
           {{ copiedKey === 'adb' ? '已复制命令' : '复制命令' }}
         </button>
       </div>
-      <pre class="overflow-x-auto rounded-xl border border-line bg-surface-2 p-3 font-mono text-[12px] leading-relaxed text-ink">{{
+      <pre class="overflow-x-auto rounded-xl border border-line bg-surface-2 p-3 font-mono text-[0.75rem] leading-relaxed text-ink">{{
         mode === 'gfxinfo' ? ADB_GFXINFO_COMMANDS : ADB_ANR_COMMANDS
       }}</pre>
     </section>
@@ -330,17 +330,17 @@ function onDropFile(e: DragEvent) {
           <span class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent-ink">
             <Gauge :size="24" />
           </span>
-          <h2 class="font-display text-[16px] font-bold text-ink">
+          <h2 class="font-display text-[1rem] font-bold text-ink">
             拖入或粘贴 <code class="font-mono">dumpsys gfxinfo &lt;pkg&gt; framestats</code> 输出
           </h2>
-          <p class="mt-1.5 text-[12.5px] text-ink-3">
+          <p class="mt-1.5 text-[0.7813rem] text-ink-3">
             自动拆解每帧 Vsync 延迟 / Input / 主线程 Layout+Draw / Sync 上传 / GPU 渲染 6 阶段耗时
           </p>
         </div>
         <textarea
           v-model="gfxRawText"
           rows="5"
-          class="mt-4 w-full resize-y rounded-xl border border-line bg-surface-2 p-3 font-mono text-[12px] text-ink outline-none placeholder:text-ink-3 focus:border-accent/50"
+          class="mt-4 w-full resize-y rounded-xl border border-line bg-surface-2 p-3 font-mono text-[0.75rem] text-ink outline-none placeholder:text-ink-3 focus:border-accent/50"
           placeholder="在此粘贴 dumpsys gfxinfo <pkg> framestats 原始输出，或点击上方「加载示例数据」…"
         />
       </section>
@@ -356,13 +356,13 @@ function onDropFile(e: DragEvent) {
                   :size="16"
                   :class="gfxAnalysis.stats.jankyRate > 10 ? 'text-rose' : gfxAnalysis.stats.jankyRate > 3 ? 'text-amber' : 'text-teal'"
                 />
-                <h3 class="font-display text-[14px] font-bold text-ink">卡顿根因诊断</h3>
+                <h3 class="font-display text-[0.875rem] font-bold text-ink">卡顿根因诊断</h3>
               </div>
-              <p class="mt-1 text-[13px] leading-relaxed text-ink-2">{{ gfxAnalysis.stats.diagnosis }}</p>
+              <p class="mt-1 text-[0.8125rem] leading-relaxed text-ink-2">{{ gfxAnalysis.stats.diagnosis }}</p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-              <div class="flex rounded-lg border border-line bg-surface-2 p-0.5 font-mono text-[11.5px]">
+              <div class="flex rounded-lg border border-line bg-surface-2 p-0.5 font-mono text-[0.7188rem]">
                 <button
                   v-for="fps in ([60, 90, 120] as const)"
                   :key="fps"
@@ -384,7 +384,7 @@ function onDropFile(e: DragEvent) {
         <!-- 4 KPI Cards -->
         <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <div class="rounded-2xl border border-line bg-surface p-4 shadow-card">
-            <div class="text-[12px] text-ink-3">掉帧率 (&gt;{{ budgetMs }}ms)</div>
+            <div class="text-[0.75rem] text-ink-3">掉帧率 (&gt;{{ budgetMs }}ms)</div>
             <div class="mt-1.5 flex items-baseline gap-1.5">
               <span
                 class="font-display text-3xl font-bold"
@@ -399,7 +399,7 @@ function onDropFile(e: DragEvent) {
                 {{ gfxAnalysis.stats.jankyRate }}%
               </span>
             </div>
-            <p class="mt-1 font-mono text-[11px] text-ink-3">
+            <p class="mt-1 font-mono text-[0.6875rem] text-ink-3">
               {{ gfxAnalysis.stats.jankyCount }} / {{ gfxAnalysis.stats.totalFrames }} 帧
               <span v-if="gfxAnalysis.stats.frozenCount" class="text-rose">
                 · 冻帧 {{ gfxAnalysis.stats.frozenCount }}
@@ -408,8 +408,8 @@ function onDropFile(e: DragEvent) {
           </div>
 
           <div class="rounded-2xl border border-line bg-surface p-4 shadow-card">
-            <div class="text-[12px] text-ink-3">P50 / P90 / P99</div>
-            <div class="mt-2 font-mono text-[16px] font-bold text-ink">
+            <div class="text-[0.75rem] text-ink-3">P50 / P90 / P99</div>
+            <div class="mt-2 font-mono text-[1rem] font-bold text-ink">
               {{ gfxAnalysis.stats.p50 }} <span class="text-ink-3">/</span>
               <span :class="gfxAnalysis.stats.p90 > budgetMs ? 'text-amber' : 'text-teal'">
                 {{ gfxAnalysis.stats.p90 }}
@@ -418,30 +418,30 @@ function onDropFile(e: DragEvent) {
               <span :class="gfxAnalysis.stats.p99 > budgetMs * 2 ? 'text-rose' : 'text-ink'">
                 {{ gfxAnalysis.stats.p99 }}
               </span>
-              <span class="ml-0.5 text-[11px] font-normal text-ink-3">ms</span>
+              <span class="ml-0.5 text-[0.6875rem] font-normal text-ink-3">ms</span>
             </div>
-            <p class="mt-1 font-mono text-[11px] text-ink-3">均值 {{ gfxAnalysis.stats.avgMs }} ms</p>
+            <p class="mt-1 font-mono text-[0.6875rem] text-ink-3">均值 {{ gfxAnalysis.stats.avgMs }} ms</p>
           </div>
 
           <div class="rounded-2xl border border-line bg-surface p-4 shadow-card">
-            <div class="text-[12px] text-ink-3">最慢单帧 (Max)</div>
+            <div class="text-[0.75rem] text-ink-3">最慢单帧 (Max)</div>
             <div
               class="mt-1.5 font-display text-3xl font-bold"
               :class="gfxAnalysis.stats.maxMs > budgetMs * 2 ? 'text-rose' : 'text-ink'"
             >
-              {{ gfxAnalysis.stats.maxMs }}<span class="ml-1 font-mono text-[13px] font-normal text-ink-3">ms</span>
+              {{ gfxAnalysis.stats.maxMs }}<span class="ml-1 font-mono text-[0.8125rem] font-normal text-ink-3">ms</span>
             </div>
-            <p class="mt-1 font-mono text-[11px] text-ink-3">
+            <p class="mt-1 font-mono text-[0.6875rem] text-ink-3">
               严重掉帧(&gt;{{ (budgetMs * 2).toFixed(1) }}ms)：{{ gfxAnalysis.stats.severeJankCount }} 帧
             </p>
           </div>
 
           <div class="rounded-2xl border border-line bg-surface p-4 shadow-card">
-            <div class="text-[12px] text-ink-3">首要卡顿瓶颈</div>
-            <div class="mt-2 truncate font-display text-[15px] font-bold text-ink">
+            <div class="text-[0.75rem] text-ink-3">首要卡顿瓶颈</div>
+            <div class="mt-2 truncate font-display text-[0.9375rem] font-bold text-ink">
               {{ gfxAnalysis.stats.primaryBottleneckLabel }}
             </div>
-            <p v-if="gfxAnalysis.stats.bottleneckBreakdown[0]" class="mt-1 font-mono text-[11px] text-ink-3">
+            <p v-if="gfxAnalysis.stats.bottleneckBreakdown[0]" class="mt-1 font-mono text-[0.6875rem] text-ink-3">
               占掉帧总数 {{ gfxAnalysis.stats.bottleneckBreakdown[0].pct }}%
             </p>
           </div>
@@ -451,13 +451,13 @@ function onDropFile(e: DragEvent) {
         <section v-if="gfxAnalysis.frames.length" class="rounded-2xl border border-line bg-surface p-5 shadow-card">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-3">
-              <h3 class="font-display text-[14px] font-bold text-ink">
+              <h3 class="font-display text-[0.875rem] font-bold text-ink">
                 逐帧渲染阶段耗时瀑布图（点击任意柱查看明细）
               </h3>
               <ToggleSwitch v-model="onlyJankyFrames" label="仅看掉帧" />
             </div>
             <!-- Legend -->
-            <div class="flex flex-wrap items-center gap-2.5 text-[11px] text-ink-2">
+            <div class="flex flex-wrap items-center gap-2.5 text-[0.6875rem] text-ink-2">
               <span v-for="st in stageOrder" :key="st" class="inline-flex items-center gap-1">
                 <span class="h-2.5 w-2.5 rounded-sm" :style="{ background: STAGE_META[st].color }" />
                 {{ STAGE_META[st].label.split(' ')[0] }}
@@ -538,9 +538,9 @@ function onDropFile(e: DragEvent) {
           >
             <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="font-mono text-[13px] font-bold text-ink">帧 #{{ selectedFrame.index }}</span>
+                <span class="font-mono text-[0.8125rem] font-bold text-ink">帧 #{{ selectedFrame.index }}</span>
                 <span
-                  class="rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold"
+                  class="rounded-full px-2 py-0.5 font-mono text-[0.6875rem] font-semibold"
                   :class="
                     selectedFrame.totalMs > budgetMs
                       ? 'bg-rose/15 text-rose'
@@ -549,11 +549,11 @@ function onDropFile(e: DragEvent) {
                 >
                   总耗时 {{ selectedFrame.totalMs }} ms
                 </span>
-                <span class="font-mono text-[11.5px] text-ink-2">
+                <span class="font-mono text-[0.7188rem] text-ink-2">
                   瓶颈：{{ selectedFrame.bottleneckLabel }}
                 </span>
               </div>
-              <span class="font-mono text-[11px] text-ink-3">
+              <span class="font-mono text-[0.6875rem] text-ink-3">
                 预算 {{ budgetMs }} ms（{{ targetFps }} FPS）
               </span>
             </div>
@@ -571,11 +571,11 @@ function onDropFile(e: DragEvent) {
                 class="rounded-lg border bg-surface p-2.5"
                 :class="selectedFrame.bottleneck === item.st ? 'border-accent/50' : 'border-line'"
               >
-                <div class="flex items-center gap-1.5 text-[11px] text-ink-3">
+                <div class="flex items-center gap-1.5 text-[0.6875rem] text-ink-3">
                   <span class="h-2 w-2 rounded-full" :style="{ background: STAGE_META[item.st].color }" />
                   <span class="truncate">{{ STAGE_META[item.st].label.split(' ')[0] }}</span>
                 </div>
-                <div class="mt-1 font-mono text-[14px] font-bold text-ink">{{ item.ms }} ms</div>
+                <div class="mt-1 font-mono text-[0.875rem] font-bold text-ink">{{ item.ms }} ms</div>
               </div>
             </div>
           </div>
@@ -584,13 +584,13 @@ function onDropFile(e: DragEvent) {
         <!-- Bottleneck Attribution + Top 10 Slowest Frames -->
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
           <section class="rounded-2xl border border-line bg-surface p-5 shadow-card lg:col-span-5">
-            <h3 class="mb-3 font-display text-[14px] font-bold">掉帧根因阶段归因</h3>
-            <div v-if="!gfxAnalysis.stats.bottleneckBreakdown.length" class="py-6 text-center text-[13px] text-teal">
+            <h3 class="mb-3 font-display text-[0.875rem] font-bold">掉帧根因阶段归因</h3>
+            <div v-if="!gfxAnalysis.stats.bottleneckBreakdown.length" class="py-6 text-center text-[0.8125rem] text-teal">
               没有超出 {{ budgetMs }}ms 的掉帧
             </div>
             <div v-else class="space-y-3">
               <div v-for="b in gfxAnalysis.stats.bottleneckBreakdown" :key="b.stage">
-                <div class="mb-1 flex items-center justify-between text-[12px]">
+                <div class="mb-1 flex items-center justify-between text-[0.75rem]">
                   <span class="font-medium text-ink">{{ b.label }}</span>
                   <span class="font-mono text-ink-3">{{ b.count }} 帧 ({{ b.pct }}%)</span>
                 </div>
@@ -605,15 +605,15 @@ function onDropFile(e: DragEvent) {
           </section>
 
           <section class="rounded-2xl border border-line bg-surface p-5 shadow-card lg:col-span-7">
-            <h3 class="mb-3 font-display text-[14px] font-bold">Top 10 最慢帧排行</h3>
-            <div v-if="!topSlowFrames.length" class="py-6 text-center text-[13px] text-ink-3">
+            <h3 class="mb-3 font-display text-[0.875rem] font-bold">Top 10 最慢帧排行</h3>
+            <div v-if="!topSlowFrames.length" class="py-6 text-center text-[0.8125rem] text-ink-3">
               未解析到逐帧 PROFILEDATA 数据
             </div>
             <div v-else class="space-y-1.5">
               <button
                 v-for="f in topSlowFrames"
                 :key="f.index"
-                class="flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left font-mono text-[12px] transition-colors"
+                class="flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left font-mono text-[0.75rem] transition-colors"
                 :class="
                   selectedFrame?.index === f.index
                     ? 'border-accent/50 bg-accent-soft/40'
@@ -630,7 +630,7 @@ function onDropFile(e: DragEvent) {
                     {{ f.totalMs }} ms
                   </span>
                 </div>
-                <span class="truncate text-[11.5px] text-ink-2">{{ f.bottleneckLabel }}</span>
+                <span class="truncate text-[0.7188rem] text-ink-2">{{ f.bottleneckLabel }}</span>
               </button>
             </div>
           </section>
@@ -652,17 +652,17 @@ function onDropFile(e: DragEvent) {
           <span class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose/10 text-rose">
             <Cpu :size="24" />
           </span>
-          <h2 class="font-display text-[16px] font-bold text-ink">
+          <h2 class="font-display text-[1rem] font-bold text-ink">
             拖入或粘贴 ANR <code class="font-mono">traces.txt</code> / 主线程卡顿堆栈
           </h2>
-          <p class="mt-1.5 text-[12.5px] text-ink-3">
+          <p class="mt-1.5 text-[0.7813rem] text-ink-3">
             自动识别主线程卡死类型、追踪 <code class="font-mono">waiting to lock → held by thread</code> 锁竞争与死锁链、高亮业务包名堆栈
           </p>
         </div>
         <textarea
           v-model="anrRawText"
           rows="6"
-          class="mt-4 w-full resize-y rounded-xl border border-line bg-surface-2 p-3 font-mono text-[12px] text-ink outline-none placeholder:text-ink-3 focus:border-accent/50"
+          class="mt-4 w-full resize-y rounded-xl border border-line bg-surface-2 p-3 font-mono text-[0.75rem] text-ink outline-none placeholder:text-ink-3 focus:border-accent/50"
           placeholder="在此粘贴 /data/anr/traces.txt 或 kill -3 抓取的线程堆栈，或点击上方「加载示例数据」…"
         />
       </section>
@@ -691,18 +691,18 @@ function onDropFile(e: DragEvent) {
                       : 'text-teal'
                 "
               />
-              <h3 class="font-display text-[14.5px] font-bold text-ink">
+              <h3 class="font-display text-[0.9063rem] font-bold text-ink">
                 {{ anrAnalysis.mainDiagnosis.category }}
               </h3>
             </div>
-            <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] text-ink-3">
+            <div class="flex flex-wrap items-center gap-2 font-mono text-[0.6875rem] text-ink-3">
               <span v-if="anrAnalysis.processName">{{ anrAnalysis.processName }}</span>
               <span v-if="anrAnalysis.pid">PID {{ anrAnalysis.pid }}</span>
               <span v-if="anrAnalysis.timestamp">{{ anrAnalysis.timestamp }}</span>
             </div>
           </div>
-          <p class="mt-2 text-[13px] font-medium text-ink">{{ anrAnalysis.mainDiagnosis.summary }}</p>
-          <p class="mt-1 text-[12.5px] leading-relaxed text-ink-2">
+          <p class="mt-2 text-[0.8125rem] font-medium text-ink">{{ anrAnalysis.mainDiagnosis.summary }}</p>
+          <p class="mt-1 text-[0.7813rem] leading-relaxed text-ink-2">
             <strong>排查建议：</strong>{{ anrAnalysis.mainDiagnosis.advice }}
           </p>
         </section>
@@ -714,19 +714,19 @@ function onDropFile(e: DragEvent) {
         >
           <div class="mb-3 flex items-center gap-2">
             <Lock :size="15" class="text-rose" />
-            <h3 class="font-display text-[14px] font-bold text-ink">
+            <h3 class="font-display text-[0.875rem] font-bold text-ink">
               {{ anrAnalysis.lockChain.isDeadlock ? '检测到循环死锁链！' : '锁等待链追踪' }}
             </h3>
           </div>
-          <div class="flex flex-wrap items-center gap-2 font-mono text-[12px]">
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[0.75rem]">
             <template v-for="(node, idx) in anrAnalysis.lockChain.nodes" :key="`${node.tid}-${idx}`">
               <div class="rounded-xl border border-line bg-surface-2 px-3 py-1.5">
                 <span class="font-bold text-ink">{{ node.name }}</span>
-                <span class="ml-1 text-[11px] text-ink-3">(tid={{ node.tid }} · {{ node.state }})</span>
+                <span class="ml-1 text-[0.6875rem] text-ink-3">(tid={{ node.tid }} · {{ node.state }})</span>
               </div>
               <div
                 v-if="node.waitingAddress"
-                class="inline-flex items-center gap-1 text-[11px] text-rose"
+                class="inline-flex items-center gap-1 text-[0.6875rem] text-rose"
               >
                 <ArrowRight :size="13" />
                 <span>等待 &lt;{{ node.waitingAddress }}&gt;</span>
@@ -748,7 +748,7 @@ function onDropFile(e: DragEvent) {
                 { id: 'Waiting', label: `Waiting (${anrAnalysis.stateCounts.Waiting + anrAnalysis.stateCounts.TimedWaiting})` },
               ]"
               :key="st.id"
-              class="rounded-lg border px-2.5 py-1 text-[12px] font-medium transition-colors"
+              class="rounded-lg border px-2.5 py-1 text-[0.75rem] font-medium transition-colors"
               :class="
                 threadStateFilter === st.id
                   ? 'border-accent/40 bg-accent-soft text-accent-ink'
@@ -763,14 +763,14 @@ function onDropFile(e: DragEvent) {
           <div class="flex flex-wrap items-center gap-2">
             <input
               v-model="businessPkg"
-              class="w-48 rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 font-mono text-[12px] text-ink outline-none focus:border-accent/50"
+              class="w-48 rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 font-mono text-[0.75rem] text-ink outline-none focus:border-accent/50"
               placeholder="高亮业务包名 (如 com.app)"
             />
             <div class="relative w-48">
               <Search :size="13" class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-3" />
               <input
                 v-model="threadQuery"
-                class="w-full rounded-lg border border-line bg-surface-2 py-1.5 pl-7 pr-6 text-[12px] text-ink outline-none focus:border-accent/50"
+                class="w-full rounded-lg border border-line bg-surface-2 py-1.5 pl-7 pr-6 text-[0.75rem] text-ink outline-none focus:border-accent/50"
                 placeholder="搜线程名或方法…"
               />
               <button
@@ -804,34 +804,34 @@ function onDropFile(e: DragEvent) {
               <div class="flex flex-wrap items-center gap-2">
                 <ChevronUp v-if="expandedThreads[t.tid]" :size="14" class="text-ink-3" />
                 <ChevronDown v-else :size="14" class="text-ink-3" />
-                <span class="font-mono text-[13px] font-bold text-ink">"{{ t.name }}"</span>
+                <span class="font-mono text-[0.8125rem] font-bold text-ink">"{{ t.name }}"</span>
                 <span
-                  class="rounded-full border px-2 py-0.5 font-mono text-[10.5px] font-semibold"
+                  class="rounded-full border px-2 py-0.5 font-mono text-[0.6875rem] font-semibold"
                   :class="threadStateBadge(t.state)"
                 >
                   {{ t.state }}
                 </span>
                 <span
                   v-if="t.isMain"
-                  class="rounded-full bg-accent-soft px-2 py-0.5 font-mono text-[10px] font-semibold text-accent-ink"
+                  class="rounded-full bg-accent-soft px-2 py-0.5 font-mono text-[0.6875rem] font-semibold text-accent-ink"
                 >
                   主线程
                 </span>
                 <span
                   v-if="anrAnalysis.lockChain?.blockerThread?.tid === t.tid"
-                  class="rounded-full bg-rose/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-rose"
+                  class="rounded-full bg-rose/15 px-2 py-0.5 font-mono text-[0.6875rem] font-semibold text-rose"
                 >
                   持锁阻塞元凶
                 </span>
               </div>
-              <span class="font-mono text-[11px] text-ink-3">
+              <span class="font-mono text-[0.6875rem] text-ink-3">
                 tid={{ t.tid }}<template v-if="t.sysTid"> · sysTid={{ t.sysTid }}</template> · {{ t.frames.length }} 帧
               </span>
             </button>
 
             <div
               v-if="expandedThreads[t.tid]"
-              class="border-t border-line/70 bg-surface-2/40 px-4 py-3 font-mono text-[11.5px] leading-relaxed"
+              class="border-t border-line/70 bg-surface-2/40 px-4 py-3 font-mono text-[0.7188rem] leading-relaxed"
             >
               <div v-if="!t.frames.length" class="text-ink-3">无 Java / Native 调用栈帧</div>
               <div

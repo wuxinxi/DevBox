@@ -308,7 +308,7 @@ onBeforeUnmount(() => {
     <div class="mb-3.5 flex flex-wrap items-center justify-between gap-2.5">
       <SegmentedControl v-model="prefs.tab" :options="MAIN_TABS" />
 
-      <span class="inline-flex items-center gap-1.5 rounded-full border border-teal/25 bg-teal-soft px-3 py-1 font-mono text-[11px] font-medium text-teal">
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-teal/25 bg-teal-soft px-3 py-1 font-mono text-[0.6875rem] font-medium text-teal">
         <Lock :size="11" />
         纯本地直连 · Key 仅存内存不落盘
       </span>
@@ -337,7 +337,7 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <label class="inline-flex items-center gap-1.5 font-mono text-[11px] text-ink-3">
+          <label class="inline-flex items-center gap-1.5 font-mono text-[0.6875rem] text-ink-3">
             帧间隔
             <input
               v-model.number="prefs.simDelayMs"
@@ -353,7 +353,7 @@ onBeforeUnmount(() => {
           <button
             v-if="simRunning"
             type="button"
-            class="inline-flex items-center gap-1 rounded-lg border border-danger/35 bg-danger-soft px-3 py-1.5 text-[12px] font-semibold text-danger"
+            class="inline-flex items-center gap-1 rounded-lg border border-danger/35 bg-danger-soft px-3 py-1.5 text-[0.75rem] font-semibold text-danger"
             @click="stopSimulation"
           >
             <Square :size="12" />
@@ -362,7 +362,7 @@ onBeforeUnmount(() => {
           <button
             v-else
             type="button"
-            class="inline-flex items-center gap-1 rounded-lg bg-violet px-3 py-1.5 text-[12px] font-semibold text-white shadow-xs hover:opacity-90"
+            class="inline-flex items-center gap-1 rounded-lg bg-violet px-3 py-1.5 text-[0.75rem] font-semibold text-white shadow-xs hover:opacity-90"
             @click="startSimulation"
           >
             <RotateCcw v-if="simRawOutput" :size="12" />
@@ -371,14 +371,14 @@ onBeforeUnmount(() => {
           </button>
           <button
             type="button"
-            class="rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-[12px] text-ink-2 hover:text-ink"
+            class="rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-[0.75rem] text-ink-2 hover:text-ink"
             @click="loadFullSimInstant"
           >
             瞬间展开
           </button>
           <button
             type="button"
-            class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-[12px] text-ink-2 hover:border-violet/40 hover:text-violet"
+            class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-[0.75rem] text-ink-2 hover:border-violet/40 hover:text-violet"
             title="复制当前协议与场景的完整模拟 SSE 流文本"
             @click="copyFullSimulatedSse"
           >
@@ -408,7 +408,7 @@ onBeforeUnmount(() => {
         v-if="!callFormOpen"
         class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3.5 py-2.5 shadow-card"
       >
-        <div class="flex flex-wrap items-center gap-2 font-mono text-[12px]">
+        <div class="flex flex-wrap items-center gap-2 font-mono text-[0.75rem]">
           <span class="rounded bg-violet-soft px-2 py-0.5 font-semibold text-violet">
             {{ PROTOCOL_LABELS[prefs.callProtocol] }}
           </span>
@@ -420,7 +420,7 @@ onBeforeUnmount(() => {
           <button
             v-if="callLoading"
             type="button"
-            class="inline-flex items-center gap-1 rounded-lg border border-danger/35 bg-danger-soft px-3 py-1 text-[12px] font-semibold text-danger"
+            class="inline-flex items-center gap-1 rounded-lg border border-danger/35 bg-danger-soft px-3 py-1 text-[0.75rem] font-semibold text-danger"
             @click="stopCall"
           >
             <Square :size="12" />
@@ -429,7 +429,7 @@ onBeforeUnmount(() => {
           <button
             v-else
             type="button"
-            class="inline-flex items-center gap-1 rounded-lg bg-violet px-3 py-1 text-[12px] font-semibold text-white hover:opacity-90"
+            class="inline-flex items-center gap-1 rounded-lg bg-violet px-3 py-1 text-[0.75rem] font-semibold text-white hover:opacity-90"
             @click="startCall"
           >
             <RotateCcw :size="12" />
@@ -437,7 +437,7 @@ onBeforeUnmount(() => {
           </button>
           <button
             type="button"
-            class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[12px] text-ink-2 hover:text-ink"
+            class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[0.75rem] text-ink-2 hover:text-ink"
             @click="callFormOpen = true"
           >
             <Settings2 :size="12" />
@@ -450,12 +450,12 @@ onBeforeUnmount(() => {
       <section v-else class="rounded-xl border border-line bg-surface p-4 shadow-card">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="mr-1 font-mono text-[10.5px] uppercase tracking-wider text-ink-3">预设</span>
+            <span class="mr-1 font-mono text-[0.6875rem] uppercase tracking-wider text-ink-3">预设</span>
             <button
               v-for="p in PROVIDER_PRESETS"
               :key="p.id"
               type="button"
-              class="rounded-md border px-2 py-0.5 text-[11.5px] font-medium transition-colors"
+              class="rounded-md border px-2 py-0.5 text-[0.7188rem] font-medium transition-colors"
               :class="
                 prefs.endpoint === p.endpoint && prefs.callProtocol === p.protocol
                   ? 'border-violet/40 bg-violet-soft text-violet'
@@ -470,7 +470,7 @@ onBeforeUnmount(() => {
           <div class="flex items-center gap-1.5">
             <button
               type="button"
-              class="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-1 text-[11.5px] text-ink-2 hover:text-ink"
+              class="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-1 text-[0.7188rem] text-ink-2 hover:text-ink"
               @click="showRequestPreview = !showRequestPreview"
             >
               <Code2 :size="12" />
@@ -478,7 +478,7 @@ onBeforeUnmount(() => {
             </button>
             <button
               type="button"
-              class="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-1 text-[11.5px] text-ink-2 hover:text-ink"
+              class="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-1 text-[0.7188rem] text-ink-2 hover:text-ink"
               @click="copyEquivalentCurl"
             >
               <TerminalSquare :size="12" />
@@ -487,7 +487,7 @@ onBeforeUnmount(() => {
             <button
               v-if="callRawResponse"
               type="button"
-              class="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-1 text-[11.5px] text-ink-3 hover:text-ink"
+              class="inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-1 text-[0.7188rem] text-ink-3 hover:text-ink"
               @click="callFormOpen = false"
             >
               <ChevronUp :size="12" />
@@ -502,26 +502,26 @@ onBeforeUnmount(() => {
 
         <div class="grid grid-cols-1 gap-2.5 md:grid-cols-12">
           <div class="md:col-span-6">
-            <label class="mb-1 block font-mono text-[10.5px] text-ink-3">API Endpoint URL</label>
+            <label class="mb-1 block font-mono text-[0.6875rem] text-ink-3">API Endpoint URL</label>
             <input
               v-model="prefs.endpoint"
               type="text"
               spellcheck="false"
               placeholder="https://api.openai.com/v1/chat/completions"
-              class="w-full rounded-lg border border-line bg-surface-2 px-3 py-1.5 font-mono text-[12px] text-ink outline-none focus:border-violet/50 focus:bg-surface"
+              class="w-full rounded-lg border border-line bg-surface-2 px-3 py-1.5 font-mono text-[0.75rem] text-ink outline-none focus:border-violet/50 focus:bg-surface"
             />
           </div>
           <div class="md:col-span-3">
-            <label class="mb-1 block font-mono text-[10.5px] text-ink-3">Model</label>
+            <label class="mb-1 block font-mono text-[0.6875rem] text-ink-3">Model</label>
             <input
               v-model="prefs.model"
               type="text"
               spellcheck="false"
-              class="w-full rounded-lg border border-line bg-surface-2 px-3 py-1.5 font-mono text-[12px] text-ink outline-none focus:border-violet/50 focus:bg-surface"
+              class="w-full rounded-lg border border-line bg-surface-2 px-3 py-1.5 font-mono text-[0.75rem] text-ink outline-none focus:border-violet/50 focus:bg-surface"
             />
           </div>
           <div class="md:col-span-3">
-            <label class="mb-1 block font-mono text-[10.5px] text-ink-3">API Key（仅内存）</label>
+            <label class="mb-1 block font-mono text-[0.6875rem] text-ink-3">API Key（仅内存）</label>
             <div class="relative">
               <input
                 v-model="apiKey"
@@ -529,7 +529,7 @@ onBeforeUnmount(() => {
                 autocomplete="off"
                 spellcheck="false"
                 placeholder="sk-... / Ollama 可留空"
-                class="w-full rounded-lg border border-line bg-surface-2 py-1.5 pr-8 pl-3 font-mono text-[12px] text-ink outline-none focus:border-violet/50 focus:bg-surface"
+                class="w-full rounded-lg border border-line bg-surface-2 py-1.5 pr-8 pl-3 font-mono text-[0.75rem] text-ink outline-none focus:border-violet/50 focus:bg-surface"
               />
               <button
                 type="button"
@@ -545,25 +545,25 @@ onBeforeUnmount(() => {
 
         <div class="mt-2.5 grid grid-cols-1 gap-2.5 md:grid-cols-12">
           <div class="md:col-span-4">
-            <label class="mb-1 block font-mono text-[10.5px] text-ink-3">System Prompt（可选）</label>
+            <label class="mb-1 block font-mono text-[0.6875rem] text-ink-3">System Prompt（可选）</label>
             <textarea
               v-model="prefs.systemPrompt"
               rows="2"
-              class="w-full resize-y rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-[12px] text-ink outline-none focus:border-violet/50 focus:bg-surface"
+              class="w-full resize-y rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-[0.75rem] text-ink outline-none focus:border-violet/50 focus:bg-surface"
             />
           </div>
           <div class="md:col-span-8">
-            <label class="mb-1 block font-mono text-[10.5px] text-ink-3">User Prompt</label>
+            <label class="mb-1 block font-mono text-[0.6875rem] text-ink-3">User Prompt</label>
             <textarea
               v-model="prefs.userPrompt"
               rows="2"
-              class="w-full resize-y rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-[12px] text-ink outline-none focus:border-violet/50 focus:bg-surface"
+              class="w-full resize-y rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-[0.75rem] text-ink outline-none focus:border-violet/50 focus:bg-surface"
             />
           </div>
         </div>
 
         <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5">
-          <div class="flex flex-wrap items-center gap-4 text-[12px] text-ink-2">
+          <div class="flex flex-wrap items-center gap-4 text-[0.75rem] text-ink-2">
             <label class="inline-flex cursor-pointer items-center gap-1.5">
               <input v-model="prefs.stream" type="checkbox" class="accent-violet" />
               Stream 流式 (SSE)
@@ -572,7 +572,7 @@ onBeforeUnmount(() => {
               <input v-model="prefs.includeSampleTool" type="checkbox" class="accent-violet" />
               附带 get_weather 工具
             </label>
-            <label class="inline-flex items-center gap-1 font-mono text-[11px]">
+            <label class="inline-flex items-center gap-1 font-mono text-[0.6875rem]">
               max_tokens
               <input
                 v-model.number="prefs.maxTokens"
@@ -586,7 +586,7 @@ onBeforeUnmount(() => {
 
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-lg bg-violet px-4 py-1.5 text-[12.5px] font-semibold text-white shadow-xs hover:opacity-90"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-violet px-4 py-1.5 text-[0.7813rem] font-semibold text-white shadow-xs hover:opacity-90"
             @click="startCall"
           >
             <Send :size="13" />
@@ -601,7 +601,7 @@ onBeforeUnmount(() => {
 
       <div
         v-if="callError"
-        class="rounded-xl border border-danger/35 bg-danger-soft/70 px-4 py-2.5 font-mono text-[12px] text-danger"
+        class="rounded-xl border border-danger/35 bg-danger-soft/70 px-4 py-2.5 font-mono text-[0.75rem] text-danger"
       >
         {{ callError }}
       </div>
@@ -625,7 +625,7 @@ onBeforeUnmount(() => {
         <div class="flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
-            class="flex items-center gap-1.5 font-mono text-[11.5px] font-semibold text-ink-2 hover:text-ink"
+            class="flex items-center gap-1.5 font-mono text-[0.7188rem] font-semibold text-ink-2 hover:text-ink"
             @click="parseInputOpen = !parseInputOpen"
           >
             <ChevronDown v-if="parseInputOpen" :size="14" />
@@ -636,21 +636,21 @@ onBeforeUnmount(() => {
           <div class="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
-              class="rounded border border-line bg-surface-2 px-2 py-0.5 text-[11px] text-ink-2 hover:text-ink"
+              class="rounded border border-line bg-surface-2 px-2 py-0.5 text-[0.6875rem] text-ink-2 hover:text-ink"
               @click="loadParseSample('openai-chat', 'thinking')"
             >
               OpenAI 思考流
             </button>
             <button
               type="button"
-              class="rounded border border-line bg-surface-2 px-2 py-0.5 text-[11px] text-ink-2 hover:text-ink"
+              class="rounded border border-line bg-surface-2 px-2 py-0.5 text-[0.6875rem] text-ink-2 hover:text-ink"
               @click="loadParseSample('anthropic', 'tool_call')"
             >
               Anthropic 工具流
             </button>
             <button
               type="button"
-              class="rounded border border-line bg-surface-2 px-2 py-0.5 text-[11px] text-ink-2 hover:text-ink"
+              class="rounded border border-line bg-surface-2 px-2 py-0.5 text-[0.6875rem] text-ink-2 hover:text-ink"
               @click="loadParseSample('openai-responses', 'text')"
             >
               Responses 流
@@ -658,7 +658,7 @@ onBeforeUnmount(() => {
             <span class="mx-0.5 text-line-strong">|</span>
             <button
               type="button"
-              class="inline-flex items-center gap-1 rounded border border-violet/30 bg-violet-soft px-2 py-0.5 font-mono text-[11px] text-violet"
+              class="inline-flex items-center gap-1 rounded border border-violet/30 bg-violet-soft px-2 py-0.5 font-mono text-[0.6875rem] text-violet"
               @click="runConvert('openai-chat')"
             >
               <ArrowLeftRight :size="10" />
@@ -666,7 +666,7 @@ onBeforeUnmount(() => {
             </button>
             <button
               type="button"
-              class="inline-flex items-center gap-1 rounded border border-violet/30 bg-violet-soft px-2 py-0.5 font-mono text-[11px] text-violet"
+              class="inline-flex items-center gap-1 rounded border border-violet/30 bg-violet-soft px-2 py-0.5 font-mono text-[0.6875rem] text-violet"
               @click="runConvert('anthropic')"
             >
               <ArrowLeftRight :size="10" />
@@ -681,18 +681,18 @@ onBeforeUnmount(() => {
           rows="5"
           spellcheck="false"
           placeholder="粘贴 event: content_block_delta / data: {...} 流式文本，或完整 JSON 请求/响应体…"
-          class="mt-2.5 w-full resize-y rounded-lg border border-line bg-surface-2/60 p-2.5 font-mono text-[11.5px] leading-relaxed text-ink outline-none focus:border-violet/50"
+          class="mt-2.5 w-full resize-y rounded-lg border border-line bg-surface-2/60 p-2.5 font-mono text-[0.7188rem] leading-relaxed text-ink outline-none focus:border-violet/50"
         />
 
-        <p v-if="convertError" class="mt-2 font-mono text-[11.5px] text-danger">{{ convertError }}</p>
+        <p v-if="convertError" class="mt-2 font-mono text-[0.7188rem] text-danger">{{ convertError }}</p>
       </section>
 
       <section v-if="convertedOutput" class="rounded-xl border border-violet/30 bg-surface p-3 shadow-card">
         <div class="mb-2 flex items-center justify-between gap-2">
-          <span class="font-mono text-[11.5px] font-semibold text-violet">{{ convertedSummary }}</span>
+          <span class="font-mono text-[0.7188rem] font-semibold text-violet">{{ convertedSummary }}</span>
           <button
             type="button"
-            class="inline-flex items-center gap-1 rounded border border-line bg-surface-2 px-2 py-0.5 font-mono text-[11px] text-ink-2 hover:text-ink"
+            class="inline-flex items-center gap-1 rounded border border-line bg-surface-2 px-2 py-0.5 font-mono text-[0.6875rem] text-ink-2 hover:text-ink"
             @click="copyText(convertedOutput, 'conv-out', '已复制转换结果')"
           >
             <Check v-if="copied === 'conv-out'" :size="11" class="text-teal" />

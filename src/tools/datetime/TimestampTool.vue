@@ -100,26 +100,26 @@ function useNow() {
         ]"
       />
       <button
-        class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[12.5px] font-medium text-ink-2 transition-all hover:border-blue/40 hover:text-blue"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[0.7813rem] font-medium text-ink-2 transition-all hover:border-blue/40 hover:text-blue"
         @click="useNow"
       >
         <RefreshCw :size="14" />
         填入当前时间
       </button>
-      <span class="inline-flex items-center gap-1.5 rounded-full border border-blue/25 bg-blue-soft px-3 py-1 font-mono text-[11.5px] font-medium text-blue">
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-blue/25 bg-blue-soft px-3 py-1 font-mono text-[0.7188rem] font-medium text-blue">
         <Clock :size="13" />
         现在 {{ Math.floor(now / 1000) }}
       </span>
     </div>
     <div class="flex flex-col gap-3">
       <div class="rounded-xl border border-line bg-surface p-4 shadow-card">
-        <label class="mb-2 block font-mono text-[11px] uppercase tracking-widest text-ink-3">输入时间戳或日期字符串</label>
+        <label class="mb-2 block font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">输入时间戳或日期字符串</label>
         <input
           v-model="state.input"
-          class="w-full rounded-lg border border-line bg-surface-2 px-4 py-3 font-mono text-[15px] outline-none transition-colors placeholder:text-ink-3 focus:border-blue/50 focus:bg-surface"
+          class="w-full rounded-lg border border-line bg-surface-2 px-4 py-3 font-mono text-[0.9375rem] outline-none transition-colors placeholder:text-ink-3 focus:border-blue/50 focus:bg-surface"
           placeholder="例如 1700000000、1700000000000 或 2026-01-01T00:00:00Z"
         />
-        <p v-if="parsed.error" class="mt-2 text-[12.5px] text-danger">{{ parsed.error }}</p>
+        <p v-if="parsed.error" class="mt-2 text-[0.7813rem] text-danger">{{ parsed.error }}</p>
       </div>
       <div v-if="rows.length" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <div
@@ -128,7 +128,7 @@ function useNow() {
           class="group rounded-xl border border-line bg-surface p-4 shadow-card transition-colors hover:border-blue/35"
         >
           <div class="mb-1.5 flex items-center gap-2">
-            <span class="font-mono text-[11px] uppercase tracking-widest text-ink-3">{{ r.label }}</span>
+            <span class="font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">{{ r.label }}</span>
             <button
               class="ml-auto rounded-md p-1 text-ink-3 opacity-0 transition-all hover:bg-surface-2 hover:text-accent-ink group-hover:opacity-100"
               title="复制"
@@ -138,14 +138,14 @@ function useNow() {
               <Copy v-else :size="13" />
             </button>
           </div>
-          <p class="break-all font-mono text-[13.5px] font-medium text-ink">{{ r.value }}</p>
+          <p class="break-all font-mono text-[0.8438rem] font-medium text-ink">{{ r.value }}</p>
         </div>
       </div>
-      <div v-else-if="!state.input.trim()" class="rounded-xl border border-dashed border-line-2 py-12 text-center text-[13px] text-ink-3">
+      <div v-else-if="!state.input.trim()" class="rounded-xl border border-dashed border-line-2 py-12 text-center text-[0.8125rem] text-ink-3">
         输入时间戳或日期，实时换算六种表示
       </div>
     </div>
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       自动识别按数量级区分秒 / 毫秒 / 微秒 / 纳秒；也接受 ISO 8601 等日期字符串反向转时间戳。相对时间每秒刷新。
     </p>
   </ToolShell>

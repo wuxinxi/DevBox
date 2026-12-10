@@ -84,7 +84,7 @@ function download() {
       <button
         v-for="l in LANGUAGES"
         :key="l.id"
-        class="rounded-lg border px-3 py-1.5 font-mono text-[12.5px] font-medium transition-all"
+        class="rounded-lg border px-3 py-1.5 font-mono text-[0.7813rem] font-medium transition-all"
         :class="state.lang === l.id
           ? 'border-accent/45 bg-accent-soft text-accent-ink shadow-card'
           : 'border-line bg-surface text-ink-2 hover:border-line-2 hover:text-ink'"
@@ -94,11 +94,11 @@ function download() {
       </button>
     </div>
     <div class="mb-4 flex flex-wrap items-center gap-x-5 gap-y-3">
-      <label class="flex items-center gap-2 text-[13px] text-ink-2">
+      <label class="flex items-center gap-2 text-[0.8125rem] text-ink-2">
         根类型名
         <input
           v-model="state.rootName"
-          class="w-32 rounded-lg border border-line bg-surface px-3 py-1.5 font-mono text-[13px] outline-none transition-colors focus:border-accent/50"
+          class="w-32 rounded-lg border border-line bg-surface px-3 py-1.5 font-mono text-[0.8125rem] outline-none transition-colors focus:border-accent/50"
           placeholder="Root"
         />
       </label>
@@ -123,7 +123,7 @@ function download() {
       <ToggleSwitch v-if="state.lang === 'python'" v-model="state.pySnake" label="snake_case 字段" />
       <ToggleSwitch v-model="state.optionalAll" label="全部可选" />
       <button
-        class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[12.5px] font-medium text-ink-2 transition-all hover:border-accent/40 hover:text-accent-ink disabled:opacity-40"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[0.7813rem] font-medium text-ink-2 transition-all hover:border-accent/40 hover:text-accent-ink disabled:opacity-40"
         :disabled="!generated.text"
         @click="download"
       >
@@ -133,7 +133,7 @@ function download() {
       <Transition name="fade-slide">
         <span
           v-if="generated.count > 0"
-          class="inline-flex items-center gap-1.5 rounded-full border border-violet/25 bg-violet-soft px-3 py-1 font-mono text-[11.5px] font-medium text-violet"
+          class="inline-flex items-center gap-1.5 rounded-full border border-violet/25 bg-violet-soft px-3 py-1 font-mono text-[0.7188rem] font-medium text-violet"
         >
           生成 {{ generated.count }} 个类型
         </span>
@@ -166,7 +166,7 @@ function download() {
         />
       </div>
     </div>
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       嵌套对象递归生成独立类型；对象数组合并字段，缺失字段自动标记可选；整数与浮点分别映射。{{ LANG_NOTES[state.lang] }}
     </p>
   </ToolShell>

@@ -341,19 +341,19 @@ async function copyText(val: string, key: string, label?: string) {
         <Loader2 v-if="loading" :size="26" class="animate-spin" />
         <Package v-else :size="26" />
       </div>
-      <h2 class="font-display text-[17px] font-bold">
+      <h2 class="font-display text-[1.0625rem] font-bold">
         {{ loading ? '正在离线解析 APK…' : '拖入 APK 文件，或点击选择' }}
       </h2>
-      <p class="mt-1.5 max-w-md text-[13px] leading-relaxed text-ink-2">
+      <p class="mt-1.5 max-w-md text-[0.8125rem] leading-relaxed text-ink-2">
         100% 浏览器本地按需解压，绝不上传服务端。支持反编译二进制
         <code class="font-mono text-ink">AndroidManifest.xml</code>、提取签名证书 MD5/SHA-1/SHA-256、分析 DEX 方法数与包体积构成。
       </p>
-      <div class="mt-4 flex flex-wrap justify-center gap-2 font-mono text-[11px] text-ink-3">
+      <div class="mt-4 flex flex-wrap justify-center gap-2 font-mono text-[0.6875rem] text-ink-3">
         <span class="rounded-full border border-line bg-surface-2 px-3 py-1">二进制 AXML 反编译</span>
         <span class="rounded-full border border-line bg-surface-2 px-3 py-1">证书指纹提取</span>
         <span class="rounded-full border border-line bg-surface-2 px-3 py-1">DEX / ABI 体积分析</span>
       </div>
-      <p v-if="error" class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-danger-soft px-3 py-1.5 text-[12.5px] text-danger">
+      <p v-if="error" class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-danger-soft px-3 py-1.5 text-[0.7813rem] text-danger">
         <AlertTriangle :size="14" /> {{ error }}
       </p>
     </section>
@@ -372,11 +372,11 @@ async function copyText(val: string, key: string, label?: string) {
 
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
-              <span v-if="report.appName" class="font-display text-[17px] font-bold text-ink">
+              <span v-if="report.appName" class="font-display text-[1.0625rem] font-bold text-ink">
                 {{ report.appName }}
               </span>
               <button
-                class="group inline-flex items-center gap-1.5 font-mono text-[14px] font-semibold text-blue hover:underline"
+                class="group inline-flex items-center gap-1.5 font-mono text-[0.875rem] font-semibold text-blue hover:underline"
                 title="点击复制包名"
                 @click="copyText(report.manifest.packageName || report.fileName, 'pkg', '包名')"
               >
@@ -386,19 +386,19 @@ async function copyText(val: string, key: string, label?: string) {
               </button>
               <span
                 v-if="report.manifest.debuggable"
-                class="inline-flex items-center gap-1 rounded-full border border-amber/30 bg-amber-soft px-2.5 py-0.5 font-mono text-[11px] font-semibold text-amber"
+                class="inline-flex items-center gap-1 rounded-full border border-amber/30 bg-amber-soft px-2.5 py-0.5 font-mono text-[0.6875rem] font-semibold text-amber"
               >
                 <ShieldAlert :size="12" /> debuggable=true
               </span>
               <span
                 v-else
-                class="inline-flex items-center gap-1 rounded-full border border-teal/25 bg-teal-soft px-2.5 py-0.5 font-mono text-[11px] font-medium text-teal"
+                class="inline-flex items-center gap-1 rounded-full border border-teal/25 bg-teal-soft px-2.5 py-0.5 font-mono text-[0.6875rem] font-medium text-teal"
               >
                 <ShieldCheck :size="12" /> Release 模式
               </span>
             </div>
 
-            <div class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[12px] text-ink-2">
+            <div class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[0.75rem] text-ink-2">
               <span>文件：{{ report.fileName }}</span>
               <span v-if="report.manifest.versionName">
                 版本：{{ report.manifest.versionName }} ({{ report.manifest.versionCode || '—' }})
@@ -411,7 +411,7 @@ async function copyText(val: string, key: string, label?: string) {
           </div>
 
           <button
-            class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-[12.5px] font-medium text-ink-2 transition-all hover:border-blue/40 hover:text-blue"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-[0.7813rem] font-medium text-ink-2 transition-all hover:border-blue/40 hover:text-blue"
             @click="fileInputRef?.click()"
           >
             <Upload :size="14" />
@@ -430,22 +430,22 @@ async function copyText(val: string, key: string, label?: string) {
         <!-- Quick Stats Grid -->
         <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <div class="rounded-xl border border-line bg-surface p-3.5 shadow-card">
-            <p class="font-mono text-[10.5px] uppercase tracking-widest text-ink-3">DEX 文件 / 总方法数</p>
-            <p class="mt-1 font-mono text-[18px] font-bold text-ink">
-              {{ report.dexList.length }} <span class="text-[12px] font-normal text-ink-3">dex · {{ totalMethods.toLocaleString() }}</span>
+            <p class="font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">DEX 文件 / 总方法数</p>
+            <p class="mt-1 font-mono text-[1.125rem] font-bold text-ink">
+              {{ report.dexList.length }} <span class="text-[0.75rem] font-normal text-ink-3">dex · {{ totalMethods.toLocaleString() }}</span>
             </p>
           </div>
           <div class="rounded-xl border border-line bg-surface p-3.5 shadow-card">
-            <p class="font-mono text-[10.5px] uppercase tracking-widest text-ink-3">总类数 (Classes)</p>
-            <p class="mt-1 font-mono text-[18px] font-bold text-ink">{{ totalClasses.toLocaleString() }}</p>
+            <p class="font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">总类数 (Classes)</p>
+            <p class="mt-1 font-mono text-[1.125rem] font-bold text-ink">{{ totalClasses.toLocaleString() }}</p>
           </div>
           <div class="rounded-xl border border-line bg-surface p-3.5 shadow-card">
-            <p class="font-mono text-[10.5px] uppercase tracking-widest text-ink-3">声明权限数</p>
-            <p class="mt-1 font-mono text-[18px] font-bold text-ink">{{ report.manifest.permissions.length }}</p>
+            <p class="font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">声明权限数</p>
+            <p class="mt-1 font-mono text-[1.125rem] font-bold text-ink">{{ report.manifest.permissions.length }}</p>
           </div>
           <div class="rounded-xl border border-line bg-surface p-3.5 shadow-card">
-            <p class="font-mono text-[10.5px] uppercase tracking-widest text-ink-3">支持 ABI 架构</p>
-            <p class="mt-1 truncate font-mono text-[13px] font-semibold text-blue">
+            <p class="font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">支持 ABI 架构</p>
+            <p class="mt-1 truncate font-mono text-[0.8125rem] font-semibold text-blue">
               {{ report.abis.length ? report.abis.map((a) => a.name).join(', ') : '纯 Java/Kotlin (无 .so)' }}
             </p>
           </div>
@@ -455,7 +455,7 @@ async function copyText(val: string, key: string, label?: string) {
         <section v-if="report.audits.length" class="rounded-xl border border-line bg-surface p-4 shadow-card">
           <div class="mb-3 flex items-center gap-2">
             <ShieldCheck :size="15" class="text-teal" />
-            <span class="font-display text-[13.5px] font-semibold">发版体检报告</span>
+            <span class="font-display text-[0.8438rem] font-semibold">发版体检报告</span>
           </div>
           <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             <div
@@ -471,12 +471,12 @@ async function copyText(val: string, key: string, label?: string) {
               "
             >
               <p
-                class="text-[12.5px] font-semibold"
+                class="text-[0.7813rem] font-semibold"
                 :class="item.level === 'danger' ? 'text-danger' : item.level === 'warn' ? 'text-amber' : 'text-teal'"
               >
                 {{ item.title }}
               </p>
-              <p class="mt-0.5 text-[11.5px] leading-relaxed text-ink-2">{{ item.detail }}</p>
+              <p class="mt-0.5 text-[0.7188rem] leading-relaxed text-ink-2">{{ item.detail }}</p>
             </div>
           </div>
         </section>
@@ -485,22 +485,22 @@ async function copyText(val: string, key: string, label?: string) {
         <section class="rounded-xl border border-line bg-surface p-4 shadow-card">
           <div class="mb-3 flex items-center gap-2">
             <Compass :size="15" class="text-violet" />
-            <span class="font-display text-[13.5px] font-semibold">技术栈与第三方 SDK 识别 ({{ report.sdks.length }})</span>
-            <span class="ml-auto font-mono text-[11px] text-ink-3">基于 .so / assets / Manifest 特征离线识别</span>
+            <span class="font-display text-[0.8438rem] font-semibold">技术栈与第三方 SDK 识别 ({{ report.sdks.length }})</span>
+            <span class="ml-auto font-mono text-[0.6875rem] text-ink-3">基于 .so / assets / Manifest 特征离线识别</span>
           </div>
-          <div v-if="!report.sdks.length" class="py-2 text-[12.5px] text-ink-3">
+          <div v-if="!report.sdks.length" class="py-2 text-[0.7813rem] text-ink-3">
             未命中常见第三方 SDK / 跨端框架特征（纯原生精简包或深度混淆）
           </div>
           <div v-else class="flex flex-wrap gap-2">
             <div
               v-for="sdk in report.sdks"
               :key="sdk.name"
-              class="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[12px] font-medium"
+              class="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[0.75rem] font-medium"
               :class="sdkBadgeClass(sdk.category)"
               :title="`命中特征：${sdk.evidence}`"
             >
               <span class="font-semibold">{{ sdk.name }}</span>
-              <span class="font-mono text-[10px] opacity-75">· {{ sdk.category }}</span>
+              <span class="font-mono text-[0.6875rem] opacity-75">· {{ sdk.category }}</span>
             </div>
           </div>
         </section>
@@ -509,12 +509,12 @@ async function copyText(val: string, key: string, label?: string) {
         <section v-if="report.manifest.deepLinks.length" class="rounded-xl border border-line bg-surface p-4 shadow-card">
           <div class="mb-3 flex items-center gap-2">
             <Link2 :size="15" class="text-teal" />
-            <span class="font-display text-[13.5px] font-semibold">DeepLink / URL Scheme 路由 ({{ report.manifest.deepLinks.length }})</span>
-            <span class="ml-auto font-mono text-[11px] text-ink-3">支持一键复制 adb 唤起命令</span>
+            <span class="font-display text-[0.8438rem] font-semibold">DeepLink / URL Scheme 路由 ({{ report.manifest.deepLinks.length }})</span>
+            <span class="ml-auto font-mono text-[0.6875rem] text-ink-3">支持一键复制 adb 唤起命令</span>
           </div>
           <div class="max-h-56 overflow-auto rounded-lg border border-line">
-            <table class="w-full border-collapse text-left font-mono text-[12px]">
-              <thead class="sticky top-0 bg-surface-2 text-[10.5px] uppercase text-ink-3">
+            <table class="w-full border-collapse text-left font-mono text-[0.75rem]">
+              <thead class="sticky top-0 bg-surface-2 text-[0.6875rem] uppercase text-ink-3">
                 <tr>
                   <th class="border-b border-line px-3 py-2">Scheme / URI</th>
                   <th class="border-b border-line px-3 py-2">目标 Activity</th>
@@ -527,7 +527,7 @@ async function copyText(val: string, key: string, label?: string) {
                   <td class="break-all px-3 py-1.5 text-ink-2">{{ dl.activity }}</td>
                   <td class="whitespace-nowrap px-3 py-1.5 text-right">
                     <button
-                      class="rounded border border-line bg-surface-2 px-2 py-0.5 text-[11px] text-ink-2 hover:border-teal/40 hover:text-teal"
+                      class="rounded border border-line bg-surface-2 px-2 py-0.5 text-[0.6875rem] text-ink-2 hover:border-teal/40 hover:text-teal"
                       @click="copyText(adbDeepLinkCmd(dl.uri), `dl-${idx}`, 'adb 唤起命令')"
                     >
                       {{ copied === `dl-${idx}` ? '已复制 ✓' : '复制 adb' }}
@@ -543,11 +543,11 @@ async function copyText(val: string, key: string, label?: string) {
         <section v-if="report.manifest.metaData.length" class="rounded-xl border border-line bg-surface p-4 shadow-card">
           <div class="mb-3 flex items-center gap-2">
             <Tag :size="15" class="text-amber" />
-            <span class="font-display text-[13.5px] font-semibold">Application &lt;meta-data&gt; 配置 ({{ report.manifest.metaData.length }})</span>
+            <span class="font-display text-[0.8438rem] font-semibold">Application &lt;meta-data&gt; 配置 ({{ report.manifest.metaData.length }})</span>
           </div>
           <div class="max-h-56 overflow-auto rounded-lg border border-line">
-            <table class="w-full border-collapse text-left font-mono text-[12px]">
-              <thead class="sticky top-0 bg-surface-2 text-[10.5px] uppercase text-ink-3">
+            <table class="w-full border-collapse text-left font-mono text-[0.75rem]">
+              <thead class="sticky top-0 bg-surface-2 text-[0.6875rem] uppercase text-ink-3">
                 <tr>
                   <th class="w-1/2 border-b border-line px-3 py-2">Name</th>
                   <th class="border-b border-line px-3 py-2">Value（点击复制）</th>
@@ -574,8 +574,8 @@ async function copyText(val: string, key: string, label?: string) {
         <section class="rounded-xl border border-line bg-surface p-4 shadow-card">
           <div class="mb-3 flex flex-wrap items-center gap-2">
             <KeyRound :size="15" class="text-rose" />
-            <span class="font-display text-[13.5px] font-semibold">签名方案与证书指纹</span>
-            <div class="ml-auto flex items-center gap-1.5 font-mono text-[11px]">
+            <span class="font-display text-[0.8438rem] font-semibold">签名方案与证书指纹</span>
+            <div class="ml-auto flex items-center gap-1.5 font-mono text-[0.6875rem]">
               <span
                 class="rounded-full border px-2 py-0.5 font-semibold"
                 :class="report.signing.v1 ? 'border-teal/30 bg-teal-soft text-teal' : 'border-line bg-surface-2 text-ink-3'"
@@ -599,7 +599,7 @@ async function copyText(val: string, key: string, label?: string) {
 
           <div
             v-if="!report.certs.length && !report.signing.v2v3Certs.length"
-            class="py-3 text-[12.5px] text-ink-3"
+            class="py-3 text-[0.7813rem] text-ink-3"
           >
             未检测到 V1 / V2 / V3 签名证书
           </div>
@@ -624,7 +624,7 @@ async function copyText(val: string, key: string, label?: string) {
               :key="cert.id"
               class="space-y-2 rounded-lg border border-line bg-surface-2/40 p-3"
             >
-              <p class="font-mono text-[11px] font-semibold text-ink-2">{{ cert.label }}</p>
+              <p class="font-mono text-[0.6875rem] font-semibold text-ink-2">{{ cert.label }}</p>
               <div
                 v-for="row in [
                   { k: 'MD5', v: cert.md5 },
@@ -632,12 +632,12 @@ async function copyText(val: string, key: string, label?: string) {
                   { k: 'SHA-256', v: cert.sha256 },
                 ]"
                 :key="row.k"
-                class="flex flex-wrap items-center gap-2 font-mono text-[12px]"
+                class="flex flex-wrap items-center gap-2 font-mono text-[0.75rem]"
               >
                 <span class="w-16 shrink-0 font-semibold text-rose">{{ row.k }}</span>
                 <span class="min-w-0 flex-1 break-all text-ink">{{ row.v }}</span>
                 <button
-                  class="rounded-md border border-line bg-surface px-2 py-0.5 text-[11px] text-ink-2 hover:border-rose/40 hover:text-rose"
+                  class="rounded-md border border-line bg-surface px-2 py-0.5 text-[0.6875rem] text-ink-2 hover:border-rose/40 hover:text-rose"
                   @click="copyText(row.v, `${cert.id}-${row.k}`, row.k)"
                 >
                   {{ copied === `${cert.id}-${row.k}` ? '已复制 ✓' : '复制' }}
@@ -651,8 +651,8 @@ async function copyText(val: string, key: string, label?: string) {
         <section class="rounded-xl border border-line bg-surface p-4 shadow-card">
           <div class="mb-3 flex items-center gap-2">
             <HardDrive :size="15" class="text-blue" />
-            <span class="font-display text-[13.5px] font-semibold">包体积构成分析</span>
-            <span class="ml-auto font-mono text-[11px] text-ink-3">按 APK 内压缩体积占比</span>
+            <span class="font-display text-[0.8438rem] font-semibold">包体积构成分析</span>
+            <span class="ml-auto font-mono text-[0.6875rem] text-ink-3">按 APK 内压缩体积占比</span>
           </div>
 
           <!-- Stacked Bar -->
@@ -674,28 +674,28 @@ async function copyText(val: string, key: string, label?: string) {
             >
               <span class="h-3 w-3 shrink-0 rounded-full" :style="{ background: cat.color }" />
               <div class="min-w-0 flex-1">
-                <p class="text-[12.5px] font-medium text-ink">{{ cat.label }}</p>
-                <p class="font-mono text-[11px] text-ink-3">
+                <p class="text-[0.7813rem] font-medium text-ink">{{ cat.label }}</p>
+                <p class="font-mono text-[0.6875rem] text-ink-3">
                   {{ cat.count }} 文件 · 解压后 {{ formatSize(cat.uncompressed) }}
                 </p>
               </div>
               <div class="text-right font-mono">
-                <p class="text-[12.5px] font-semibold text-ink">{{ formatSize(cat.compressed) }}</p>
-                <p class="text-[10.5px] text-ink-3">{{ ((cat.compressed / totalCompressed) * 100).toFixed(1) }}%</p>
+                <p class="text-[0.7813rem] font-semibold text-ink">{{ formatSize(cat.compressed) }}</p>
+                <p class="text-[0.6875rem] text-ink-3">{{ ((cat.compressed / totalCompressed) * 100).toFixed(1) }}%</p>
               </div>
             </div>
           </div>
 
           <!-- ABI Breakdown -->
           <div v-if="report.abis.length" class="mt-4 border-t border-line pt-3.5">
-            <p class="mb-2 flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-ink-3">
+            <p class="mb-2 flex items-center gap-1.5 font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">
               <Cpu :size="13" /> Native ABI (.so) 分布
             </p>
             <div class="flex flex-wrap gap-2">
               <span
                 v-for="abi in report.abis"
                 :key="abi.name"
-                class="rounded-lg border border-blue/25 bg-blue-soft px-3 py-1 font-mono text-[12px] text-blue"
+                class="rounded-lg border border-blue/25 bg-blue-soft px-3 py-1 font-mono text-[0.75rem] text-blue"
               >
                 {{ abi.name }} · {{ formatSize(abi.size) }} ({{ abi.count }} .so)
               </span>
@@ -710,11 +710,11 @@ async function copyText(val: string, key: string, label?: string) {
       <!-- TAB 3: Decompiled AndroidManifest.xml -->
       <div v-else-if="tab === 'manifest'" class="space-y-3">
         <div class="flex items-center justify-between">
-          <span class="font-mono text-[12px] text-ink-3">
+          <span class="font-mono text-[0.75rem] text-ink-3">
             已将二进制 AXML 还原为标准可读 XML
           </span>
           <button
-            class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[12px] font-medium text-ink-2 hover:border-blue/40 hover:text-blue"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[0.75rem] font-medium text-ink-2 hover:border-blue/40 hover:text-blue"
             @click="downloadManifest"
           >
             <Download :size="14" />
@@ -738,7 +738,7 @@ async function copyText(val: string, key: string, label?: string) {
           <div class="mb-3 flex flex-wrap items-center gap-3">
             <div class="flex items-center gap-2">
               <Rocket :size="15" class="text-blue" />
-              <span class="font-display text-[13.5px] font-semibold">
+              <span class="font-display text-[0.8438rem] font-semibold">
                 Activity 完整路径清单 ({{ filteredActivities.length }} / {{ report.manifest.activities.length }})
               </span>
             </div>
@@ -747,20 +747,20 @@ async function copyText(val: string, key: string, label?: string) {
               <Search :size="14" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" />
               <input
                 v-model="activityQuery"
-                class="w-full rounded-lg border border-line bg-surface-2 py-1.5 pl-8 pr-3 font-mono text-[12px] outline-none focus:border-blue/50 focus:bg-surface"
+                class="w-full rounded-lg border border-line bg-surface-2 py-1.5 pl-8 pr-3 font-mono text-[0.75rem] outline-none focus:border-blue/50 focus:bg-surface"
                 placeholder="搜索 Activity 类名或 Scheme…"
               />
             </div>
           </div>
 
-          <div v-if="!filteredActivities.length" class="py-8 text-center text-[12.5px] text-ink-3">
+          <div v-if="!filteredActivities.length" class="py-8 text-center text-[0.7813rem] text-ink-3">
             无匹配的 Activity
           </div>
           <div v-else class="max-h-96 space-y-1.5 overflow-auto pr-1">
             <div
               v-for="(act, idx) in filteredActivities"
               :key="idx"
-              class="flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 font-mono text-[12px] transition-colors"
+              class="flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 font-mono text-[0.75rem] transition-colors"
               :class="
                 act.isLauncher
                   ? 'border-teal/35 bg-teal-soft/50'
@@ -778,32 +778,32 @@ async function copyText(val: string, key: string, label?: string) {
               <div class="flex flex-wrap items-center gap-1.5">
                 <span
                   v-if="act.isLauncher"
-                  class="rounded-full border border-teal/35 bg-teal-soft px-2 py-0.5 text-[10px] font-bold text-teal"
+                  class="rounded-full border border-teal/35 bg-teal-soft px-2 py-0.5 text-[0.6875rem] font-bold text-teal"
                 >
                   LAUNCHER 入口
                 </span>
                 <span
                   v-if="act.exported === 'true'"
-                  class="rounded-full border border-rose/30 bg-rose-soft px-2 py-0.5 text-[10px] font-semibold text-rose"
+                  class="rounded-full border border-rose/30 bg-rose-soft px-2 py-0.5 text-[0.6875rem] font-semibold text-rose"
                 >
                   exported
                 </span>
                 <span
                   v-if="act.launchMode && act.launchMode !== 'standard'"
-                  class="rounded-full border border-blue/25 bg-blue-soft px-2 py-0.5 text-[10px] text-blue"
+                  class="rounded-full border border-blue/25 bg-blue-soft px-2 py-0.5 text-[0.6875rem] text-blue"
                 >
                   {{ act.launchMode }}
                 </span>
                 <span
                   v-for="sc in act.schemes"
                   :key="sc"
-                  class="rounded-full border border-violet/25 bg-violet-soft px-2 py-0.5 text-[10px] text-violet"
+                  class="rounded-full border border-violet/25 bg-violet-soft px-2 py-0.5 text-[0.6875rem] text-violet"
                 >
                   {{ sc }}
                 </span>
                 <button
                   v-if="report.manifest.packageName"
-                  class="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2 py-0.5 text-[10.5px] text-ink-2 transition-colors hover:border-blue/40 hover:text-blue"
+                  class="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2 py-0.5 text-[0.6875rem] text-ink-2 transition-colors hover:border-blue/40 hover:text-blue"
                   title="复制 adb shell am start 调试启动命令"
                   @click="copyText(adbStartCmd(report.manifest.packageName, act.fullName), `act-adb-${idx}`, 'adb 启动命令')"
                 >
@@ -821,13 +821,13 @@ async function copyText(val: string, key: string, label?: string) {
           <section class="rounded-xl border border-line bg-surface p-4 shadow-card lg:col-span-5">
             <div class="mb-3 flex items-center gap-2">
               <ShieldAlert :size="15" class="text-amber" />
-              <span class="font-display text-[13.5px] font-semibold">权限清单 ({{ report.manifest.permissions.length }})</span>
+              <span class="font-display text-[0.8438rem] font-semibold">权限清单 ({{ report.manifest.permissions.length }})</span>
             </div>
             <div class="relative mb-3">
               <Search :size="14" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" />
               <input
                 v-model="permQuery"
-                class="w-full rounded-lg border border-line bg-surface-2 py-1.5 pl-8 pr-3 font-mono text-[12px] outline-none focus:border-blue/50 focus:bg-surface"
+                class="w-full rounded-lg border border-line bg-surface-2 py-1.5 pl-8 pr-3 font-mono text-[0.75rem] outline-none focus:border-blue/50 focus:bg-surface"
                 placeholder="筛选权限，例如 LOCATION / CAMERA…"
               />
             </div>
@@ -835,7 +835,7 @@ async function copyText(val: string, key: string, label?: string) {
               <div
                 v-for="p in filteredPermissions"
                 :key="p"
-                class="flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 font-mono text-[11.5px]"
+                class="flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 font-mono text-[0.7188rem]"
                 :class="
                   SENSITIVE_PERMS.has(p)
                     ? 'border-amber/30 bg-amber-soft/60 text-amber'
@@ -843,11 +843,11 @@ async function copyText(val: string, key: string, label?: string) {
                 "
               >
                 <span class="break-all">{{ p }}</span>
-                <span v-if="SENSITIVE_PERMS.has(p)" class="shrink-0 rounded bg-surface px-1.5 py-0.5 text-[10px] font-semibold">
+                <span v-if="SENSITIVE_PERMS.has(p)" class="shrink-0 rounded bg-surface px-1.5 py-0.5 text-[0.6875rem] font-semibold">
                   敏感
                 </span>
               </div>
-              <p v-if="!filteredPermissions.length" class="py-6 text-center text-[12.5px] text-ink-3">无匹配权限</p>
+              <p v-if="!filteredPermissions.length" class="py-6 text-center text-[0.7813rem] text-ink-3">无匹配权限</p>
             </div>
           </section>
 
@@ -855,7 +855,7 @@ async function copyText(val: string, key: string, label?: string) {
           <section class="rounded-xl border border-line bg-surface p-4 shadow-card lg:col-span-7">
             <div class="mb-3 flex items-center gap-2">
               <Layers :size="15" class="text-blue" />
-              <span class="font-display text-[13.5px] font-semibold">Service / Receiver / Provider</span>
+              <span class="font-display text-[0.8438rem] font-semibold">Service / Receiver / Provider</span>
             </div>
             <div class="max-h-96 space-y-4 overflow-auto pr-1">
               <div
@@ -866,20 +866,20 @@ async function copyText(val: string, key: string, label?: string) {
                 ]"
                 :key="group.label"
               >
-                <p class="mb-1.5 font-mono text-[11px] font-semibold uppercase tracking-widest text-ink-3">
+                <p class="mb-1.5 font-mono text-[0.6875rem] font-semibold uppercase tracking-widest text-ink-3">
                   {{ group.label }} ({{ group.items.length }})
                 </p>
-                <div v-if="!group.items.length" class="text-[12px] text-ink-3">无声明</div>
+                <div v-if="!group.items.length" class="text-[0.75rem] text-ink-3">无声明</div>
                 <div v-else class="space-y-1">
                   <div
                     v-for="(c, idx) in group.items"
                     :key="idx"
-                    class="flex items-center justify-between gap-2 rounded-lg border border-line bg-surface-2/40 px-3 py-1.5 font-mono text-[11.5px]"
+                    class="flex items-center justify-between gap-2 rounded-lg border border-line bg-surface-2/40 px-3 py-1.5 font-mono text-[0.7188rem]"
                   >
                     <span class="break-all text-ink">{{ c.fullName }}</span>
                     <span
                       v-if="c.exported === 'true'"
-                      class="shrink-0 rounded-full border border-rose/30 bg-rose-soft px-2 py-0.5 text-[10px] font-semibold text-rose"
+                      class="shrink-0 rounded-full border border-rose/30 bg-rose-soft px-2 py-0.5 text-[0.6875rem] font-semibold text-rose"
                     >
                       exported
                     </span>
@@ -898,11 +898,11 @@ async function copyText(val: string, key: string, label?: string) {
         <section class="rounded-xl border border-line bg-surface p-4 shadow-card">
           <div class="mb-3 flex items-center gap-2">
             <FileCode2 :size="15" class="text-accent-ink" />
-            <span class="font-display text-[13.5px] font-semibold">DEX 字节码统计（MultiDex）</span>
+            <span class="font-display text-[0.8438rem] font-semibold">DEX 字节码统计（MultiDex）</span>
           </div>
           <div class="overflow-x-auto rounded-lg border border-line">
-            <table class="w-full border-collapse text-left font-mono text-[12px]">
-              <thead class="bg-surface-2 text-[10.5px] uppercase text-ink-3">
+            <table class="w-full border-collapse text-left font-mono text-[0.75rem]">
+              <thead class="bg-surface-2 text-[0.6875rem] uppercase text-ink-3">
                 <tr>
                   <th class="border-b border-line px-3 py-2">DEX</th>
                   <th class="border-b border-line px-3 py-2">版本</th>
@@ -931,11 +931,11 @@ async function copyText(val: string, key: string, label?: string) {
         <section class="rounded-xl border border-line bg-surface p-4 shadow-card">
           <div class="mb-3 flex items-center gap-2">
             <FileArchive :size="15" class="text-blue" />
-            <span class="font-display text-[13.5px] font-semibold">Top 25 最大文件</span>
+            <span class="font-display text-[0.8438rem] font-semibold">Top 25 最大文件</span>
           </div>
           <div class="max-h-80 overflow-auto rounded-lg border border-line">
-            <table class="w-full border-collapse text-left font-mono text-[12px]">
-              <thead class="sticky top-0 bg-surface-2 text-[10.5px] uppercase text-ink-3">
+            <table class="w-full border-collapse text-left font-mono text-[0.75rem]">
+              <thead class="sticky top-0 bg-surface-2 text-[0.6875rem] uppercase text-ink-3">
                 <tr>
                   <th class="border-b border-line px-3 py-2">路径</th>
                   <th class="border-b border-line px-3 py-2 text-right">压缩体积</th>
@@ -967,13 +967,13 @@ async function copyText(val: string, key: string, label?: string) {
         <section class="flex flex-col rounded-xl border border-line bg-surface p-4 shadow-card lg:col-span-5">
           <div class="mb-2.5 flex items-center gap-2">
             <FolderSearch :size="15" class="text-blue" />
-            <span class="font-display text-[13.5px] font-semibold">包内文件（共 {{ report.totalEntries }} 项）</span>
+            <span class="font-display text-[0.8438rem] font-semibold">包内文件（共 {{ report.totalEntries }} 项）</span>
           </div>
           <div class="relative mb-2.5">
             <Search :size="14" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" />
             <input
               v-model="fileQuery"
-              class="w-full rounded-lg border border-line bg-surface-2 py-1.5 pl-8 pr-3 font-mono text-[12px] outline-none focus:border-blue/50 focus:bg-surface"
+              class="w-full rounded-lg border border-line bg-surface-2 py-1.5 pl-8 pr-3 font-mono text-[0.75rem] outline-none focus:border-blue/50 focus:bg-surface"
               placeholder="搜索文件名或路径（如 .xml / .so / .png）…"
             />
           </div>
@@ -981,7 +981,7 @@ async function copyText(val: string, key: string, label?: string) {
             <button
               v-for="f in filteredFiles"
               :key="f.name"
-              class="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left font-mono text-[11.5px] transition-colors"
+              class="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left font-mono text-[0.7188rem] transition-colors"
               :class="
                 previewEntry?.name === f.name
                   ? 'bg-blue-soft font-semibold text-blue'
@@ -990,21 +990,21 @@ async function copyText(val: string, key: string, label?: string) {
               @click="inspectEntry(f)"
             >
               <span class="truncate" :title="f.name">{{ f.name }}</span>
-              <span class="shrink-0 text-[10.5px] opacity-70">{{ formatSize(f.compressedSize) }}</span>
+              <span class="shrink-0 text-[0.6875rem] opacity-70">{{ formatSize(f.compressedSize) }}</span>
             </button>
           </div>
         </section>
 
         <section class="flex flex-col rounded-xl border border-line bg-surface p-4 shadow-card lg:col-span-7">
-          <div v-if="!previewEntry" class="flex flex-1 items-center justify-center py-16 text-[13px] text-ink-3">
+          <div v-if="!previewEntry" class="flex flex-1 items-center justify-center py-16 text-[0.8125rem] text-ink-3">
             点击左侧任意文件，按需离线解压预览或提取下载
           </div>
           <template v-else>
             <div class="mb-3 flex flex-wrap items-center gap-2 border-b border-line pb-2.5">
-              <span class="min-w-0 flex-1 break-all font-mono text-[12.5px] font-semibold text-ink">{{ previewEntry.name }}</span>
-              <span class="font-mono text-[11px] text-ink-3">{{ formatSize(previewEntry.uncompressedSize) }}</span>
+              <span class="min-w-0 flex-1 break-all font-mono text-[0.7813rem] font-semibold text-ink">{{ previewEntry.name }}</span>
+              <span class="font-mono text-[0.6875rem] text-ink-3">{{ formatSize(previewEntry.uncompressedSize) }}</span>
               <button
-                class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[11.5px] font-medium text-ink-2 hover:border-blue/40 hover:text-blue"
+                class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[0.7188rem] font-medium text-ink-2 hover:border-blue/40 hover:text-blue"
                 @click="downloadEntry(previewEntry)"
               >
                 <Download :size="13" />
@@ -1012,7 +1012,7 @@ async function copyText(val: string, key: string, label?: string) {
               </button>
             </div>
 
-            <p v-if="previewInfo" class="mb-2 font-mono text-[11.5px] text-teal">{{ previewInfo }}</p>
+            <p v-if="previewInfo" class="mb-2 font-mono text-[0.7188rem] text-teal">{{ previewInfo }}</p>
 
             <div v-if="previewImgUrl" class="flex flex-1 items-center justify-center rounded-xl border border-line bg-surface-2/50 p-6">
               <img :src="previewImgUrl" :alt="previewEntry.name" class="max-h-80 max-w-full rounded-lg shadow-card" />
@@ -1020,7 +1020,7 @@ async function copyText(val: string, key: string, label?: string) {
 
             <pre
               v-else-if="previewText"
-              class="max-h-[24rem] flex-1 overflow-auto rounded-lg border border-line bg-bg-deep p-3.5 font-mono text-[12px] leading-relaxed text-ink"
+              class="max-h-[24rem] flex-1 overflow-auto rounded-lg border border-line bg-bg-deep p-3.5 font-mono text-[0.75rem] leading-relaxed text-ink"
             >{{ previewText }}</pre>
           </template>
         </section>

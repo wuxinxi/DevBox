@@ -276,10 +276,10 @@ const codeTabs = [
       <section class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-2.5 shadow-card">
         <div class="flex flex-wrap items-center gap-3">
           <div class="flex items-center gap-2">
-            <span class="text-[12px] text-ink-3">资源名</span>
+            <span class="text-[0.75rem] text-ink-3">资源名</span>
             <input
               v-model="state.componentName"
-              class="w-32 rounded-lg border border-line bg-surface-2 px-2.5 py-1 font-mono text-[12.5px] font-medium text-ink outline-none focus:border-accent/50"
+              class="w-32 rounded-lg border border-line bg-surface-2 px-2.5 py-1 font-mono text-[0.7813rem] font-medium text-ink outline-none focus:border-accent/50"
               placeholder="DevIcon"
             />
           </div>
@@ -287,8 +287,8 @@ const codeTabs = [
           <div class="h-4 w-px bg-line" />
 
           <div class="flex items-center gap-1.5">
-            <span class="text-[12px] text-ink-3">基准</span>
-            <div class="flex rounded-lg border border-line bg-surface-2 p-0.5 font-mono text-[11px]">
+            <span class="text-[0.75rem] text-ink-3">基准</span>
+            <div class="flex rounded-lg border border-line bg-surface-2 p-0.5 font-mono text-[0.6875rem]">
               <button
                 v-for="sz in baseSizes"
                 :key="sz"
@@ -303,7 +303,7 @@ const codeTabs = [
                 {{ sz }}
               </button>
             </div>
-            <span class="font-mono text-[11px] text-ink-3">dp/pt</span>
+            <span class="font-mono text-[0.6875rem] text-ink-3">dp/pt</span>
           </div>
         </div>
 
@@ -316,7 +316,7 @@ const codeTabs = [
             @change="onFileChange"
           />
           <button
-            class="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-[12px] font-medium text-white shadow-sm hover:opacity-90"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-[0.75rem] font-medium text-white shadow-sm hover:opacity-90"
             @click="fileInputRef?.click()"
           >
             <Upload :size="13" />
@@ -325,7 +325,7 @@ const codeTabs = [
           <button
             v-for="s in SAMPLE_SVGS"
             :key="s.id"
-            class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-[11.5px] text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
+            class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-[0.7188rem] text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
             @click="state.rawSvg = s.svg"
           >
             <Sparkles v-if="s.id === 'figma'" :size="11" />
@@ -354,7 +354,7 @@ const codeTabs = [
         >
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2">
             <div class="flex items-center gap-2">
-              <div class="flex rounded-lg border border-line bg-surface-2 p-0.5 text-[11px]">
+              <div class="flex rounded-lg border border-line bg-surface-2 p-0.5 text-[0.6875rem]">
                 <button
                   v-for="bg in [
                     { id: 'checker', label: '透明' },
@@ -370,7 +370,7 @@ const codeTabs = [
                 </button>
               </div>
 
-              <div class="flex rounded-lg border border-line bg-surface-2 p-0.5 font-mono text-[11px]">
+              <div class="flex rounded-lg border border-line bg-surface-2 p-0.5 font-mono text-[0.6875rem]">
                 <button
                   v-for="z in (['fit', '1x', '2x', '4x'] as const)"
                   :key="z"
@@ -384,7 +384,7 @@ const codeTabs = [
             </div>
 
             <div v-if="state.useCurrentColor" class="flex items-center gap-1.5">
-              <span class="text-[11px] text-ink-3">染色</span>
+              <span class="text-[0.6875rem] text-ink-3">染色</span>
               <button
                 v-for="c in tintSwatches"
                 :key="c"
@@ -395,7 +395,7 @@ const codeTabs = [
               />
               <input v-model="previewTint" type="color" class="h-4 w-4 cursor-pointer border-0 bg-transparent p-0" />
             </div>
-            <span v-else-if="result.meta.valid" class="font-mono text-[11px] text-ink-3">
+            <span v-else-if="result.meta.valid" class="font-mono text-[0.6875rem] text-ink-3">
               viewBox="{{ result.meta.viewBox }}"
             </span>
           </div>
@@ -410,10 +410,10 @@ const codeTabs = [
                   : 'bg-white'
             "
           >
-            <div v-if="!state.rawSvg.trim()" class="text-center text-[13px] text-ink-3">
+            <div v-if="!state.rawSvg.trim()" class="text-center text-[0.8125rem] text-ink-3">
               拖入 .svg 文件或粘贴源码即可实时预览
             </div>
-            <div v-else-if="!result.meta.valid" class="max-w-xs text-center text-[12.5px] text-rose">
+            <div v-else-if="!result.meta.valid" class="max-w-xs text-center text-[0.7813rem] text-rose">
               <AlertTriangle :size="22" class="mx-auto mb-1.5" />
               {{ result.meta.error }}
             </div>
@@ -427,7 +427,7 @@ const codeTabs = [
 
           <div
             v-if="result.meta.valid"
-            class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2 font-mono text-[11px]"
+            class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2 font-mono text-[0.6875rem]"
           >
             <span class="text-ink-3">
               {{ result.meta.nodeCount }} 节点 · {{ result.meta.pathCount }} 图形 · {{ Math.round(result.meta.width) }}×{{ Math.round(result.meta.height) }}
@@ -436,7 +436,7 @@ const codeTabs = [
               <span class="text-ink-3">{{ formatBytes(result.meta.rawBytes) }} →</span>
               <span class="font-semibold text-ink">{{ formatBytes(result.meta.optimizedBytes) }}</span>
               <span
-                class="rounded-full px-2 py-0.5 text-[10.5px] font-semibold"
+                class="rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold"
                 :class="result.meta.savedPercent > 0 ? 'bg-accent-soft text-accent-ink' : 'bg-surface-2 text-ink-3'"
               >
                 {{ result.meta.savedPercent > 0 ? `-${result.meta.savedPercent}%` : '已最简' }}
@@ -449,11 +449,11 @@ const codeTabs = [
         <section class="flex min-h-[360px] flex-col rounded-2xl border border-line bg-surface p-4 shadow-card lg:col-span-5 lg:h-[368px]">
           <!-- Platform Segmented Tabs -->
           <div class="flex shrink-0 items-center justify-between gap-2 border-b border-line pb-3">
-            <h3 class="flex items-center gap-1.5 font-display text-[14px] font-bold text-ink">
+            <h3 class="flex items-center gap-1.5 font-display text-[0.875rem] font-bold text-ink">
               <Smartphone :size="15" class="text-accent" />
               资源包导出
             </h3>
-            <div class="flex rounded-lg border border-line bg-surface-2 p-0.5 text-[11.5px]">
+            <div class="flex rounded-lg border border-line bg-surface-2 p-0.5 text-[0.7188rem]">
               <button
                 v-for="p in [
                   { id: 'android', label: 'Android' },
@@ -477,13 +477,13 @@ const codeTabs = [
           <!-- Android Panel -->
           <div v-if="exportPlatform === 'android'" class="mt-4 flex flex-1 flex-col gap-3">
             <div>
-              <p class="text-[13px] font-semibold text-ink">Android Drawable 多密度资源包</p>
-              <p class="mt-0.5 text-[12px] text-ink-3">
+              <p class="text-[0.8125rem] font-semibold text-ink">Android Drawable 多密度资源包</p>
+              <p class="mt-0.5 text-[0.75rem] text-ink-3">
                 按 <span class="font-mono text-ink">{{ state.baseSize }}dp</span> 基准自动切出 5 套密度 PNG，并附带 VectorDrawable XML。
               </p>
             </div>
 
-            <div class="rounded-xl border border-line bg-surface-2/70 p-3 font-mono text-[11px] leading-6 text-ink-2">
+            <div class="rounded-xl border border-line bg-surface-2/70 p-3 font-mono text-[0.6875rem] leading-6 text-ink-2">
               <div class="flex items-center justify-between">
                 <span>res/drawable/{{ androidFileBase }}.xml</span>
                 <span class="text-ink-3">矢量 XML</span>
@@ -497,7 +497,7 @@ const codeTabs = [
             <div class="mt-auto flex items-center gap-2">
               <button
                 :disabled="!result.meta.valid || busyExport === 'android-zip'"
-                class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent px-3.5 py-2.5 text-[12.5px] font-medium text-white shadow-sm hover:opacity-90 disabled:opacity-45"
+                class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent px-3.5 py-2.5 text-[0.7813rem] font-medium text-white shadow-sm hover:opacity-90 disabled:opacity-45"
                 @click="downloadAndroidZip"
               >
                 <FileArchive :size="14" />
@@ -505,7 +505,7 @@ const codeTabs = [
               </button>
               <button
                 :disabled="!result.meta.valid"
-                class="inline-flex items-center gap-1 rounded-xl border border-line bg-surface-2 px-3 py-2.5 text-[12px] font-medium text-ink-2 hover:border-accent/40 hover:text-accent-ink disabled:opacity-45"
+                class="inline-flex items-center gap-1 rounded-xl border border-line bg-surface-2 px-3 py-2.5 text-[0.75rem] font-medium text-ink-2 hover:border-accent/40 hover:text-accent-ink disabled:opacity-45"
                 @click="downloadAndroidXmlOnly"
               >
                 <Download :size="13" />
@@ -517,13 +517,13 @@ const codeTabs = [
           <!-- iOS Panel -->
           <div v-else-if="exportPlatform === 'ios'" class="mt-4 flex flex-1 flex-col gap-3">
             <div>
-              <p class="text-[13px] font-semibold text-ink">iOS Xcode .imageset 资源包</p>
-              <p class="mt-0.5 text-[12px] text-ink-3">
+              <p class="text-[0.8125rem] font-semibold text-ink">iOS Xcode .imageset 资源包</p>
+              <p class="mt-0.5 text-[0.75rem] text-ink-3">
                 内含规范 <code class="font-mono">Contents.json</code>，解压后直接拖入 <code class="font-mono">Assets.xcassets</code> 即可使用。
               </p>
             </div>
 
-            <div class="flex rounded-xl border border-line bg-surface-2 p-1 text-[12px]">
+            <div class="flex rounded-xl border border-line bg-surface-2 p-1 text-[0.75rem]">
               <button
                 class="flex-1 rounded-lg py-1.5 font-medium transition-colors"
                 :class="iosPackMode === 'png-3x' ? 'bg-surface text-ink shadow-sm' : 'text-ink-3 hover:text-ink'"
@@ -540,7 +540,7 @@ const codeTabs = [
               </button>
             </div>
 
-            <div class="rounded-xl border border-line bg-surface-2/70 p-3 font-mono text-[11px] leading-6 text-ink-2">
+            <div class="rounded-xl border border-line bg-surface-2/70 p-3 font-mono text-[0.6875rem] leading-6 text-ink-2">
               <div class="flex items-center justify-between">
                 <span>{{ pascalName }}.imageset/Contents.json</span>
                 <span class="text-ink-3">{{ state.useCurrentColor ? 'Template' : 'Original' }}</span>
@@ -561,7 +561,7 @@ const codeTabs = [
 
             <button
               :disabled="!result.meta.valid || busyExport === 'ios-zip'"
-              class="mt-auto inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-accent px-3.5 py-2.5 text-[12.5px] font-medium text-white shadow-sm hover:opacity-90 disabled:opacity-45"
+              class="mt-auto inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-accent px-3.5 py-2.5 text-[0.7813rem] font-medium text-white shadow-sm hover:opacity-90 disabled:opacity-45"
               @click="downloadIosZip"
             >
               <FileArchive :size="14" />
@@ -572,8 +572,8 @@ const codeTabs = [
           <!-- Web / Single Asset Panel -->
           <div v-else class="mt-4 flex flex-1 flex-col gap-3">
             <div>
-              <p class="text-[13px] font-semibold text-ink">单文件导出（SVG / 高清 PNG）</p>
-              <p class="mt-0.5 text-[12px] text-ink-3">
+              <p class="text-[0.8125rem] font-semibold text-ink">单文件导出（SVG / 高清 PNG）</p>
+              <p class="mt-0.5 text-[0.75rem] text-ink-3">
                 导出清洗压缩后的矢量 SVG，或按基准尺寸导出 1x–4x 透明背景 PNG。
               </p>
             </div>
@@ -582,7 +582,7 @@ const codeTabs = [
               <button
                 v-for="s in ([1, 2, 3, 4] as const)"
                 :key="s"
-                class="flex-1 rounded-xl border py-2 font-mono text-[12px] transition-colors"
+                class="flex-1 rounded-xl border py-2 font-mono text-[0.75rem] transition-colors"
                 :class="
                   pngScale === s
                     ? 'border-accent/50 bg-accent-soft font-semibold text-accent-ink'
@@ -597,7 +597,7 @@ const codeTabs = [
             <div class="mt-auto flex items-center gap-2">
               <button
                 :disabled="!result.meta.valid || busyExport === 'png'"
-                class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent px-3.5 py-2.5 text-[12.5px] font-medium text-white shadow-sm hover:opacity-90 disabled:opacity-45"
+                class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent px-3.5 py-2.5 text-[0.7813rem] font-medium text-white shadow-sm hover:opacity-90 disabled:opacity-45"
                 @click="downloadPng"
               >
                 <ImageIcon :size="14" />
@@ -605,7 +605,7 @@ const codeTabs = [
               </button>
               <button
                 :disabled="!result.meta.valid"
-                class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-[12px] font-medium text-ink-2 hover:border-accent/40 hover:text-accent-ink disabled:opacity-45"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-[0.75rem] font-medium text-ink-2 hover:border-accent/40 hover:text-accent-ink disabled:opacity-45"
                 @click="downloadOptimizedSvg"
               >
                 <Download :size="13" />
@@ -616,11 +616,11 @@ const codeTabs = [
 
           <p
             v-if="exportError"
-            class="mt-3 shrink-0 rounded-xl border border-rose/30 bg-rose/10 px-3 py-2 text-[12px] text-rose"
+            class="mt-3 shrink-0 rounded-xl border border-rose/30 bg-rose/10 px-3 py-2 text-[0.75rem] text-rose"
           >
             {{ exportError }}
           </p>
-          <p v-else class="mt-3 shrink-0 border-t border-line pt-2.5 font-mono text-[11px] text-ink-3">
+          <p v-else class="mt-3 shrink-0 border-t border-line pt-2.5 font-mono text-[0.6875rem] text-ink-3">
             提示：下方代码区可直接复制 Compose ImageVector / SwiftUI Shape 源码
           </p>
         </section>
@@ -631,16 +631,16 @@ const codeTabs = [
         <!-- Left 5 cols: Source + Optimize Chips -->
         <section class="flex flex-col rounded-2xl border border-line bg-surface p-4 shadow-card lg:col-span-5">
           <div class="mb-2.5 flex items-center justify-between">
-            <h3 class="flex items-center gap-1.5 font-display text-[13.5px] font-bold text-ink">
+            <h3 class="flex items-center gap-1.5 font-display text-[0.8438rem] font-bold text-ink">
               <SlidersHorizontal :size="14" class="text-accent" />
               SVG 源码与清洗
             </h3>
-            <div class="flex items-center gap-1 text-[11px]">
+            <div class="flex items-center gap-1 text-[0.6875rem]">
               <span class="text-ink-3">精度</span>
               <button
                 v-for="p in [1, 2, 3, 4]"
                 :key="p"
-                class="rounded border px-1.5 py-0.5 font-mono text-[10.5px] transition-colors"
+                class="rounded border px-1.5 py-0.5 font-mono text-[0.6875rem] transition-colors"
                 :class="
                   state.precision === p
                     ? 'border-accent/50 bg-accent-soft text-accent-ink'
@@ -657,7 +657,7 @@ const codeTabs = [
             <button
               v-for="chip in optChips"
               :key="chip.key"
-              class="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11.5px] font-medium transition-colors"
+              class="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[0.7188rem] font-medium transition-colors"
               :class="
                 state[chip.key]
                   ? 'border-accent/40 bg-accent-soft text-accent-ink'
@@ -674,7 +674,7 @@ const codeTabs = [
             v-model="state.rawSvg"
             rows="13"
             spellcheck="false"
-            class="w-full flex-1 resize-y rounded-xl border border-line bg-surface-2 p-3 font-mono text-[11.5px] leading-relaxed text-ink outline-none placeholder:text-ink-3 focus:border-accent/50"
+            class="w-full flex-1 resize-y rounded-xl border border-line bg-surface-2 p-3 font-mono text-[0.7188rem] leading-relaxed text-ink outline-none placeholder:text-ink-3 focus:border-accent/50"
             placeholder="粘贴 SVG 源码，或直接将 .svg 文件拖到上方预览区…"
           />
         </section>
@@ -686,7 +686,7 @@ const codeTabs = [
               <button
                 v-for="tab in codeTabs"
                 :key="tab.id"
-                class="rounded-lg border px-2.5 py-1 text-[11.5px] font-medium transition-colors"
+                class="rounded-lg border px-2.5 py-1 text-[0.7188rem] font-medium transition-colors"
                 :class="
                   outputTab === tab.id
                     ? 'border-accent/40 bg-accent-soft text-accent-ink'
@@ -700,7 +700,7 @@ const codeTabs = [
           </div>
 
           <div class="flex flex-1 flex-col overflow-hidden rounded-xl border border-line bg-surface-2">
-            <div class="flex items-center justify-between border-b border-line bg-surface/60 px-3.5 py-2 text-[11.5px]">
+            <div class="flex items-center justify-between border-b border-line bg-surface/60 px-3.5 py-2 text-[0.7188rem]">
               <div class="flex items-center gap-2 font-mono">
                 <Code2 :size="13" class="text-accent" />
                 <span class="font-semibold text-ink">{{ outputFilename }}</span>
@@ -710,7 +710,7 @@ const codeTabs = [
               <div class="flex items-center gap-1.5">
                 <button
                   :disabled="!outputCode"
-                  class="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-[11px] font-medium text-white hover:opacity-90 disabled:opacity-40"
+                  class="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-[0.6875rem] font-medium text-white hover:opacity-90 disabled:opacity-40"
                   @click="copyText(outputCode, 'out')"
                 >
                   <Check v-if="copiedKey === 'out'" :size="12" />
@@ -719,7 +719,7 @@ const codeTabs = [
                 </button>
                 <button
                   :disabled="!outputCode"
-                  class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] text-ink-2 hover:border-accent/40 hover:text-accent-ink disabled:opacity-40"
+                  class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.6875rem] text-ink-2 hover:border-accent/40 hover:text-accent-ink disabled:opacity-40"
                   @click="downloadOutputCode"
                 >
                   <Download :size="12" />
@@ -730,11 +730,11 @@ const codeTabs = [
 
             <pre
               v-if="outputCode"
-              class="max-h-[340px] flex-1 overflow-auto whitespace-pre p-3.5 font-mono text-[12px] leading-relaxed text-ink"
+              class="max-h-[340px] flex-1 overflow-auto whitespace-pre p-3.5 font-mono text-[0.75rem] leading-relaxed text-ink"
             >{{ outputCode }}</pre>
             <div
               v-else
-              class="flex h-56 flex-col items-center justify-center text-[12.5px] text-ink-3"
+              class="flex h-56 flex-col items-center justify-center text-[0.7813rem] text-ink-3"
             >
               <FileCode2 :size="20" class="mb-1 opacity-45" />
               输入有效 SVG 后自动生成目标代码

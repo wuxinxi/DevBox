@@ -93,13 +93,13 @@ function swap() {
       <ToggleSwitch v-model="state.ignoreWs" label="忽略空白差异" />
       <ToggleSwitch v-model="state.ignoreCase" label="忽略大小写" />
       <ToggleSwitch v-model="state.onlyChanges" label="仅看差异行" />
-      <span class="inline-flex items-center gap-1.5 rounded-full border border-teal/25 bg-teal-soft px-3 py-1 font-mono text-[11.5px] font-medium text-teal">
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-teal/25 bg-teal-soft px-3 py-1 font-mono text-[0.7188rem] font-medium text-teal">
         <Plus :size="13" /> {{ diff.added }}
       </span>
-      <span class="inline-flex items-center gap-1.5 rounded-full border border-rose/25 bg-rose-soft px-3 py-1 font-mono text-[11.5px] font-medium text-rose">
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-rose/25 bg-rose-soft px-3 py-1 font-mono text-[0.7188rem] font-medium text-rose">
         <Minus :size="13" /> {{ diff.removed }}
       </span>
-      <span class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3 py-1 font-mono text-[11.5px] text-ink-3">
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3 py-1 font-mono text-[0.7188rem] text-ink-3">
         <Equal :size="13" /> {{ diff.same }}
       </span>
     </div>
@@ -115,10 +115,10 @@ function swap() {
     <div class="mt-3 overflow-hidden rounded-xl border border-line bg-surface shadow-card">
       <div class="flex items-center gap-2 border-b border-line px-4 py-2.5">
         <GitCompare :size="14" class="text-accent-ink" />
-        <span class="font-mono text-[11px] uppercase tracking-widest text-ink-3">逐行对比（LCS）</span>
-        <span v-if="diff.truncated" class="ml-auto font-mono text-[11px] text-amber">超过 1500 行已截断</span>
+        <span class="font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">逐行对比（LCS）</span>
+        <span v-if="diff.truncated" class="ml-auto font-mono text-[0.6875rem] text-amber">超过 1500 行已截断</span>
       </div>
-      <div class="max-h-[34rem] overflow-auto font-mono text-[12.5px] leading-relaxed">
+      <div class="max-h-[34rem] overflow-auto font-mono text-[0.7813rem] leading-relaxed">
         <div
           v-for="(r, i) in visibleRows"
           :key="i"
@@ -129,17 +129,17 @@ function swap() {
             'border-transparent text-ink-2': r.type === 'eq',
           }"
         >
-          <span class="w-12 shrink-0 select-none pr-2 text-right text-[11px] text-ink-3">{{ r.a ?? '' }}</span>
-          <span class="w-12 shrink-0 select-none pr-2 text-right text-[11px] text-ink-3">{{ r.b ?? '' }}</span>
+          <span class="w-12 shrink-0 select-none pr-2 text-right text-[0.6875rem] text-ink-3">{{ r.a ?? '' }}</span>
+          <span class="w-12 shrink-0 select-none pr-2 text-right text-[0.6875rem] text-ink-3">{{ r.b ?? '' }}</span>
           <span class="w-5 shrink-0 select-none text-center font-semibold">{{ r.type === 'add' ? '+' : r.type === 'del' ? '-' : '' }}</span>
           <span class="min-w-0 flex-1 whitespace-pre-wrap break-words pr-3">{{ r.text || ' ' }}</span>
         </div>
-        <div v-if="!visibleRows.length" class="py-10 text-center text-[13px] text-ink-3">
+        <div v-if="!visibleRows.length" class="py-10 text-center text-[0.8125rem] text-ink-3">
           {{ diff.rows.length ? '两侧文本无差异' : '输入两侧文本开始对比' }}
         </div>
       </div>
     </div>
-    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-3">
+    <p class="mt-3 font-mono text-[0.6875rem] leading-relaxed text-ink-3">
       基于最长公共子序列的逐行 diff：绿色为新增、红色为删除、无色为相同；左侧两列为 A / B 行号。可忽略空白与大小写差异。
     </p>
   </ToolShell>

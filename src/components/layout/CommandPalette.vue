@@ -99,14 +99,14 @@ function onKeydown(e: KeyboardEvent) {
             <input
               ref="inputEl"
               v-model="query"
-              class="h-13 flex-1 bg-transparent py-4 text-[15px] outline-none focus-visible:outline-none placeholder:text-ink-3"
+              class="h-13 flex-1 bg-transparent py-4 text-[0.9375rem] outline-none focus-visible:outline-none placeholder:text-ink-3"
               placeholder="搜索工具：base64、编码、markdown…"
               @keydown="onKeydown"
             />
-            <kbd class="rounded border border-line-2 bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] text-ink-3">ESC</kbd>
+            <kbd class="rounded border border-line-2 bg-surface-2 px-1.5 py-0.5 font-mono text-[0.6875rem] text-ink-3">ESC</kbd>
           </div>
           <ul ref="listEl" class="max-h-[52vh] overflow-y-auto p-2">
-            <li v-if="!results.length" class="px-3 py-8 text-center text-[13px] text-ink-3">
+            <li v-if="!results.length" class="px-3 py-8 text-center text-[0.8125rem] text-ink-3">
               没有匹配的工具 — 试试「编码」「url」「json」
             </li>
             <li v-for="(t, i) in results" :key="t.id" :data-idx="i">
@@ -124,17 +124,17 @@ function onKeydown(e: KeyboardEvent) {
                 </span>
                 <span class="min-w-0 flex-1">
                   <span class="flex items-center gap-1.5">
-                    <span class="truncate text-[13.5px] font-medium" :class="i === cursor ? 'text-accent-ink' : ''">{{ t.name }}</span>
+                    <span class="truncate text-[0.8438rem] font-medium" :class="i === cursor ? 'text-accent-ink' : ''">{{ t.name }}</span>
                     <Star v-if="isFavorite(t.id)" :size="11" class="shrink-0 text-amber" fill="currentColor" />
                     <History v-else-if="recentRank.has(t.id)" :size="11" class="shrink-0 text-ink-3" />
                   </span>
-                  <span class="block truncate text-[11.5px] text-ink-3">{{ t.description }}</span>
+                  <span class="block truncate text-[0.7188rem] text-ink-3">{{ t.description }}</span>
                 </span>
                 <CornerDownLeft v-if="i === cursor" :size="14" class="shrink-0 text-accent-ink" />
               </button>
             </li>
           </ul>
-          <div class="flex items-center gap-4 border-t border-line px-4 py-2 font-mono text-[10.5px] text-ink-3">
+          <div class="flex items-center gap-4 border-t border-line px-4 py-2 font-mono text-[0.6875rem] text-ink-3">
             <span>↑↓ / ^N^P 选择</span>
             <span>↵ 打开</span>
             <span class="ml-auto">{{ results.length }} 个结果</span>

@@ -143,8 +143,8 @@ const output = computed(() => {
       @drop.prevent="onDrop"
     >
       <ImagePlus :size="36" class="mb-3 text-ink-3" :class="dragging ? 'text-accent-ink' : ''" />
-      <p class="text-[14px] font-medium">拖拽图片到这里，或点击选择文件</p>
-      <p class="mt-1.5 text-[12.5px] text-ink-3">
+      <p class="text-[0.875rem] font-medium">拖拽图片到这里，或点击选择文件</p>
+      <p class="mt-1.5 text-[0.7813rem] text-ink-3">
         支持 ⌘V 直接粘贴截图 · PNG / JPEG / GIF / WebP / BMP / SVG · ≤ 15MB · 全程本地处理
       </p>
     </div>
@@ -156,35 +156,35 @@ const output = computed(() => {
           alt="预览"
           class="max-h-64 w-full rounded-lg border border-line bg-surface-2 object-contain"
         />
-        <p class="mt-3 truncate font-mono text-[12px] text-ink-2" :title="file?.name">{{ file?.name || '剪贴板图片' }}</p>
-        <div class="mt-2.5 grid grid-cols-2 gap-1.5 text-[12px]">
+        <p class="mt-3 truncate font-mono text-[0.75rem] text-ink-2" :title="file?.name">{{ file?.name || '剪贴板图片' }}</p>
+        <div class="mt-2.5 grid grid-cols-2 gap-1.5 text-[0.75rem]">
           <div class="rounded-lg bg-surface-2 px-2.5 py-1.5">
-            <span class="block font-mono text-[10px] uppercase tracking-widest text-ink-3">类型</span>
+            <span class="block font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">类型</span>
             <span class="block truncate font-mono" :title="mime">{{ mime }}</span>
           </div>
           <div class="rounded-lg bg-surface-2 px-2.5 py-1.5">
-            <span class="block font-mono text-[10px] uppercase tracking-widest text-ink-3">尺寸</span>
+            <span class="block font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">尺寸</span>
             <span class="block font-mono">{{ dims ? `${dims.w} × ${dims.h}` : '读取中…' }}</span>
           </div>
           <div class="rounded-lg bg-surface-2 px-2.5 py-1.5">
-            <span class="block font-mono text-[10px] uppercase tracking-widest text-ink-3">原始大小</span>
+            <span class="block font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">原始大小</span>
             <span class="block font-mono">{{ fmtSize(origSize) }}</span>
           </div>
           <div class="rounded-lg bg-surface-2 px-2.5 py-1.5">
-            <span class="block font-mono text-[10px] uppercase tracking-widest text-ink-3">Base64 体积</span>
+            <span class="block font-mono text-[0.6875rem] uppercase tracking-widest text-ink-3">Base64 体积</span>
             <span class="block font-mono">+{{ overhead }}% · {{ fmtSize(rawB64.length) }}</span>
           </div>
         </div>
         <div class="mt-3 flex gap-2">
           <button
-            class="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line px-3 py-2 text-[12.5px] font-medium text-ink-2 transition-all hover:border-accent/40 hover:text-accent-ink"
+            class="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line px-3 py-2 text-[0.7813rem] font-medium text-ink-2 transition-all hover:border-accent/40 hover:text-accent-ink"
             @click="inputEl?.click()"
           >
             <RefreshCw :size="14" />
             换一张
           </button>
           <button
-            class="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-danger/40 px-3 py-2 text-[12.5px] font-medium text-danger transition-all hover:bg-danger-soft"
+            class="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-danger/40 px-3 py-2 text-[0.7813rem] font-medium text-danger transition-all hover:bg-danger-soft"
             @click="clear"
           >
             <Trash2 :size="14" />
@@ -203,7 +203,7 @@ const output = computed(() => {
           accent
           placeholder="选择图片后生成…"
         />
-        <p class="font-mono text-[11px] leading-relaxed text-ink-3">
+        <p class="font-mono text-[0.6875rem] leading-relaxed text-ink-3">
           Base64 编码会让体积增大约 33%；适合内联小图标与关键首屏图，大图建议走 CDN。示例：background-size 与 MIME 类型请按实际场景调整。
         </p>
       </div>

@@ -162,7 +162,7 @@ function onAfter(el: Element) {
         <Search :size="14" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" />
         <input
           v-model="query"
-          class="w-full rounded-lg border border-line bg-surface-2 py-2 pl-9 pr-9 text-[13px] outline-none transition-colors placeholder:text-ink-3 focus:border-accent/50 focus:bg-surface"
+          class="w-full rounded-lg border border-line bg-surface-2 py-2 pl-9 pr-9 text-[0.8125rem] outline-none transition-colors placeholder:text-ink-3 focus:border-accent/50 focus:bg-surface"
           placeholder="过滤工具…"
         />
         <button
@@ -175,7 +175,7 @@ function onAfter(el: Element) {
         </button>
         <kbd
           v-else
-          class="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded border border-line-2 bg-surface px-1.5 py-0.5 font-mono text-[10px] text-ink-3 hover:text-accent-ink"
+          class="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded border border-line-2 bg-surface px-1.5 py-0.5 font-mono text-[0.6875rem] text-ink-3 hover:text-accent-ink"
           title="全局搜索 ⌘K"
           @click="emit('openPalette')"
         >⌘K</kbd>
@@ -185,7 +185,7 @@ function onAfter(el: Element) {
     <nav class="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
       <RouterLink
         to="/"
-        class="mb-2 flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px] font-medium transition-colors"
+        class="mb-2 flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[0.8438rem] font-medium transition-colors"
         :class="route.path === '/' ? 'bg-accent-soft text-accent-ink' : 'text-ink-2 hover:bg-surface-2 hover:text-ink'"
         @click="emit('close')"
       >
@@ -194,17 +194,17 @@ function onAfter(el: Element) {
       </RouterLink>
 
       <template v-if="favoriteTools.length">
-        <p class="mb-1 mt-3 flex items-center gap-2 px-2.5 font-display text-[12.5px] font-semibold text-ink-2">
+        <p class="mb-1 mt-3 flex items-center gap-2 px-2.5 font-display text-[0.7813rem] font-semibold text-ink-2">
           <Star :size="13" class="text-amber" fill="currentColor" />
           收藏
-          <span class="rounded-full bg-surface-2 px-1.5 font-mono text-[10.5px] font-normal text-ink-3">{{ favoriteTools.length }}</span>
+          <span class="rounded-full bg-surface-2 px-1.5 font-mono text-[0.6875rem] font-normal text-ink-3">{{ favoriteTools.length }}</span>
         </p>
         <div class="ml-[13px] space-y-0.5 border-l border-line pl-2">
           <RouterLink
             v-for="t in favoriteTools"
             :key="`fav-${t.id}`"
             :to="`/tool/${t.id}`"
-            class="relative flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors"
+            class="relative flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[0.8125rem] transition-colors"
             :class="isActive(t.id) ? 'bg-accent-soft font-medium text-accent-ink' : 'text-ink-2 hover:bg-surface-2 hover:text-ink'"
             @click="emit('close')"
           >
@@ -215,7 +215,7 @@ function onAfter(el: Element) {
       </template>
 
       <div class="mb-1 mt-4 flex items-center justify-between px-2.5">
-        <p class="font-display text-[12.5px] font-semibold text-ink-2">分类</p>
+        <p class="font-display text-[0.7813rem] font-semibold text-ink-2">分类</p>
         <button
           class="rounded-md p-1 text-ink-3 transition-colors hover:bg-surface-2 hover:text-accent-ink"
           :title="allExpanded ? '收起全部' : '展开全部'"
@@ -256,8 +256,8 @@ function onAfter(el: Element) {
           >
             <component :is="g.category.icon" :size="13" />
           </span>
-          <span class="font-display text-[13px] font-semibold tracking-tight">{{ g.category.name }}</span>
-          <span class="rounded-full bg-surface-2 px-1.5 font-mono text-[10.5px] text-ink-3">{{ g.tools.length }}</span>
+          <span class="font-display text-[0.8125rem] font-semibold tracking-tight">{{ g.category.name }}</span>
+          <span class="rounded-full bg-surface-2 px-1.5 font-mono text-[0.6875rem] text-ink-3">{{ g.tools.length }}</span>
           <ChevronDown
             :size="14"
             class="ml-auto shrink-0 text-ink-3 transition-transform duration-200"
@@ -276,7 +276,7 @@ function onAfter(el: Element) {
                 v-for="t in g.tools"
                 :key="t.id"
                 :to="`/tool/${t.id}`"
-                class="relative flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors"
+                class="relative flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[0.8125rem] transition-colors"
                 :class="isActive(t.id) ? 'bg-accent-soft font-medium text-accent-ink' : 'text-ink-2 hover:bg-surface-2 hover:text-ink'"
                 @click="emit('close')"
               >
@@ -292,7 +292,7 @@ function onAfter(el: Element) {
         </Transition>
       </div>
 
-      <p v-if="filtering && !groups.length" class="px-2.5 py-6 text-center text-[12.5px] text-ink-3">
+      <p v-if="filtering && !groups.length" class="px-2.5 py-6 text-center text-[0.7813rem] text-ink-3">
         没有匹配「{{ query }}」的工具
       </p>
     </nav>
@@ -307,15 +307,15 @@ function onAfter(el: Element) {
           <QrCode :size="14" />
         </span>
         <span class="min-w-0 flex-1">
-          <span class="block truncate font-display text-[12.5px] font-semibold text-ink group-hover:text-accent-ink">
+          <span class="block truncate font-display text-[0.7813rem] font-semibold text-ink group-hover:text-accent-ink">
             唐人的 Console
           </span>
-          <span class="block font-mono text-[10px] text-ink-3">关注公众号 · 交流反馈</span>
+          <span class="block font-mono text-[0.6875rem] text-ink-3">关注公众号 · 交流反馈</span>
         </span>
       </button>
 
       <div class="flex items-center justify-between">
-        <span class="flex items-center gap-1.5 font-mono text-[10.5px] text-ink-3">
+        <span class="flex items-center gap-1.5 font-mono text-[0.6875rem] text-ink-3">
           <HardDrive :size="12" />
           纯本地 · 数据不出浏览器
         </span>

@@ -250,7 +250,7 @@ defineExpose({ wrapSelection, insertLinePrefix, insertSnippet, scrollToRatio, fo
     <div ref="host" class="h-full min-h-0 overflow-hidden" />
     <div
       v-if="dragging"
-      class="pointer-events-none absolute inset-2 z-10 flex items-center justify-center rounded-xl border-2 border-dashed border-accent bg-accent-soft/90 text-[13px] font-medium text-accent-ink backdrop-blur-xs"
+      class="pointer-events-none absolute inset-2 z-10 flex items-center justify-center rounded-xl border-2 border-dashed border-accent bg-accent-soft/90 text-[0.8125rem] font-medium text-accent-ink backdrop-blur-xs"
     >
       松开以导入 .md 文件或插入图片
     </div>

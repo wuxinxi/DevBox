@@ -72,9 +72,14 @@ function pairContrast(fgHex: string, bgHex: string): number {
 
 function bestOnColor(bgHex: string): { hex: '#ffffff' | '#18181b'; ratio: number } {
   const [r, g, b] = rgbFromHex(bgHex)
-  const w = contrastRatio(r, g, b, 1)
-  const d = contrastRatio(r, g, b, luminance(24, 24, 27))
-  return w >= d ? { hex: '#ffffff', ratio: w } : { hex: '#18181b', ratio: d }
+  const oklch = rgbToOklch(r, g, b)
+  // Perceptual OKLCH lightness threshold (matching APCA / modern design systems):
+  // Vivid brand colors like orange (#ff4d00, L≈0.67), blue, purple, red, teal look crisp with white text;
+  // only genuinely light pastels / yellows (L >= 0.78) switch to dark ink.
+  const useDark = oklch.l >= 0.78
+  const hex = useDark ? '#18181b' : '#ffffff'
+  const ratio = contrastRatio(r, g, b, useDark ? luminance(24, 24, 27) : 1)
+  return { hex, ratio }
 }
 
 /**
@@ -98,10 +103,10 @@ export function generateSemanticTheme(brand: Rgba, tintStrength = 60): SemanticT
   const lTextMuted = hexFromOklch(0.565, tint * 0.55, h)
 
   const lAccent = toHex(brand.r, brand.g, brand.b)
-  const lAccentHover = hexFromOklch(clamp(base.l - 0.065, 0.18, 0.92), base.c * 0.98, h)
-  const lAccentPressed = hexFromOklch(clamp(base.l - 0.125, 0.14, 0.88), base.c * 0.92, h)
+  const lAccentHover = hexFromOklch(clamp(base.l - 0.045, 0.22, 0.92), base.c * 0.98, h)
+  const lAccentPressed = hexFromOklch(clamp(base.l - 0.09, 0.18, 0.88), base.c * 0.94, h)
   const lAccentSoft = hexFromOklch(0.945, Math.min(base.c * 0.28, 0.055), h)
-  const lFocusRing = `rgba(${brand.r}, ${brand.g}, ${brand.b}, 0.35)`
+  const lFocusRing = `rgba(${brand.r}, ${brand.g}, ${brand.b}, 0.55)`
   const lOnAccent = bestOnColor(lAccent)
   const lDisabledBg = hexFromOklch(0.925, tint * 0.35, h)
   const lDisabledText = hexFromOklch(0.615, tint * 0.3, h)

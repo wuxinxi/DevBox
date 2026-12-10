@@ -192,25 +192,29 @@ async function copyText(text: string, key: string, label?: string) {
           <p class="mb-2.5 font-mono text-[0.6875rem] uppercase tracking-wider" :style="{ color: activeTokens.textMuted }">
             Interactive States · 单击复制对应色值
           </p>
-          <div class="flex flex-wrap items-center gap-2.5">
+          <div class="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
             <button
               v-for="st in stateItems"
               :key="st.name"
               type="button"
-              class="flex flex-col items-center gap-1"
+              class="group flex flex-col items-center gap-1.5"
               @click="copyText(st.hex, `st-${st.name}`, `${st.name} (${st.hex})`)"
             >
               <span
-                class="rounded-lg px-3.5 py-1.5 text-[0.7813rem] font-semibold transition-transform active:scale-95"
+                class="inline-flex w-full items-center justify-center rounded-lg px-3 py-2 text-[0.7813rem] font-semibold tracking-tight transition-transform active:scale-95"
                 :style="{
                   background: st.bg,
                   color: st.color,
-                  boxShadow: st.ring ? `0 0 0 3px ${activeTokens.accentFocusRing}` : 'none',
+                  boxShadow: st.ring
+                    ? `0 0 0 2px ${activeTokens.bgSurface}, 0 0 0 4px ${activeTokens.accent}`
+                    : st.name === 'Disabled'
+                      ? 'none'
+                      : '0 1px 2px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.18)',
                 }"
               >
                 {{ st.name }}
               </span>
-              <span class="font-mono text-[0.6875rem]" :style="{ color: activeTokens.textSecondary }">
+              <span class="font-mono text-[0.6875rem] opacity-80" :style="{ color: activeTokens.textSecondary }">
                 {{ st.name === 'Focused' ? 'focus-ring' : st.hex }}
               </span>
             </button>
@@ -266,7 +270,7 @@ async function copyText(text: string, key: string, label?: string) {
               <p class="text-[0.7813rem] font-semibold" :style="{ color: activePureGrey.textPrimary }">Invoice #1042</p>
               <p class="mt-0.5 text-[0.6875rem]" :style="{ color: activePureGrey.textSecondary }">Due in 5 days</p>
               <span
-                class="mt-2 inline-block rounded-md px-2.5 py-1 text-[0.6875rem] font-semibold"
+                class="mt-2.5 inline-flex items-center justify-center rounded-lg px-3 py-1.5 text-[0.6875rem] font-semibold shadow-xs"
                 :style="{ background: activeTokens.accent, color: activeTokens.onAccent }"
               >
                 立即支付
@@ -289,7 +293,7 @@ async function copyText(text: string, key: string, label?: string) {
               <p class="text-[0.7813rem] font-semibold" :style="{ color: activeTokens.textPrimary }">Invoice #1042</p>
               <p class="mt-0.5 text-[0.6875rem]" :style="{ color: activeTokens.textSecondary }">Due in 5 days</p>
               <span
-                class="mt-2 inline-block rounded-md px-2.5 py-1 text-[0.6875rem] font-semibold"
+                class="mt-2.5 inline-flex items-center justify-center rounded-lg px-3 py-1.5 text-[0.6875rem] font-semibold shadow-xs"
                 :style="{ background: activeTokens.accent, color: activeTokens.onAccent }"
               >
                 立即支付

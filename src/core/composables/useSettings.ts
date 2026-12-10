@@ -15,6 +15,7 @@ export interface AppSettings {
   colorMode: ColorModeId
   stylePreset: StylePresetId
   showBgPattern: boolean
+  sidebarCollapsed: boolean
 }
 
 export const FONT_SCALE_OPTIONS: { id: FontScaleId; label: string; rootPx: number; desc: string }[] = [
@@ -77,6 +78,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   colorMode: 'system',
   stylePreset: 'warm-paper',
   showBgPattern: true,
+  sidebarCollapsed: false,
 }
 
 function clampFontPx(v: number): number {
@@ -184,6 +186,10 @@ export function useSettings() {
     settings.colorMode = resolvedTheme.value === 'dark' ? 'light' : 'dark'
   }
 
+  function toggleSidebar() {
+    settings.sidebarCollapsed = !settings.sidebarCollapsed
+  }
+
   function resetSettings() {
     Object.assign(settings, DEFAULT_SETTINGS)
   }
@@ -194,6 +200,7 @@ export function useSettings() {
     setFontPreset,
     setCustomFontPx,
     toggleLightDark,
+    toggleSidebar,
     resetSettings,
   }
 }

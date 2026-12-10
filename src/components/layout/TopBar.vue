@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
-import { Menu, Search, ChevronRight, Sun, Moon, Settings } from 'lucide-vue-next'
+import { Menu, Search, ChevronRight, Sun, Moon, Settings, PanelLeftOpen, PanelLeftClose } from 'lucide-vue-next'
 import { getTool } from '@/core/registry/tools'
 import { getCategory } from '@/core/registry/categories'
 import { useTheme } from '@/core/composables/useTheme'
 
-const emit = defineEmits<{ openSidebar: []; openPalette: []; openSettings: [] }>()
+defineProps<{ sidebarCollapsed?: boolean }>()
+const emit = defineEmits<{ openSidebar: []; toggleSidebar: []; openPalette: []; openSettings: [] }>()
 
 const route = useRoute()
 const { theme, toggle } = useTheme()
@@ -21,6 +22,14 @@ const current = computed(() => {
   <header class="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-bg/80 px-4 backdrop-blur-md sm:px-6">
     <button class="rounded-md p-1.5 text-ink-2 hover:bg-surface-2 lg:hidden" @click="emit('openSidebar')">
       <Menu :size="18" />
+    </button>
+    <button
+      class="hidden rounded-lg border border-line bg-surface p-1.5 text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink lg:inline-flex"
+      :title="sidebarCollapsed ? '展开侧边栏 (⌘B)' : '收起侧边栏 (⌘B)'"
+      @click="emit('toggleSidebar')"
+    >
+      <PanelLeftOpen v-if="sidebarCollapsed" :size="15" />
+      <PanelLeftClose v-else :size="15" />
     </button>
 
     <nav class="flex min-w-0 items-center gap-1.5 text-[0.8125rem]">

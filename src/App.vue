@@ -7,7 +7,9 @@ import CommandPalette from '@/components/layout/CommandPalette.vue'
 import SettingsDrawer from '@/components/layout/SettingsDrawer.vue'
 import AuthorModal from '@/components/layout/AuthorModal.vue'
 import ToastHost from '@/components/layout/ToastHost.vue'
+import { useSettings } from '@/core/composables/useSettings'
 
+const { settings, toggleSidebar } = useSettings()
 const sidebarOpen = ref(false)
 const paletteOpen = ref(false)
 const settingsOpen = ref(false)
@@ -20,6 +22,9 @@ function onKeydown(e: KeyboardEvent) {
   } else if ((e.metaKey || e.ctrlKey) && e.key === ',') {
     e.preventDefault()
     settingsOpen.value = !settingsOpen.value
+  } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
+    e.preventDefault()
+    toggleSidebar()
   }
 }
 
@@ -30,13 +35,20 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 <template>
   <SidebarNav
     :open="sidebarOpen"
+    :collapsed="settings.sidebarCollapsed"
     @close="sidebarOpen = false"
+    @toggle-collapse="toggleSidebar"
     @open-palette="paletteOpen = true"
     @open-author="authorOpen = true"
   />
-  <div class="flex min-h-screen flex-col lg:pl-64">
+  <div
+    class="flex min-h-screen flex-col transition-[padding] duration-250"
+    :class="settings.sidebarCollapsed ? 'lg:pl-0' : 'lg:pl-64'"
+  >
     <TopBar
+      :sidebar-collapsed="settings.sidebarCollapsed"
       @open-sidebar="sidebarOpen = true"
+      @toggle-sidebar="toggleSidebar"
       @open-palette="paletteOpen = true"
       @open-settings="settingsOpen = true"
     />

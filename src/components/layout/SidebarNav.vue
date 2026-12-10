@@ -15,6 +15,7 @@ import {
   ChevronsUpDown,
   GripVertical,
   QrCode,
+  PanelLeftClose,
 } from 'lucide-vue-next'
 import { toolsByCategory, getTool } from '@/core/registry/tools'
 import type { CategoryId, ToolMeta } from '@/core/registry/types'
@@ -23,8 +24,8 @@ import { useTheme } from '@/core/composables/useTheme'
 import { usePersisted } from '@/core/composables/usePersisted'
 import { useCategoryOrder } from '@/core/composables/useCategoryOrder'
 
-defineProps<{ open: boolean }>()
-const emit = defineEmits<{ close: []; openPalette: []; openAuthor: [] }>()
+defineProps<{ open: boolean; collapsed?: boolean }>()
+const emit = defineEmits<{ close: []; toggleCollapse: []; openPalette: []; openAuthor: [] }>()
 
 const route = useRoute()
 const { favorites } = useFavorites()
@@ -140,8 +141,11 @@ function onAfter(el: Element) {
     @click="emit('close')"
   />
   <aside
-    class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-surface transition-transform duration-250 lg:translate-x-0"
-    :class="open ? 'translate-x-0' : '-translate-x-full'"
+    class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-surface transition-transform duration-250"
+    :class="[
+      open ? 'translate-x-0' : '-translate-x-full',
+      collapsed ? 'lg:-translate-x-full' : 'lg:translate-x-0',
+    ]"
   >
     <div class="flex items-center gap-2.5 px-5 pb-4 pt-5">
       <RouterLink to="/" class="flex items-center gap-2.5" @click="emit('close')">
@@ -152,6 +156,13 @@ function onAfter(el: Element) {
           Dev<span class="text-accent">Box</span>
         </span>
       </RouterLink>
+      <button
+        class="ml-auto hidden rounded-md p-1.5 text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink lg:inline-flex"
+        title="收起侧边栏 (⌘B)"
+        @click="emit('toggleCollapse')"
+      >
+        <PanelLeftClose :size="16" />
+      </button>
       <button class="ml-auto rounded-md p-1.5 text-ink-2 hover:bg-surface-2 lg:hidden" @click="emit('close')">
         <X :size="17" />
       </button>

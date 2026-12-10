@@ -39,6 +39,7 @@ import {
   FileKey2,
   Bot,
   Shapes,
+  Radio,
 } from 'lucide-vue-next'
 import type { ToolMeta } from './types'
 import { categories } from './categories'
@@ -331,6 +332,15 @@ export const tools: ToolMeta[] = [
     keywords: ['curl', 'http', 'raw', 'charles', 'burp', 'proxyman', 'fetch', 'axios', 'okhttp', 'kotlin', 'swift', 'python', 'requests', 'go', 'api', 'header', 'cookie', 'jwt', 'postman', '请求', '接口', '调试', '抓包', '报文', '去噪', '脱敏'],
     description: 'cURL ↔ HTTP 原始报文双向互转与可视化请求工作台：支持一键去噪脱敏、JWT/Basic 自动解码、8 种语言代码生成、浏览器直连试发与本地历史。',
     component: () => import('@/tools/network/CurlTool.vue'),
+  },
+  {
+    id: 'ws-mqtt',
+    name: 'WebSocket / MQTT 调试台',
+    category: 'network',
+    icon: Radio,
+    keywords: ['ws', 'wss', 'websocket', 'mqtt', 'emqx', 'hivemq', 'mosquitto', 'broker', 'topic', 'pubsub', 'heartbeat', 'iot', 'https', 'mock', '长连接', '调试', '心跳', '推送', '订阅', '发布', '临时服务'],
+    description: '纯前端浏览器直连 WebSocket 与 MQTT 3.1.1 (over WS) 实时调试台：内置公共沙盒与隔离命名空间、自动心跳、JSON 美化，以及 HTTPS / WS / MQTT 本机 3 秒起服命令。',
+    component: () => import('@/tools/network/WsMqttTool.vue'),
   },
   {
     id: 'json-yaml',

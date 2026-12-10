@@ -3,10 +3,14 @@ import { computed, defineAsyncComponent, defineComponent, h, watch, type Compone
 import { useRoute, useRouter } from 'vue-router'
 import { getTool } from '@/core/registry/tools'
 import { useRecents } from '@/core/composables/useRecents'
+import { useToolTabs } from '@/core/composables/useToolTabs'
+
+defineOptions({ name: 'ToolView' })
 
 const route = useRoute()
 const router = useRouter()
 const { recordVisit } = useRecents()
+const { openTab, getTabKey } = useToolTabs()
 
 const LoadingSkeleton = defineComponent({
   render() {
@@ -74,10 +78,11 @@ watch(
   tool,
   (t) => {
     if (!t) {
-      router.replace('/')
+      if (route.name === 'tool') router.replace('/')
       return
     }
     recordVisit(t.id)
+    openTab(t.id)
     document.title = `${t.name} · DevBox`
   },
   { immediate: true },
@@ -86,6 +91,8 @@ watch(
 
 <template>
   <div class="mx-auto max-w-7xl">
-    <component :is="ToolComponent" v-if="ToolComponent" :key="tool!.id" />
+    <KeepAlive :max="6">
+      <component :is="ToolComponent" v-if="ToolComponent && tool" :key="getTabKey(tool.id)" />
+    </KeepAlive>
   </div>
 </template>

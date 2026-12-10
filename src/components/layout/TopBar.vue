@@ -1,16 +1,35 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRoute, RouterLink } from 'vue-router'
-import { Menu, Search, ChevronRight, Sun, Moon, Settings, PanelLeftOpen, PanelLeftClose } from 'lucide-vue-next'
+import { useRoute, useRouter, RouterLink } from 'vue-router'
+import {
+  Menu,
+  Search,
+  ChevronRight,
+  Sun,
+  Moon,
+  Settings,
+  PanelLeftOpen,
+  PanelLeftClose,
+  ArrowLeft,
+  ArrowRight,
+} from 'lucide-vue-next'
 import { getTool } from '@/core/registry/tools'
 import { getCategory } from '@/core/registry/categories'
 import { useTheme } from '@/core/composables/useTheme'
+import { useToolTabs } from '@/core/composables/useToolTabs'
 
 defineProps<{ sidebarCollapsed?: boolean }>()
 const emit = defineEmits<{ openSidebar: []; toggleSidebar: []; openPalette: []; openSettings: [] }>()
 
 const route = useRoute()
+const router = useRouter()
 const { theme, toggle } = useTheme()
+const { canGoBack, canGoForward, stepHistory } = useToolTabs()
+
+function go(delta: -1 | 1) {
+  const target = stepHistory(delta)
+  if (target) void router.push(target)
+}
 
 const current = computed(() => {
   const id = route.params.id
@@ -31,6 +50,27 @@ const current = computed(() => {
       <PanelLeftOpen v-if="sidebarCollapsed" :size="15" />
       <PanelLeftClose v-else :size="15" />
     </button>
+
+    <div class="inline-flex items-center rounded-lg border border-line bg-surface p-0.5">
+      <button
+        type="button"
+        :disabled="!canGoBack"
+        class="rounded-md p-1 text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
+        title="后退到上一个页面"
+        @click="go(-1)"
+      >
+        <ArrowLeft :size="14" />
+      </button>
+      <button
+        type="button"
+        :disabled="!canGoForward"
+        class="rounded-md p-1 text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
+        title="前进到下一个页面"
+        @click="go(1)"
+      >
+        <ArrowRight :size="14" />
+      </button>
+    </div>
 
     <nav class="flex min-w-0 items-center gap-1.5 text-[0.8125rem]">
       <RouterLink to="/" class="shrink-0 text-ink-3 transition-colors hover:text-accent-ink">工具总览</RouterLink>

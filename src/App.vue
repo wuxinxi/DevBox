@@ -1,19 +1,29 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { RouterView } from 'vue-router'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { RouterView, useRoute } from 'vue-router'
 import SidebarNav from '@/components/layout/SidebarNav.vue'
 import TopBar from '@/components/layout/TopBar.vue'
+import ToolTabBar from '@/components/layout/ToolTabBar.vue'
 import CommandPalette from '@/components/layout/CommandPalette.vue'
 import SettingsDrawer from '@/components/layout/SettingsDrawer.vue'
 import AuthorModal from '@/components/layout/AuthorModal.vue'
 import ToastHost from '@/components/layout/ToastHost.vue'
 import { useSettings } from '@/core/composables/useSettings'
+import { useToolTabs } from '@/core/composables/useToolTabs'
 
+const route = useRoute()
 const { settings, toggleSidebar } = useSettings()
+const { recordRoute } = useToolTabs()
 const sidebarOpen = ref(false)
 const paletteOpen = ref(false)
 const settingsOpen = ref(false)
 const authorOpen = ref(false)
+
+watch(
+  () => route.fullPath,
+  (path) => recordRoute(path),
+  { immediate: true },
+)
 
 function onKeydown(e: KeyboardEvent) {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -52,10 +62,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       @open-palette="paletteOpen = true"
       @open-settings="settingsOpen = true"
     />
+    <ToolTabBar />
     <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <RouterView v-slot="{ Component }">
         <Transition name="fade-slide" mode="out-in">
-          <component :is="Component" />
+          <KeepAlive include="ToolView">
+            <component :is="Component" />
+          </KeepAlive>
         </Transition>
       </RouterView>
     </main>

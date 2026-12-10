@@ -1,4 +1,4 @@
-import { Binary, Type, Braces, Clock, Fingerprint, Wand2, Palette, Network, Smartphone } from 'lucide-vue-next'
+import { Binary, Type, Braces, Clock, Fingerprint, Wand2, Palette, Network, Smartphone, Bot } from 'lucide-vue-next'
 import type { CategoryMeta, CategoryId } from './types'
 
 export const categories: CategoryMeta[] = [
@@ -82,6 +82,15 @@ export const categories: CategoryMeta[] = [
     color: 'var(--teal)',
     soft: 'var(--teal-soft)',
     order: 9,
+  },
+  {
+    id: 'ai',
+    name: 'AI 开发',
+    tagline: 'OpenAI · Anthropic · SSE · LLM 协议',
+    icon: Bot,
+    color: 'var(--violet)',
+    soft: 'var(--violet-soft)',
+    order: 10,
   },
 ]
 

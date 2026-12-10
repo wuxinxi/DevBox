@@ -37,6 +37,7 @@ import {
   Gauge,
   PenTool,
   FileKey2,
+  Bot,
 } from 'lucide-vue-next'
 import type { ToolMeta } from './types'
 import { categories } from './categories'
@@ -383,6 +384,15 @@ export const tools: ToolMeta[] = [
     keywords: ['sql', 'mysql', 'postgresql', 'postgres', 'sqlite', 'tsql', 'format', 'minify', 'query', 'ddl', '数据库', '格式化', '压缩', '美化'],
     description: '多方言 SQL 美化与单行压缩（MySQL / PostgreSQL / SQLite / T-SQL），语法高亮、表名提取、注释清理与高危无 WHERE 预警。',
     component: () => import('@/tools/network/SqlFormatTool.vue'),
+  },
+  {
+    id: 'llm-protocol',
+    name: 'LLM 协议工作台',
+    category: 'ai',
+    icon: Bot,
+    keywords: ['ai', 'llm', 'openai', 'anthropic', 'claude', 'gpt', 'deepseek', 'ollama', 'sse', 'stream', 'chat', 'completions', 'responses', 'messages', 'tool_calls', 'tool_use', 'thinking', 'reasoning', 'token', '大模型', '协议', '流式', '调试', '模拟', '解析'],
+    description: 'OpenAI Chat / Responses 与 Anthropic Messages 协议一站式工作台：支持任意 API 直连调用并自动解析、SSE 流式帧剖析与互转、零 Key 模拟回放及字段对照学习。',
+    component: () => import('@/tools/ai/LlmProtocolTool.vue'),
   },
 ]
 

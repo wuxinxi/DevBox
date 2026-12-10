@@ -5,7 +5,7 @@ export const categories: CategoryMeta[] = [
   {
     id: 'encoding',
     name: '编码解码',
-    tagline: 'URL · Base64 · Unicode · SVG 压缩',
+    tagline: 'URL · Base64 · Unicode · 进制',
     icon: Binary,
     color: 'var(--accent)',
     soft: 'var(--accent-soft)',
@@ -58,8 +58,8 @@ export const categories: CategoryMeta[] = [
   },
   {
     id: 'color',
-    name: '颜色',
-    tagline: '多端色值 · 截图灰度 · 语义主题与阴影',
+    name: '视觉设计',
+    tagline: '图标库 · 颜色主题 · SVG 多端导出',
     icon: Palette,
     color: 'var(--pink)',
     soft: 'var(--pink-soft)',

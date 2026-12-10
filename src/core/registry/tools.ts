@@ -38,6 +38,7 @@ import {
   PenTool,
   FileKey2,
   Bot,
+  Shapes,
 } from 'lucide-vue-next'
 import type { ToolMeta } from './types'
 import { categories } from './categories'
@@ -82,7 +83,7 @@ export const tools: ToolMeta[] = [
   {
     id: 'svg',
     name: 'SVG 预览与多端导出',
-    category: 'encoding',
+    category: 'color',
     icon: PenTool,
     keywords: ['svg', 'vector', 'icon', 'compress', 'optimize', 'compose', 'imagevector', 'swiftui', 'xcode', 'imageset', 'android', 'drawable', 'vue', 'react', 'tsx', 'png', '矢量', '图标', '压缩', '组件', '切图'],
     description: 'SVG 预览、压缩与移动端资源工作台：一键生成 Compose ImageVector、SwiftUI Shape、Android Drawable 多密度 ZIP、Xcode .imageset 与 Vue/React 组件。',
@@ -294,6 +295,15 @@ export const tools: ToolMeta[] = [
     keywords: ['color', 'hex', 'hex8', 'argb', 'rgba', 'rgb', 'hsl', 'oklch', 'compose', 'android', 'swiftui', 'flutter', 'tailwind', 'alpha', 'opacity', 'eyedropper', 'screenshot', 'greyscale', 'shadow', 'semantic', 'tokens', '颜色', '色值', '取色器', '吸管', '透明度', '截图取色', '灰度检验', '微染灰', '染色阴影', '语义主题'],
     description: '多端色值秒转与透明度 16 进制速算、粘贴截图放大镜取色与灰度检验，以及品牌微染灰、5 态交互色与染色阴影生成（导出 CSS / Tailwind v4 / Compose / SwiftUI）。',
     component: () => import('@/tools/color/ColorTool.vue'),
+  },
+  {
+    id: 'icon-hub',
+    name: '图标库与多端导出',
+    category: 'color',
+    icon: Shapes,
+    keywords: ['icon', 'icons', 'material', 'symbols', 'lucide', 'tabler', 'heroicons', 'phosphor', 'solar', 'iconify', 'svg', 'png', 'compose', 'imagevector', 'swiftui', 'android', 'drawable', 'imageset', 'vue', 'react', '图标', '图标库', '矢量', '搜索', '导出'],
+    description: '聚合 Material Symbols / Lucide / Tabler / Heroicons 等 6 大开源图标库（支持中英文检索与收藏），实时调色/尺寸/线宽，一键导出 SVG、PNG、Vue/React、Compose 与 SwiftUI。',
+    component: () => import('@/tools/color/IconHubTool.vue'),
   },
   {
     id: 'markdown',

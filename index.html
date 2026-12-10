@@ -3,11 +3,58 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="DevBox — 开发者工具箱" />
-    <title>DevBox · 开发者工具箱</title>
+    <title>DevBox · 离线开发者工具箱｜JSON/cURL/MQTT/LLM 协议调试</title>
+    <meta
+      name="description"
+      content="DevBox 是 100% 浏览器本地运行的离线开发者工具箱，零数据上传、打开即用。收录 __TOOL_COUNT__ 款工具：JSON/SQL 格式化、JWT 与 X.509 证书解析、cURL/WebSocket/MQTT 调试、OpenAI/Anthropic LLM 协议工作台、图标库与 SVG/配色多端导出、APK 离线分析等。"
+    />
+    <meta
+      name="keywords"
+      content="DevBox,开发者工具箱,在线开发工具,离线工具,JSON格式化,JWT解析,cURL调试,WebSocket调试,MQTT调试,LLM协议,X.509证书解析,APK分析,图标库,SVG导出,配色工作台,正则表达式,Cron表达式,时间戳转换"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="DevBox" />
+    <link rel="canonical" href="https://devbox.xxstudy.cn/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#f5f3ef" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content="DevBox · 开发者工具箱" />
+    <meta property="og:title" content="DevBox · 离线开发者工具箱" />
+    <meta
+      property="og:description"
+      content="100% 浏览器本地运行的开发者工具箱，收录 __TOOL_COUNT__ 款工具：JSON、cURL、WebSocket/MQTT、LLM 协议、X.509 证书、APK 离线分析、图标库与多端 SVG/配色导出。"
+    />
+    <meta property="og:url" content="https://devbox.xxstudy.cn/" />
+    <meta property="og:image" content="https://devbox.xxstudy.cn/og-cover.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="DevBox 离线开发者工具箱" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="DevBox · 离线开发者工具箱" />
+    <meta
+      name="twitter:description"
+      content="100% 浏览器本地运行的开发者工具箱，收录 __TOOL_COUNT__ 款编程、协议调试、视觉设计与移动端开发工具。"
+    />
+    <meta name="twitter:image" content="https://devbox.xxstudy.cn/og-cover.png" />
+
+    <!-- Structured Data (JSON-LD)，构建时会被替换为包含完整工具列表的版本 -->
+    <script id="devbox-jsonld" type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "DevBox · 开发者工具箱",
+        "url": "https://devbox.xxstudy.cn/",
+        "inLanguage": "zh-CN"
+      }
+    </script>
+
     <script>
       try {
         const t = JSON.parse(localStorage.getItem('devbox:v1:theme') || 'null')
@@ -18,6 +65,7 @@
   </head>
   <body>
     <div id="app"></div>
+    <noscript>DevBox 的交互式工作台需要开启 JavaScript。</noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

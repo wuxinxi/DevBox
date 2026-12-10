@@ -83,7 +83,6 @@ watch(
     }
     recordVisit(t.id)
     openTab(t.id)
-    document.title = `${t.name} · DevBox`
   },
   { immediate: true },
 )

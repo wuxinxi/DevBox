@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#faf8f5" />
+      <stop offset="100%" stop-color="#f2ede6" />
+    </linearGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#d6cfc4" />
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)" />
+  <rect width="1200" height="630" fill="url(#dots)" opacity="0.65" />
+
+  <!-- Subtle orange glow -->
+  <circle cx="1020" cy="120" r="240" fill="#ff4d00" opacity="0.08" />
+  <circle cx="180" cy="540" r="200" fill="#7c3aed" opacity="0.06" />
+
+  <!-- Main Card -->
+  <rect x="76" y="76" width="1048" height="478" rx="28" fill="#ffffff" stroke="#e6dfd5" stroke-width="2" />
+
+  <!-- Brand Icon -->
+  <rect x="132" y="136" width="76" height="76" rx="20" fill="#ff4d00" />
+  <path d="M153 162l13 12-13 12" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  <path d="M170 186h18" stroke="#ffd9c2" stroke-width="6" stroke-linecap="round" fill="none" />
+
+  <!-- Brand Title -->
+  <text x="232" y="172" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="44" font-weight="800" fill="#18181b">DevBox</text>
+  <text x="232" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" font-weight="500" fill="#71717a">devbox.xxstudy.cn · 100% 本地离线运行的开发者工具箱</text>
+
+  <!-- Main Tagline -->
+  <text x="132" y="294" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="38" font-weight="700" fill="#18181b">40+ 高频开发工具，打开即用、零数据上传</text>
+  <text x="132" y="344" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="23" fill="#52525b">覆盖编解码、JSON/SQL、网络协议调试、AI 大模型协议、视觉图标与移动端分析</text>
+
+  <!-- Feature Pills -->
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="18" font-weight="600">
+    <rect x="132" y="392" width="186" height="44" rx="12" fill="#fff1eb" stroke="#ffd4c2" />
+    <text x="225" y="420" text-anchor="middle" fill="#c23b00">JSON / SQL / 正则</text>
+
+    <rect x="334" y="392" width="212" height="44" rx="12" fill="#f3f0ff" stroke="#ddd6fe" />
+    <text x="440" y="420" text-anchor="middle" fill="#6d28d9">cURL / WS / MQTT</text>
+
+    <rect x="562" y="392" width="212" height="44" rx="12" fill="#ecfdf5" stroke="#a7f3d0" />
+    <text x="668" y="420" text-anchor="middle" fill="#047857">LLM 协议 / X.509</text>
+
+    <rect x="790" y="392" width="248" height="44" rx="12" fill="#fdf2f8" stroke="#fbcfe8" />
+    <text x="914" y="420" text-anchor="middle" fill="#be185d">图标库 / SVG / 语义配色</text>
+  </g>
+
+  <!-- Footer -->
+  <text x="132" y="502" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" fill="#a1a1aa">Pure Client-Side · Privacy First · Zero Backend · Instant Load</text>
+</svg>

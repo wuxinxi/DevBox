@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
 import ToolView from '@/views/ToolView.vue'
+import { getTool } from '@/core/registry/tools'
+import { applyHomeSeo, applyToolSeo } from '@/core/seo/head'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -15,5 +17,13 @@ export const router = createRouter({
 })
 
 router.afterEach((to) => {
-  if (to.name === 'home') document.title = 'DevBox · 开发者工具箱'
+  if (to.name === 'tool') {
+    const id = String(to.params.id ?? '')
+    const tool = getTool(id)
+    if (tool) {
+      applyToolSeo(tool)
+      return
+    }
+  }
+  applyHomeSeo()
 })

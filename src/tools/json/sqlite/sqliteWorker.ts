@@ -5,10 +5,13 @@ import { gunzipSync, unzipSync } from 'fflate'
 import { SAMPLE_DB_SQL } from './sampleDb'
 import { quoteSqlIdent } from './exporters'
 import { parseSqlNumericInput } from './values'
+import { measureStorageRoots } from './storage'
+import { sqlTokens, unquoteSqlName, viewQueryDefinition } from './sqlText'
 import type {
   BrowseParams,
   BrowseResult,
   ColumnInfo,
+  DatabaseStorageStats,
   DbMeta,
   DbSchema,
   ExecSqlResult,
@@ -16,11 +19,15 @@ import type {
   FilterRule,
   ForeignKeyInfo,
   IndexInfo,
+  QueryPlanKind,
+  QueryPlanNode,
+  QueryPlanStatement,
   QueryResultSet,
   RowMutationField,
   SqlScalar,
   StandaloneIndex,
   TableSchema,
+  TableStorageStat,
   TriggerInfo,
   WorkerRequest,
   WorkerResponse,
@@ -245,6 +252,7 @@ function inspectDatabase(db: Database): { meta: DbMeta; schema: DbSchema } {
         tableIndexes.push({
           name: idxName,
           unique,
+          partial: Number(idxRow[4] ?? 0) === 1,
           origin,
           columns: idxCols,
           sql: matched?.sql ?? null,
@@ -548,6 +556,201 @@ function databaseRevision(db: Database): string {
   ].join(':')
 }
 
+function splitSqlStatements(sql: string): string[] {
+  const statements: string[] = []
+  let start = 0
+  for (const token of sqlTokens(sql)) {
+    if (token.quoted || token.text !== ';') continue
+    const chunk = sql.slice(start, token.start).trim()
+    if (chunk) statements.push(chunk)
+    start = token.end
+  }
+  const tail = sql.slice(start).trim()
+  if (tail) statements.push(tail)
+  return statements
+}
+
+function stripLeadingComments(sql: string): string {
+  const first = sqlTokens(sql)[0]
+  return first ? sql.slice(first.start) : ''
+}
+
+function planTableAliases(db: Database, sql: string): Map<string, string> {
+  const tables = (db.exec("SELECT name FROM sqlite_schema WHERE type = 'table'")[0]?.values ?? []).map((r) => String(r[0]))
+  const aliases = new Map(tables.map((name) => [name.toLowerCase(), name]))
+  const tokens = sqlTokens(sql)
+  const reserved = new Set(['WHERE', 'ON', 'USING', 'JOIN', 'LEFT', 'RIGHT', 'INNER', 'CROSS', 'FULL', 'OUTER', 'GROUP', 'ORDER', 'LIMIT', 'UNION', 'INDEXED', 'NOT', 'SET', 'RETURNING'])
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i]!
+    if (token.quoted || !/^(FROM|JOIN|UPDATE|INTO)$/i.test(token.text)) continue
+    let tableIndex = i + 1
+    if (tokens[tableIndex + 1]?.text === '.') tableIndex += 2
+    const name = unquoteSqlName(tokens[tableIndex]?.text ?? '')
+    const real = tables.find((t) => t.toLowerCase() === name.toLowerCase())
+    if (!real) continue
+    let aliasIndex = tableIndex + 1
+    if (!tokens[aliasIndex]?.quoted && tokens[aliasIndex]?.text.toUpperCase() === 'AS') aliasIndex++
+    const alias = tokens[aliasIndex]
+    if (alias && (alias.quoted || (/^[\w\u0080-\uffff]+$/.test(alias.text) && !reserved.has(alias.text.toUpperCase())))) {
+      aliases.set(unquoteSqlName(alias.text).toLowerCase(), real)
+    }
+  }
+  return aliases
+}
+
+function classifyPlanDetail(detail: string, aliases: Map<string, string>): Omit<QueryPlanNode, 'id' | 'parent' | 'detail'> {
+  const upper = detail.toUpperCase()
+  let kind: QueryPlanKind = 'other'
+  if (upper.includes('USE TEMP B-TREE')) kind = 'temp'
+  else if (upper.startsWith('SEARCH ')) kind = 'search'
+  else if (upper.startsWith('SCAN ')) kind = 'scan'
+  else if (/COMPOUND|CO-ROUTINE|COROUTINE|MERGE|MULTI-INDEX|MATERIALIZE|SUBQUERY/.test(upper)) kind = 'compound'
+
+  const label = detail.match(/^(?:SCAN|SEARCH)\s+(?:TABLE\s+)?(.+?)(?:\s+USING\b|\s+VIRTUAL TABLE\b|$)/i)?.[1]
+  const tableLabel = label ? unquoteSqlName(label.trim()) : undefined
+  const tableName = tableLabel ? aliases.get(tableLabel.toLowerCase()) : undefined
+  const index = detail.match(/USING\s+(COVERING\s+)?INDEX\s+(.+?)(?:\s+\(|$)/i)
+  const isCoveringIndex = /USING\s+(?:AUTOMATIC\s+(?:PARTIAL\s+)?)?COVERING\s+INDEX/i.test(detail)
+  const primary = /USING\s+(?:INTEGER\s+)?PRIMARY\s+KEY/i.test(detail)
+  const automatic = /USING\s+AUTOMATIC\b/i.test(detail)
+  const usesIndex = Boolean(index || primary || automatic || /VIRTUAL TABLE INDEX/i.test(detail))
+  const indexName = index?.[2] ? unquoteSqlName(index[2]) : primary ? 'PRIMARY KEY' : automatic ? '自动索引' : undefined
+  return { kind, tableLabel, tableName, indexName, isCoveringIndex, usesIndex }
+}
+
+function explainQueryPlan(db: Database, rawSql: string): { statements: QueryPlanStatement[]; durationMs: number } {
+  const t0 = performance.now()
+  const rawChunks = splitSqlStatements(rawSql)
+    .map(stripLeadingComments)
+    .filter((s) => s.length > 0)
+
+  if (rawChunks.length === 0) {
+    throw new Error('请输入需要分析执行计划的 SQL 语句。')
+  }
+
+  const statements: QueryPlanStatement[] = []
+  for (const chunk of rawChunks) {
+    const tokens = sqlTokens(chunk)
+    let first = 0
+    if (!tokens[0]?.quoted && tokens[0]?.text.toUpperCase() === 'EXPLAIN') {
+      first = 1
+      if (tokens[1]?.text.toUpperCase() === 'QUERY' && tokens[2]?.text.toUpperCase() === 'PLAN') first = 3
+    }
+    const token = tokens[first]
+    const clean = token ? chunk.slice(token.start).trim() : ''
+    if (!clean) continue
+    // Some PRAGMAs change connection settings during preparation, even under EXPLAIN.
+    if (token?.quoted || !/^(SELECT|WITH|VALUES|INSERT|UPDATE|DELETE|REPLACE)$/i.test(token?.text ?? '')) {
+      throw new Error('执行计划仅支持 SELECT / WITH / VALUES 或 INSERT / UPDATE / DELETE / REPLACE，请移除 PRAGMA 和 DDL 语句。')
+    }
+    const res = db.exec(`EXPLAIN QUERY PLAN ${clean}`)
+    const aliases = planTableAliases(db, clean)
+    const nodes: QueryPlanNode[] = (res[0]?.values ?? []).map((row) => {
+      const detail = String(row[3] ?? '')
+      return {
+        id: Number(row[0] ?? 0),
+        parent: Number(row[1] ?? 0),
+        detail,
+        ...classifyPlanDetail(detail, aliases),
+      }
+    })
+    statements.push({ sql: clean, nodes })
+  }
+
+  if (statements.length === 0) {
+    throw new Error('未找到可分析的 SQL 语句。')
+  }
+
+  return {
+    statements,
+    durationMs: Math.round((performance.now() - t0) * 100) / 100,
+  }
+}
+
+function analyzeDatabaseStorage(db: Database): DatabaseStorageStats {
+  const pageSize = Number(queryScalar(db, 'PRAGMA page_size') ?? 4096)
+  const freelistPages = Number(queryScalar(db, 'PRAGMA freelist_count') ?? 0)
+  const bytes = db.export()
+  activeFileBytes = bytes.byteLength
+  const objects = (db.exec(
+    "SELECT name, tbl_name, type, rootpage FROM sqlite_schema WHERE type IN ('table', 'index')",
+  )[0]?.values ?? []).map((r) => ({ name: String(r[0]), table: String(r[1]), type: String(r[2]), rootPage: Number(r[3]) }))
+  const sizes = measureStorageRoots(bytes, [{ name: 'sqlite_schema', rootPage: 1 }, ...objects])
+  const tables: TableStorageStat[] = []
+  for (const object of objects) {
+    if (object.type !== 'table' || object.name.toLowerCase().startsWith('sqlite_')) continue
+    const rowCount = Number(queryScalar(db, `SELECT COUNT(*) FROM ${quoteSqlIdent(object.name)}`) ?? 0)
+    const tableBytes = sizes.get(object.name) ?? 0
+    const indexBytes = objects.filter((o) => o.type === 'index' && o.table === object.name)
+      .reduce((sum, index) => sum + (sizes.get(index.name) ?? 0), 0)
+    tables.push({
+      name: object.name, rowCount,
+      columnCount: getColumns(db, object.name).length,
+      indexCount: (db.exec(`PRAGMA index_list(${quoteSqlIdent(object.name)})`)[0]?.values ?? []).length,
+      tableBytes, indexBytes, allocatedBytes: tableBytes + indexBytes,
+      avgRowBytes: rowCount > 0 ? Math.round(tableBytes / rowCount) : 0,
+    })
+  }
+  tables.sort((a, b) => b.allocatedBytes - a.allocatedBytes || a.name.localeCompare(b.name))
+  const tableBytes = tables.reduce((sum, t) => sum + t.tableBytes, 0)
+  const indexBytes = tables.reduce((sum, t) => sum + t.indexBytes, 0)
+  const totalAllocatedBytes = tableBytes + indexBytes
+  const reclaimableBytes = freelistPages * pageSize
+  return {
+    fileBytes: bytes.byteLength, pageSize, pageCount: bytes.byteLength / pageSize, freelistPages, reclaimableBytes,
+    totalRows: tables.reduce((sum, t) => sum + t.rowCount, 0),
+    totalAllocatedBytes, tableBytes, indexBytes,
+    systemBytes: Math.max(0, bytes.byteLength - totalAllocatedBytes - reclaimableBytes), tables,
+  }
+}
+
+function withSchemaSavepoint(db: Database, action: () => void) {
+  db.exec('SAVEPOINT devbox_schema_edit')
+  try {
+    action()
+    // Resolve views before committing so a malformed replacement preserves the old definition.
+    inspectDatabase(db)
+    db.exec('RELEASE devbox_schema_edit')
+  } catch (err) {
+    db.exec('ROLLBACK TO devbox_schema_edit; RELEASE devbox_schema_edit')
+    throw err
+  }
+}
+
+function runSingleDdl(db: Database, sql: string, kind: 'INDEX' | 'VIEW') {
+  const tokens = sqlTokens(sql)
+  if (tokens.some((t, i) => !t.quoted && t.text === ';' && i < tokens.length - 1)) {
+    throw new Error('仅允许单条对象定义语句。')
+  }
+  let count = 0
+  for (const stmt of db.iterateStatements(sql)) {
+    const normalized = stripLeadingComments(stmt.getSQL())
+    if (++count > 1 || !new RegExp(`^CREATE\\s+(?:UNIQUE\\s+)?${kind}\\b`, 'i').test(normalized)) {
+      throw new Error('仅允许单条对象定义语句。')
+    }
+    stmt.step()
+  }
+  if (count !== 1) throw new Error('请输入对象定义语句。')
+}
+
+function saveView(db: Database, viewName: string, query: string, replaceExisting: boolean) {
+  if (!viewName.trim() || /^sqlite_/i.test(viewName)) throw new Error('请输入有效的视图名称。')
+  const first = sqlTokens(query)[0]
+  if (!first || first.quoted || !/^(SELECT|WITH|VALUES)$/i.test(first.text)) {
+    throw new Error('视图定义必须为 SELECT / WITH / VALUES 查询。')
+  }
+  const existing = db.exec('SELECT type, sql FROM sqlite_schema WHERE name = ? COLLATE NOCASE', [viewName])[0]?.values[0]
+  if (existing && (existing[0] !== 'view' || !replaceExisting)) throw new Error(`对象 ${viewName} 已存在。`)
+  const columnsSql = existing ? viewQueryDefinition(String(existing[1])).columnsSql : ''
+  const triggers = db.exec("SELECT sql FROM sqlite_schema WHERE type = 'trigger' AND tbl_name = ? COLLATE NOCASE", [viewName])[0]?.values ?? []
+  withSchemaSavepoint(db, () => {
+    if (existing) db.exec(`DROP VIEW ${quoteSqlIdent(viewName)}`)
+    runSingleDdl(db, `CREATE VIEW ${quoteSqlIdent(viewName)}${columnsSql} AS ${query}`, 'VIEW')
+    db.exec(`SELECT * FROM ${quoteSqlIdent(viewName)} LIMIT 0`)
+    for (const trigger of triggers) if (trigger[0]) db.exec(String(trigger[0]))
+  })
+}
+
 function executeSql(db: Database, sql: string, maxRows: number): QueryResultSet[] {
   const results: QueryResultSet[] = []
   // Step all statements, but retain only the display limit and read integers before Number rounding.
@@ -712,6 +915,66 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
         } else {
           respond({ id: msg.id, ok: true, type: 'executed', data })
         }
+        break
+      }
+
+      case 'explainQuery': {
+        const db = ensureDb()
+        const { statements, durationMs } = explainQueryPlan(db, msg.sql)
+        respond({ id: msg.id, ok: true, type: 'queryPlan', statements, durationMs })
+        break
+      }
+
+      case 'analyzeStorage': {
+        const db = ensureDb()
+        const stats = analyzeDatabaseStorage(db)
+        respond({ id: msg.id, ok: true, type: 'storageStats', stats })
+        break
+      }
+
+      case 'createIndex': {
+        const db = ensureDb()
+        withSchemaSavepoint(db, () => runSingleDdl(db, msg.sql, 'INDEX'))
+        isDirty = true
+        const { meta, schema } = inspectDatabase(db)
+        respond({ id: msg.id, ok: true, type: 'schema', meta, schema })
+        break
+      }
+
+      case 'saveView': {
+        const db = ensureDb()
+        saveView(db, msg.viewName, msg.query, msg.replaceExisting)
+        isDirty = true
+        const { meta, schema } = inspectDatabase(db)
+        respond({ id: msg.id, ok: true, type: 'schema', meta, schema })
+        break
+      }
+
+      case 'previewView': {
+        const db = ensureDb()
+        const tokens = sqlTokens(msg.query)
+        const last = tokens[tokens.length - 1]
+        const query = last?.text === ';' && !last.quoted ? msg.query.slice(0, last.start) : msg.query
+        if (sqlTokens(query).some((t) => !t.quoted && t.text === ';')) throw new Error('仅支持预览一条查询。')
+        const stmt = db.prepare(`SELECT * FROM (\n${query}\n) LIMIT 11`)
+        try {
+          const columns = stmt.getColumnNames()
+          const rows: SqlScalar[][] = []
+          while (stmt.step()) rows.push(readSqlRow(stmt))
+          respond({ id: msg.id, ok: true, type: 'viewPreview', data: { columns, rows: rows.slice(0, 10), truncated: rows.length > 10, totalCount: rows.length } })
+        } finally {
+          stmt.free()
+        }
+        break
+      }
+
+      case 'dropView': {
+        const db = ensureDb()
+        // Roll back if another view would become invalid after the deletion.
+        withSchemaSavepoint(db, () => db.exec(`DROP VIEW ${quoteSqlIdent(msg.viewName)}`))
+        isDirty = true
+        const { meta, schema } = inspectDatabase(db)
+        respond({ id: msg.id, ok: true, type: 'schema', meta, schema })
         break
       }
 

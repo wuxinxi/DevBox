@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { after, test } from 'node:test'
 import { createServer } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { createRenderer, ssrContextKey } from 'vue'
+import { createRenderer, ssrContextKey, nextTick } from 'vue'
 import { gzipSync, zipSync } from 'fflate'
 
 const require = createRequire(import.meta.url)
@@ -84,6 +84,12 @@ const rows = async (query) => (await sql(query)).data.results[0]?.rows ?? []
 const exporters = await server.ssrLoadModule('/src/tools/json/sqlite/exporters.ts')
 const { default: RowInspector } = await server.ssrLoadModule('/src/tools/json/sqlite/RowInspectorDrawer.vue')
 const { default: SqliteTool } = await server.ssrLoadModule('/src/tools/json/SqliteTool.vue')
+const { default: QueryPlanTree } = await server.ssrLoadModule('/src/tools/json/sqlite/QueryPlanTree.vue')
+const { default: CreateIndexModal } = await server.ssrLoadModule('/src/tools/json/sqlite/CreateIndexModal.vue')
+const { default: CreateViewModal } = await server.ssrLoadModule('/src/tools/json/sqlite/CreateViewModal.vue')
+const { viewQueryDefinition } = await server.ssrLoadModule('/src/tools/json/sqlite/sqlText.ts')
+const { measureStorageRoots } = await server.ssrLoadModule('/src/tools/json/sqlite/storage.ts')
+const { buildViewQuery, parseViewQuery, suggestViewJoins } = await server.ssrLoadModule('/src/tools/json/sqlite/viewBuilder.ts')
 
 // Exercise the drawer's actual setup and event handlers without requiring a browser DOM.
 function mountComponent(component, props) {
@@ -106,6 +112,42 @@ function mountRowInspector(props) {
     onClose: () => events.push(['close']),
   })
   return { ...mounted, events }
+}
+
+function mountWorkbench() {
+  const originalWorker = globalThis.Worker
+  const originalWindow = globalThis.window
+  const originalPost = self.postMessage
+  let worker
+  globalThis.Worker = class {
+    constructor() { worker = this }
+    postMessage(data) { queueMicrotask(() => self.onmessage({ data: structuredClone(data) })) }
+    terminate() {}
+  }
+  globalThis.window = { addEventListener() {}, removeEventListener() {} }
+  const deferred = []
+  let holdStorage = false
+  self.postMessage = (message) => {
+    if (holdStorage && message.type === 'storageStats') deferred.push(structuredClone(message))
+    else worker?.onmessage?.({ data: structuredClone(message) })
+  }
+  const mounted = mountComponent(SqliteTool, {})
+  return {
+    state: mounted.state,
+    holdStorage: () => { holdStorage = true },
+    releaseStorage: () => {
+      holdStorage = false
+      for (const message of deferred.splice(0)) worker.onmessage({ data: message })
+    },
+    unmount() {
+      mounted.unmount()
+      self.postMessage = originalPost
+      if (originalWorker === undefined) delete globalThis.Worker
+      else globalThis.Worker = originalWorker
+      if (originalWindow === undefined) delete globalThis.window
+      else globalThis.window = originalWindow
+    },
+  }
 }
 
 test('editing and deleting one row survives a shadowed rowid', async () => {
@@ -494,4 +536,650 @@ test('nested FilterGroup combines AND and OR with explicit parentheses', async (
     },
   })
   assert.deepEqual(res2.data.rows.map((r) => r[0]), [2, 3])
+})
+
+test('explainQuery classifies SCAN, SEARCH USING INDEX, TEMP B-TREE and handles semicolons safely', async () => {
+  await fresh()
+  await sql(`
+    CREATE TABLE events (
+      id INTEGER PRIMARY KEY,
+      kind TEXT NOT NULL,
+      ts INTEGER NOT NULL,
+      note TEXT
+    );
+    INSERT INTO events (kind, ts, note) VALUES
+      ('a;b', 100, 'first'),
+      ('c', 200, 'second');
+  `)
+
+  const scanPlan = await success({
+    type: 'explainQuery',
+    sql: `-- comment with ; semicolon\nSELECT * FROM "events" WHERE kind = 'a;b' ORDER BY ts DESC;`,
+  })
+  assert.equal(scanPlan.type, 'queryPlan')
+  assert.equal(scanPlan.statements.length, 1)
+  const scanNodes = scanPlan.statements[0].nodes
+  assert.ok(scanNodes.some((n) => n.kind === 'scan' && n.tableName === 'events'))
+  assert.ok(scanNodes.some((n) => n.kind === 'temp'))
+
+  // Ensure explainQuery did not mutate rows
+  const countCheck = await success({ type: 'execSql', sql: 'SELECT COUNT(*) FROM events;' })
+  assert.equal(countCheck.data.results[0].rows[0][0], 2)
+
+  await sql('CREATE INDEX idx_events_kind_ts ON events(kind, ts DESC);')
+
+  const indexPlan = await success({
+    type: 'explainQuery',
+    sql: `SELECT * FROM "events" WHERE kind = 'a;b' ORDER BY ts DESC;`,
+  })
+  assert.equal(indexPlan.type, 'queryPlan')
+  assert.equal(indexPlan.statements.length, 1)
+  const idxNodes = indexPlan.statements[0].nodes
+  assert.ok(
+    idxNodes.some(
+      (n) => n.kind === 'search' && n.tableName === 'events' && n.indexName === 'idx_events_kind_ts',
+    ),
+  )
+  assert.ok(!idxNodes.some((n) => n.kind === 'temp'))
+})
+
+test('analyzeStorage reports page metrics, table ordering, and freelist reclamation after VACUUM', async () => {
+  await fresh()
+  await sql(`
+    CREATE TABLE big_tbl (id INTEGER PRIMARY KEY, payload TEXT);
+    CREATE TABLE small_tbl (id INTEGER PRIMARY KEY, tag TEXT);
+    INSERT INTO small_tbl (tag) VALUES ('ok');
+  `)
+
+  // Insert enough payload to span multiple SQLite pages so DELETE creates freelist pages
+  for (let i = 0; i < 40; i++) {
+    await sql(`INSERT INTO big_tbl (payload) VALUES ('${'x'.repeat(500)}_${i}');`)
+  }
+
+  const initial = await success({ type: 'analyzeStorage' })
+  assert.equal(initial.type, 'storageStats')
+  assert.ok(initial.stats.pageSize > 0)
+  assert.ok(initial.stats.pageCount > 0)
+  assert.equal(initial.stats.totalRows, 41)
+  assert.ok(initial.stats.totalAllocatedBytes > 20000)
+  assert.equal(initial.stats.tables[0].name, 'big_tbl')
+
+  await sql('DELETE FROM big_tbl;')
+  const beforeVacuum = await success({ type: 'analyzeStorage' })
+  assert.ok(beforeVacuum.stats.freelistPages > 0)
+  assert.equal(
+    beforeVacuum.stats.reclaimableBytes,
+    beforeVacuum.stats.freelistPages * beforeVacuum.stats.pageSize,
+  )
+
+  await sql('VACUUM;')
+  const afterVacuum = await success({ type: 'analyzeStorage' })
+  assert.equal(afterVacuum.stats.freelistPages, 0)
+  assert.equal(afterVacuum.stats.reclaimableBytes, 0)
+})
+
+test('plan analysis never executes writes or connection PRAGMAs', async () => {
+  await fresh()
+  await sql('CREATE TABLE t(id INTEGER); INSERT INTO t VALUES(1)')
+  const before = (await success({ type: 'exportDb' })).buffer
+  await success({ type: 'explainQuery', sql: "UPDATE t SET id=9; DELETE FROM t; SELECT ';'" })
+  const blocked = await send({ type: 'explainQuery', sql: 'PRAGMA user_version=7; PRAGMA foreign_keys=OFF;' })
+  assert.equal(blocked.ok, false)
+  assert.deepEqual(await rows('SELECT * FROM t'), [[1]])
+  assert.deepEqual(await rows('PRAGMA user_version; PRAGMA foreign_keys'), [[0]])
+  assert.deepEqual((await sql('PRAGMA foreign_keys')).data.results[0].rows, [[1]])
+  const after = (await success({ type: 'exportDb' })).buffer
+  assert.deepEqual(new Uint8Array(after), new Uint8Array(before))
+})
+
+test('plan labels resolve quoted names and aliases and distinguish covering index scans', async () => {
+  await fresh()
+  await sql('CREATE TABLE "order items"(id INTEGER PRIMARY KEY,kind TEXT); CREATE INDEX "idx order kind" ON "order items"(kind);')
+  const plan = await success({ type: 'explainQuery', sql: 'EXPLAIN QUERY PLAN SELECT e.kind FROM "order items" AS e ORDER BY e.kind; SELECT kind FROM "order items" WHERE kind=\'x\'' })
+  assert.equal(plan.statements.length, 2)
+  const scan = plan.statements[0].nodes.find((n) => n.kind === 'scan')
+  assert.equal(scan.tableName, 'order items')
+  assert.equal(scan.tableLabel, 'e')
+  assert.equal(scan.indexName, 'idx order kind')
+  assert.equal(scan.usesIndex, true)
+  assert.equal(scan.isCoveringIndex, true)
+  const search = plan.statements[1].nodes.find((n) => n.kind === 'search')
+  assert.equal(search.tableName, 'order items')
+  const mounted = mountComponent(QueryPlanTree, { statements: plan.statements, durationMs: 1 })
+  try {
+    assert.equal(mounted.state.summary.scan, 0)
+    assert.equal(mounted.state.summary.indexScan, 1)
+    assert.match(mounted.state.kindLabel(scan), /覆盖索引扫描/)
+  } finally { mounted.unmount() }
+})
+
+test('plan tree traverses parent links and collapses whole subtrees', () => {
+  const nodes = [
+    { id: 4, parent: 2, kind: 'scan', tableName: 't', detail: 'SCAN t' },
+    { id: 1, parent: 0, kind: 'compound', detail: 'COMPOUND QUERY' },
+    { id: 2, parent: 1, kind: 'compound', detail: 'LEFT-MOST SUBQUERY' },
+    { id: 3, parent: 1, kind: 'temp', detail: 'USE TEMP B-TREE' },
+  ]
+  const mounted = mountComponent(QueryPlanTree, { statements: [{ sql: 'SELECT 1', nodes }], durationMs: 0 })
+  try {
+    assert.deepEqual(mounted.state.treeRows.map((r) => [r.node.id, r.depth]), [[1, 0], [2, 1], [4, 2], [3, 1]])
+    mounted.state.toggleNode(2)
+    assert.deepEqual(mounted.state.treeRows.map((r) => r.node.id), [1, 2, 3])
+    mounted.state.toggleNode(1)
+    assert.deepEqual(mounted.state.treeRows.map((r) => r.node.id), [1])
+  } finally { mounted.unmount() }
+})
+
+test('index modal creates quoted composite partial indexes and rejects global name collisions', async () => {
+  await fresh()
+  await sql('CREATE TABLE "items table"(id INTEGER PRIMARY KEY,kind TEXT,ts INTEGER)')
+  const tables = (await success({ type: 'refreshSchema' })).schema.tables
+  const mounted = mountComponent(CreateIndexModal, { open: true, tables, existingIndexNames: [], existingObjectNames: ['items table'] })
+  try {
+    const state = mounted.state
+    assert.equal(state.targetTable, 'items table')
+    state.selectedCols = [{ name: 'kind', dir: 'ASC' }, { name: 'ts', dir: 'DESC' }]
+    state.indexName = 'items table'
+    assert.match(state.validationError, /已存在/)
+    state.indexName = 'idx kind ts'
+    state.whereClause = 'WHERE kind IS NOT NULL'
+    assert.equal(state.validationError, null)
+    const result = await success({ type: 'createIndex', sql: state.generatedSql })
+    assert.ok(result.schema.indexes.some((ix) => ix.name === 'idx kind ts'))
+    const plan = await success({ type: 'explainQuery', sql: 'SELECT * FROM "items table" WHERE kind=\'a\' ORDER BY ts DESC' })
+    assert.ok(plan.statements[0].nodes.some((n) => n.indexName === 'idx kind ts'))
+  } finally { mounted.unmount() }
+})
+
+test('invalid unique index and extra statements roll back the entire index action', async () => {
+  await fresh()
+  await sql("CREATE TABLE t(n INT); INSERT INTO t VALUES(1),(1)")
+  for (const query of ['CREATE UNIQUE INDEX idx ON t(n)', 'CREATE INDEX idx ON t(n); DELETE FROM t;']) {
+    const result = await send({ type: 'createIndex', sql: query })
+    assert.equal(result.ok, false)
+    assert.deepEqual(await rows("SELECT name FROM sqlite_schema WHERE type='index'"), [])
+    assert.deepEqual(await rows('SELECT n FROM t'), [[1], [1]])
+  }
+  await success({ type: 'createIndex', sql: 'CREATE INDEX idx ON t(n)' })
+  await sql('DROP INDEX idx')
+})
+
+test('view query extraction ignores AS inside names, column lists and comments', () => {
+  assert.deepEqual(viewQueryDefinition('CREATE VIEW "report AS archived"("AS", value) /* AS wrong */ AS WITH c AS (SELECT 1) SELECT * FROM c;'), {
+    columnsSql: '("AS", value)', query: 'WITH c AS (SELECT 1) SELECT * FROM c',
+  })
+})
+
+test('view replacement preserves explicit columns, triggers and dependent views', async () => {
+  await fresh()
+  await sql(`CREATE TABLE t(id INTEGER PRIMARY KEY,n INT); INSERT INTO t VALUES(1,10);
+    CREATE VIEW "report AS old"("key",amount) AS SELECT id,n FROM t;
+    CREATE VIEW dependent AS SELECT amount FROM "report AS old";
+    CREATE TRIGGER report_update INSTEAD OF UPDATE ON "report AS old" BEGIN UPDATE t SET n=NEW.amount WHERE id=OLD."key"; END;`)
+  const saved = await success({ type: 'saveView', viewName: 'report AS old', query: '-- comment\nSELECT id,n*2 FROM t;', replaceExisting: true })
+  assert.deepEqual(saved.schema.views.find((v) => v.name === 'report AS old').columns.map((c) => c.name), ['key', 'amount'])
+  assert.deepEqual(await rows('SELECT * FROM dependent'), [[20]])
+  assert.equal(saved.schema.triggers.length, 1)
+  await sql('UPDATE "report AS old" SET amount=30 WHERE "key"=1')
+  assert.deepEqual(await rows('SELECT n FROM t'), [[30]])
+})
+
+test('invalid view replacements leave original definition, triggers and clean state intact', async () => {
+  await fresh()
+  await sql('CREATE TABLE t(n INT); INSERT INTO t VALUES(1); CREATE VIEW v AS SELECT n FROM t; CREATE TRIGGER v_delete INSTEAD OF DELETE ON v BEGIN DELETE FROM t; END;')
+  const buffer = (await success({ type: 'exportDb' })).buffer
+  await success({ type: 'openBuffer', buffer, filename: 'views.db' })
+  for (const query of ['SELECT FROM t', 'SELECT n FROM absent', 'SELECT * FROM v', 'SELECT n FROM t; DELETE FROM t;']) {
+    const result = await send({ type: 'saveView', viewName: 'v', query, replaceExisting: true })
+    assert.equal(result.ok, false)
+    assert.deepEqual(await rows('SELECT * FROM v'), [[1]])
+    const current = await success({ type: 'refreshSchema' })
+    assert.equal(current.meta.dirty, false)
+    assert.equal(current.schema.triggers.length, 1)
+  }
+  const duplicate = await send({ type: 'saveView', viewName: 'v', query: 'SELECT 2', replaceExisting: false })
+  assert.equal(duplicate.ok, false)
+})
+
+test('deleting a view preserves dependent views when deletion would invalidate them', async () => {
+  await fresh()
+  await sql('CREATE VIEW v AS SELECT 1 AS n; CREATE VIEW dependent AS SELECT n FROM v')
+  const blocked = await send({ type: 'dropView', viewName: 'v' })
+  assert.equal(blocked.ok, false)
+  assert.deepEqual(await rows('SELECT * FROM dependent'), [[1]])
+  const first = await success({ type: 'dropView', viewName: 'dependent' })
+  assert.deepEqual(first.schema.views.map((v) => v.name), ['v'])
+  const second = await success({ type: 'dropView', viewName: 'v' })
+  assert.equal(second.schema.views.length, 0)
+})
+
+test('view modal initializes editing and emits a structured, atomic save request', () => {
+  const events = []
+  const mounted = mountComponent(CreateViewModal, {
+    open: true, existingTableAndIndexNames: ['t'], existingViewNames: ['v'], initialName: 'v',
+    initialSelectSql: '/* saved query */ SELECT 1', initialColumnsSql: '(number)',
+    onCreate: (payload) => events.push(payload),
+  })
+  try {
+    assert.equal(mounted.state.validationError, null)
+    assert.ok(mounted.state.generatedSql.includes('CREATE VIEW "v"(number)'))
+    mounted.state.handleCreate()
+    assert.deepEqual(events, [{ viewName: 'v', query: '/* saved query */ SELECT 1', replaceExisting: true }])
+  } finally { mounted.unmount() }
+})
+
+test('storage accounts for empty databases, index pages and generated virtual columns', async () => {
+  await fresh()
+  const empty = (await success({ type: 'analyzeStorage' })).stats
+  assert.equal(empty.fileBytes, empty.pageCount * empty.pageSize)
+  assert.equal(empty.totalAllocatedBytes, 0)
+  assert.equal(empty.systemBytes, empty.fileBytes)
+  await sql('CREATE TABLE t(n INTEGER,payload BLOB,g BLOB GENERATED ALWAYS AS(zeroblob(100000)) VIRTUAL); INSERT INTO t VALUES(1,zeroblob(12000)); CREATE INDEX idx ON t(payload)')
+  const stats = (await success({ type: 'analyzeStorage' })).stats
+  const t = stats.tables.find((item) => item.name === 't')
+  assert.ok(t.tableBytes >= 12000)
+  assert.ok(t.indexBytes >= 12000)
+  assert.ok(t.allocatedBytes < 100000)
+  assert.equal(stats.totalAllocatedBytes + stats.systemBytes + stats.reclaimableBytes, stats.fileBytes)
+})
+
+test('storage visits interior pages, overflow chains, WITHOUT ROWID tables and auto-vacuum pointer maps', async () => {
+  await fresh()
+  await sql(`PRAGMA page_size=512; PRAGMA auto_vacuum=INCREMENTAL; VACUUM;
+    CREATE TABLE t(k TEXT PRIMARY KEY, payload BLOB) WITHOUT ROWID;
+    WITH RECURSIVE r(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM r WHERE n<120)
+    INSERT INTO t SELECT printf('%04d',n),zeroblob(2000) FROM r;
+    CREATE INDEX idx_payload ON t(payload);`)
+  const stats = (await success({ type: 'analyzeStorage' })).stats
+  assert.equal(stats.pageSize, 512)
+  assert.equal(stats.totalRows, 120)
+  assert.ok(stats.tableBytes > 240000)
+  assert.ok(stats.indexBytes > 240000)
+  assert.equal(stats.tableBytes + stats.indexBytes + stats.systemBytes + stats.reclaimableBytes, stats.fileBytes)
+  assert.ok(stats.systemBytes > 512)
+  const bytes = new Uint8Array((await success({ type: 'exportDb' })).buffer)
+  assert.throws(() => measureStorageRoots(bytes, [{ name: 'corrupt', rootPage: stats.pageCount + 1 }]), /页引用/)
+})
+
+test('65536-byte pages and negative rowids are measured without treating 64-bit keys as sizes', async () => {
+  await fresh()
+  await sql("PRAGMA page_size=65536; VACUUM; CREATE TABLE t(id INTEGER PRIMARY KEY,n BLOB); INSERT INTO t VALUES(-9223372036854775808,zeroblob(140000))")
+  const stats = (await success({ type: 'analyzeStorage' })).stats
+  assert.equal(stats.pageSize, 65536)
+  assert.ok(stats.tableBytes >= 140000)
+  assert.equal(stats.tableBytes + stats.systemBytes, stats.fileBytes)
+})
+
+test('workbench refreshes plans after index creation, manages views and invalidates storage after writes', async () => {
+  await fresh()
+  await sql("CREATE TABLE events(id INTEGER PRIMARY KEY,kind TEXT); INSERT INTO events VALUES(1,'a')")
+  const buffer = (await success({ type: 'exportDb' })).buffer
+  const workbench = mountWorkbench()
+  try {
+    const { state } = workbench
+    const opened = await state.callWorker({ type: 'openBuffer', buffer, filename: 'workflow.db' })
+    state.applySqlDatabaseState(opened.meta, opened.schema)
+    state.prefs.tab = 'sql'
+    state.sqlText = "SELECT * FROM events WHERE kind='a'"
+    await nextTick()
+    await state.analyzeSqlPlan()
+    assert.ok(state.sqlPlan.statements[0].nodes.some((n) => n.kind === 'scan'))
+    await state.handleCreateIndex({ tableName: 'events', indexName: 'idx_kind', sql: 'CREATE INDEX idx_kind ON events(kind)' })
+    assert.ok(state.sqlPlan.statements[0].nodes.some((n) => n.kind === 'search' && n.indexName === 'idx_kind'))
+    await state.handleDropIndex('idx_kind')
+    assert.equal(state.sqlPlan, null)
+    await state.handleCreateView({ viewName: 'v_events', query: 'SELECT * FROM events', replaceExisting: false })
+    assert.equal(state.activeTable, 'v_events')
+    assert.equal(state.browseData.table, 'v_events')
+    assert.equal(state.prefs.tab, 'browse')
+    state.openCreateView(state.activeTableMeta)
+    assert.equal(state.editViewInitial.sql, 'SELECT * FROM events')
+    await state.handleCreateView({ viewName: 'v_events', query: 'SELECT * FROM events WHERE id=1', replaceExisting: true })
+    await state.handleDropView('v_events')
+    assert.equal(state.dbSchema.views.length, 0)
+    state.prefs.tab = 'schema'
+    state.schemaSubTab = 'storage'
+    await nextTick()
+    await state.loadStorageStats()
+    assert.equal(state.storageStats.totalRows, 1)
+    state.sqlText = "INSERT INTO events VALUES(2,'b')"
+    await state.runSql()
+    await nextTick()
+    await new Promise(setImmediate)
+    assert.equal(state.storageStats.totalRows, 2)
+    assert.equal(state.dbMeta.fileBytes, state.storageStats.fileBytes)
+  } finally { workbench.unmount() }
+})
+
+test('a delayed storage result cannot repopulate a closed database', async () => {
+  await fresh()
+  await sql('CREATE TABLE t(id INT)')
+  const buffer = (await success({ type: 'exportDb' })).buffer
+  const workbench = mountWorkbench()
+  try {
+    const { state } = workbench
+    const opened = await state.callWorker({ type: 'openBuffer', buffer, filename: 'delayed.db' })
+    state.applySqlDatabaseState(opened.meta, opened.schema)
+    state.prefs.tab = 'browse'
+    await nextTick()
+    workbench.holdStorage()
+    const pending = state.loadStorageStats()
+    await new Promise(setImmediate)
+    await state.closeDatabase()
+    workbench.releaseStorage()
+    await pending
+    assert.equal(state.storageStats, null)
+    assert.equal(state.dbMeta, null)
+    assert.equal(state.storageLoading, false)
+  } finally { workbench.unmount() }
+})
+
+async function viewBuilderSchema() {
+  await fresh()
+  await sql(`CREATE TABLE customers(id INTEGER PRIMARY KEY,name TEXT,region TEXT);
+    CREATE TABLE orders(id INTEGER PRIMARY KEY,customer_id INTEGER REFERENCES customers(id),total INTEGER,note TEXT);
+    INSERT INTO customers VALUES(1,'Alice','east'),(2,'Bob','west');
+    WITH RECURSIVE r(n) AS(VALUES(1) UNION ALL SELECT n+1 FROM r WHERE n<25)
+    INSERT INTO orders SELECT n,CASE WHEN n%2=0 THEN 2 ELSE 1 END,n*10,'note '||n FROM r;`)
+  return (await success({ type: 'refreshSchema' })).schema.tables
+}
+
+test('new views automatically select the current table, all fields and a unique name without a row limit', async () => {
+  const tables = await viewBuilderSchema()
+  const events = []
+  const mounted = mountComponent(CreateViewModal, { open: true, tables, defaultTable: 'orders', existingTableAndIndexNames: ['customers', 'orders'], existingViewNames: ['v_orders'], onCreate: (payload) => events.push(payload) })
+  try {
+    const { state } = mounted
+    assert.equal(state.mode, 'visual')
+    assert.equal(state.draft.table, 'orders')
+    assert.equal(state.viewName, 'v_orders_2')
+    assert.equal(state.draft.fields.length, 4)
+    assert.equal(state.validationError, null)
+    assert.equal(state.draft.limit, null)
+    state.handleCreate()
+    await success({ type: 'saveView', ...events[0] })
+    assert.deepEqual(await rows('SELECT count(*) FROM v_orders_2'), [[25]])
+    state.selectMainTable('customers')
+    assert.equal(state.viewName, 'v_customers')
+    assert.equal(state.draft.fields.length, 3)
+  } finally { mounted.unmount() }
+})
+
+test('foreign-key joins automatically fill both sides and avoid duplicate output column names', async () => {
+  const tables = await viewBuilderSchema()
+  const mounted = mountComponent(CreateViewModal, { open: true, tables, defaultTable: 'orders', existingTableAndIndexNames: [], existingViewNames: [] })
+  try {
+    const { state } = mounted
+    const suggestion = state.suggestions.find((s) => s.table === 'customers')
+    assert.deepEqual(suggestion.pairs, [{ source: 0, column: 'customer_id', target: 'id' }])
+    state.addJoin(suggestion)
+    assert.equal(state.draft.fields.find((f) => f.source === 1 && f.column === 'id').alias, 'customers_id')
+    state.draft.conditions.push({ source: 1, column: 'name', op: 'equals', value: 'Alice', valueType: 'text' })
+    state.draft.sort.push({ source: 0, column: 'total', direction: 'DESC' })
+    const query = state.currentQuery
+    assert.deepEqual(parseViewQuery(query, tables), JSON.parse(JSON.stringify(state.draft)))
+    const preview = await success({ type: 'previewView', query })
+    assert.equal(preview.data.rows.length, 10)
+    assert.equal(preview.data.truncated, true)
+    assert.deepEqual(preview.data.rows[0], [25, 1, 250, 'note 25', 1, 'Alice', 'east'])
+    assert.equal(new Set(preview.data.columns).size, preview.data.columns.length)
+    state.removeJoin(1)
+    assert.equal(state.draft.fields.length, 4)
+    assert.equal(state.draft.conditions.length, 0)
+  } finally { mounted.unmount() }
+})
+
+test('visual aggregation generates grouping and restores the same configuration for editing', async () => {
+  const tables = await viewBuilderSchema()
+  const mounted = mountComponent(CreateViewModal, { open: true, tables, defaultTable: 'orders', existingTableAndIndexNames: [], existingViewNames: [] })
+  try {
+    const { state } = mounted
+    state.selectAllFields(0, false)
+    state.toggleField(0, 'customer_id')
+    state.toggleField(0, 'total')
+    state.changeAggregate(state.fieldFor(0, 'total'), 'SUM')
+    state.toggleCount()
+    state.addSort()
+    const query = state.currentQuery
+    const preview = await success({ type: 'previewView', query })
+    assert.deepEqual(preview.data.columns, ['customer_id', 'sum_total', '记录数'])
+    assert.deepEqual(preview.data.rows, [[1, 1690, 13], [2, 1560, 12]])
+    const restored = parseViewQuery(query, tables)
+    assert.deepEqual(restored, JSON.parse(JSON.stringify(state.draft)))
+    const edited = mountComponent(CreateViewModal, { open: true, tables, initialName: 'v_totals', initialSelectSql: query, existingTableAndIndexNames: [], existingViewNames: ['v_totals'] })
+    try {
+      assert.equal(edited.state.mode, 'visual')
+      assert.equal(edited.state.currentQuery, query)
+    } finally { edited.unmount() }
+  } finally { mounted.unmount() }
+})
+
+test('visual filters escape quotes and LIKE wildcards and preserve 64-bit numeric boundaries', async () => {
+  await fresh()
+  await sql("CREATE TABLE t(id INTEGER,note TEXT); INSERT INTO t VALUES(9007199254740993,'O''Brien_100%'),(9007199254740992,'other')")
+  const tables = (await success({ type: 'refreshSchema' })).schema.tables
+  const draft = {
+    table: 't', fields: [{ source: 0, column: 'id', alias: 'id', aggregate: '' }], joins: [],
+    conditions: [{ source: 0, column: 'id', op: 'gt', value: '9007199254740992', valueType: 'number' }, { source: 0, column: 'note', op: 'contains', value: "O'Brien_100%", valueType: 'text' }], conditionMode: 'AND', sort: [], distinct: true, limit: null,
+  }
+  const query = buildViewQuery(draft)
+  assert.deepEqual((await success({ type: 'previewView', query })).data.rows, [[9007199254740993n]])
+  assert.deepEqual(parseViewQuery(query, tables), draft)
+  draft.conditions = [{ source: 0, column: 'id', op: 'notEquals', value: '1.25', valueType: 'number' }]
+  assert.deepEqual(parseViewQuery(buildViewQuery(draft), tables), draft)
+})
+
+test('join suggestions include reverse, composite and implicit primary-key relationships', async () => {
+  await fresh()
+  await sql('CREATE TABLE parent(a INT,b INT,PRIMARY KEY(a,b)); CREATE TABLE child(x INT,y INT,FOREIGN KEY(x,y) REFERENCES parent);')
+  const tables = (await success({ type: 'refreshSchema' })).schema.tables
+  const outbound = suggestViewJoins([{ id: 0, table: 'child' }], tables).find((j) => j.table === 'parent')
+  assert.deepEqual(outbound.pairs, [{ source: 0, column: 'x', target: 'a' }, { source: 0, column: 'y', target: 'b' }])
+  const reverse = suggestViewJoins([{ id: 0, table: 'parent' }], tables).find((j) => j.table === 'child')
+  assert.deepEqual(reverse.pairs, [{ source: 0, column: 'a', target: 'x' }, { source: 0, column: 'b', target: 'y' }])
+})
+
+test('complex SQL and constant expressions stay intact until users explicitly reset the visual configuration', async () => {
+  const tables = await viewBuilderSchema()
+  assert.equal(parseViewQuery("SELECT 'id' FROM orders", tables), null)
+  const query = 'WITH x AS (SELECT * FROM orders) SELECT * FROM x'
+  const mounted = mountComponent(CreateViewModal, { open: true, tables, initialName: 'complex', initialSelectSql: query, existingTableAndIndexNames: [], existingViewNames: ['complex'] })
+  try {
+    const { state } = mounted
+    assert.equal(state.mode, 'sql')
+    state.switchMode('visual')
+    assert.equal(state.mode, 'sql')
+    assert.equal(state.currentQuery, query)
+    assert.equal(state.confirmVisualReset, true)
+    state.resetToVisual()
+    assert.equal(state.mode, 'visual')
+  } finally { mounted.unmount() }
+})
+
+test('view preview returns at most ten rows without changing the database', async () => {
+  await viewBuilderSchema()
+  const buffer = (await success({ type: 'exportDb' })).buffer
+  await success({ type: 'openBuffer', buffer, filename: 'preview.db' })
+  const data = await success({ type: 'previewView', query: '-- query\nSELECT * FROM orders; -- trailing comment' })
+  assert.equal(data.data.rows.length, 10)
+  for (const query of ['DELETE FROM orders', 'PRAGMA foreign_keys=OFF', 'SELECT 1; DELETE FROM orders;']) {
+    assert.equal((await send({ type: 'previewView', query })).ok, false)
+  }
+  assert.equal((await success({ type: 'refreshSchema' })).meta.dirty, false)
+  assert.deepEqual(await rows('SELECT count(*) FROM orders'), [[25]])
+})
+
+test('changing the main table clears dependent fields and preserves a custom view name', async () => {
+  const tables = await viewBuilderSchema()
+  const mounted = mountComponent(CreateViewModal, { open: true, tables, defaultTable: 'orders', existingTableAndIndexNames: [], existingViewNames: [] })
+  try {
+    const { state } = mounted
+    state.addJoin(state.suggestions.find((s) => s.table === 'customers'))
+    state.addCondition()
+    state.addSort()
+    state.viewName = 'daily_report'
+    state.nameEdited = true
+    state.selectMainTable('customers')
+    assert.equal(state.viewName, 'daily_report')
+    assert.equal(state.draft.joins.length, 0)
+    assert.equal(state.draft.conditions.length, 0)
+    assert.equal(state.draft.sort.length, 0)
+    assert.deepEqual(state.draft.fields.map((f) => f.column), ['id', 'name', 'region'])
+    state.selectAllFields(0, false)
+    assert.match(state.validationError, /至少选择/)
+    state.toggleCount()
+    assert.equal(state.validationError, null)
+    assert.deepEqual((await success({ type: 'previewView', query: state.currentQuery })).data.rows, [[2]])
+  } finally { mounted.unmount() }
+})
+
+test('foreign-key suggestions use the actual schema casing in dropdown selections', async () => {
+  await fresh()
+  await sql('CREATE TABLE Parent(ID INTEGER PRIMARY KEY); CREATE TABLE Child(ParentID INT REFERENCES Parent(id));')
+  const tables = (await success({ type: 'refreshSchema' })).schema.tables
+  assert.deepEqual(suggestViewJoins([{ id: 0, table: 'Child' }], tables)[0].pairs, [{ source: 0, column: 'ParentID', target: 'ID' }])
+})
+
+const { getErRelations, layoutErTables, getErEdges, getErBounds, renderErSvg, getErPngSize, erCardHeight, ER_CARD_WIDTH } = await server.ssrLoadModule('/src/tools/json/sqlite/erDiagram.ts')
+const { default: SchemaErView } = await server.ssrLoadModule('/src/tools/json/sqlite/SchemaErView.vue')
+
+async function erSchema() {
+  await fresh()
+  await sql(`
+    CREATE TABLE Parent(ID INTEGER PRIMARY KEY);
+    CREATE TABLE many(parent_id INT REFERENCES parent(id) ON DELETE CASCADE);
+    CREATE TABLE one(parent_id INT UNIQUE REFERENCES Parent ON DELETE SET NULL);
+    CREATE TABLE pk(parent_id INT PRIMARY KEY REFERENCES Parent);
+    CREATE TABLE partial(parent_id INT REFERENCES Parent, enabled INT);
+    CREATE UNIQUE INDEX partial_key ON partial(parent_id) WHERE enabled=1;
+    CREATE TABLE wider(parent_id INT REFERENCES Parent, other INT, UNIQUE(parent_id,other));
+    CREATE TABLE pair(a INT,b INT,PRIMARY KEY(a,b));
+    CREATE TABLE composite(x INT,y INT, UNIQUE(x,y), FOREIGN KEY(x,y) REFERENCES pair ON DELETE RESTRICT);
+    CREATE TABLE composite_many(x INT,y INT, FOREIGN KEY(x,y) REFERENCES pair(a,b));
+    CREATE TABLE expression(parent_id INT REFERENCES Parent);
+    CREATE UNIQUE INDEX expression_key ON expression(abs(parent_id));
+  `)
+  return (await success({ type: 'refreshSchema' })).schema.tables
+}
+
+test('ER cardinality respects unique/primary keys, partial indexes and composite FK grouping', async () => {
+  const tables = await erSchema()
+  const relations = getErRelations(tables)
+  const byChild = new Map(relations.map((r) => [r.fromTable, r]))
+  assert.equal(relations.length, 8)
+  for (const name of ['one', 'pk', 'composite']) assert.equal(byChild.get(name).cardinality, '1:1', name)
+  for (const name of ['many', 'partial', 'wider', 'composite_many', 'expression']) assert.equal(byChild.get(name).cardinality, '1:N', name)
+  assert.equal(tables.find((t) => t.name === 'partial').indexes[0].partial, true)
+  assert.deepEqual(byChild.get('composite').pairs, [{ from: 'x', to: 'a' }, { from: 'y', to: 'b' }])
+  assert.equal(byChild.get('many').toTable, 'Parent')
+  assert.deepEqual(byChild.get('many').pairs, [{ from: 'parent_id', to: 'ID' }])
+  assert.equal(byChild.get('many').onDelete, 'CASCADE')
+})
+
+test('ER topology puts dependencies in earlier layers, orders siblings and handles cycles without overlap', async () => {
+  await fresh()
+  await sql(`CREATE TABLE p1(id INTEGER PRIMARY KEY); CREATE TABLE p2(id INTEGER PRIMARY KEY);
+    CREATE TABLE c2(id INTEGER PRIMARY KEY, p INT REFERENCES p2);
+    CREATE TABLE c1(id INTEGER PRIMARY KEY, p INT REFERENCES p1);
+    CREATE TABLE leaf(p INT REFERENCES c1);
+    CREATE TABLE cycle_a(id INTEGER PRIMARY KEY, b INT REFERENCES cycle_b);
+    CREATE TABLE cycle_b(id INTEGER PRIMARY KEY, a INT REFERENCES cycle_a);
+    CREATE TABLE self(id INTEGER PRIMARY KEY, p INT REFERENCES self);
+    CREATE TABLE detached(id INT);
+    CREATE TABLE dangling(id INT REFERENCES absent);
+  `)
+  const tables = (await success({ type: 'refreshSchema' })).schema.tables
+  const positions = layoutErTables(tables)
+  for (const [parent, child] of [['p1', 'c1'], ['p2', 'c2'], ['c1', 'leaf']]) assert.ok(positions[parent].x < positions[child].x)
+  assert.equal(Math.sign(positions.p1.y - positions.p2.y), Math.sign(positions.c1.y - positions.c2.y))
+  assert.equal(positions.cycle_a.x, positions.cycle_b.x)
+  for (const a of tables) for (const b of tables) {
+    if (a.name === b.name) continue
+    const p = positions[a.name], q = positions[b.name]
+    assert.ok(p.x + ER_CARD_WIDTH <= q.x || q.x + ER_CARD_WIDTH <= p.x || p.y + erCardHeight(a) <= q.y || q.y + erCardHeight(b) <= p.y)
+  }
+  assert.deepEqual(layoutErTables(tables), positions)
+  const edges = getErEdges(tables, positions)
+  const bounds = getErBounds(tables, positions, edges)
+  assert.ok(edges.every((e) => !/NaN|undefined/.test(e.path) && e.labelX + e.labelWidth / 2 < bounds.width))
+  assert.ok(edges.some((e) => e.fromTable === 'self' && e.toTable === 'self'))
+})
+
+test('ER SVG escapes identifiers, retains manual positions and supports theme, transparent and solid backgrounds', async () => {
+  await fresh()
+  await sql(`CREATE TABLE "a<&\"\"b"("x<&\"\"y" INT PRIMARY KEY); CREATE TABLE child(p INT REFERENCES "a<&\"\"b" ON DELETE CASCADE);`)
+  const tables = (await success({ type: 'refreshSchema' })).schema.tables
+  const positions = layoutErTables(tables)
+  positions.child = { x: 912, y: 800 }
+  const palette = { background: '#111111', surface: '#222222', header: '#333333', line: '#444444', ink: '#ffffff', muted: '#eeeeee', accent: '#ff0000' }
+  const svg = renderErSvg(tables, positions, palette, palette.background)
+  assert.match(svg, /a&lt;&amp;&quot;b/)
+  assert.match(svg, /x&lt;&amp;&quot;y/)
+  assert.match(svg, /translate\(912 800\)/)
+  assert.match(svg, /ON DELETE CASCADE/)
+  assert.match(svg, /1:N/)
+  assert.match(svg, /width="100%" height="100%" fill="#111111"/)
+  assert.doesNotMatch(svg, /foreignObject|var\(--|<script|<image/)
+  assert.doesNotMatch(renderErSvg(tables, positions, palette, null), /width="100%" height="100%"/)
+  assert.match(renderErSvg(tables, positions, palette, '#abcdef'), /width="100%" height="100%" fill="#abcdef"/)
+  const bounds = getErBounds(tables, positions, getErEdges(tables, positions))
+  assert.ok(bounds.width > 912 + ER_CARD_WIDTH && bounds.height > 800 + erCardHeight(tables.find((t) => t.name === 'child')))
+  assert.deepEqual(getErPngSize(500, 300), { width: 1500, height: 900, scale: 3 })
+  const large = getErPngSize(40_000, 30_000)
+  assert.ok(large.width <= 16384 && large.height <= 16384 && large.width * large.height <= 32_000_000)
+})
+
+test('ER search cycles through tables, pans without browsing, and dragging uses the current zoom', async () => {
+  const tables = await erSchema()
+  const originalWindow = globalThis.window
+  const listeners = new Map()
+  globalThis.window = { addEventListener: (event, fn) => listeners.set(event, fn), removeEventListener: (event) => listeners.delete(event) }
+  const events = [], scrolls = []
+  const mounted = mountComponent(SchemaErView, { tables, activeTable: 'Parent', onSelectTable: (name) => events.push(name) })
+  try {
+    const { state } = mounted
+    state.viewport = { clientWidth: 400, clientHeight: 300, scrollTo: (position) => scrolls.push(position) }
+    state.search = 'composite'
+    await nextTick(); await nextTick()
+    assert.equal(state.searchMatches.length, 2)
+    const initial = state.focusedTable
+    state.focusSearchResult(1)
+    assert.notEqual(state.focusedTable, initial)
+    state.focusSearchResult(1)
+    assert.equal(state.focusedTable, initial)
+    assert.ok(scrolls.length >= 3)
+    assert.deepEqual(events, [])
+    state.zoom = 0.5
+    const original = { ...state.positions.Parent }
+    state.startDrag('Parent', { button: 0, clientX: 10, clientY: 10, preventDefault() {} })
+    state.onDragMove({ clientX: 60, clientY: 35 })
+    assert.equal(state.positions.Parent.x, original.x + 100)
+    assert.equal(state.positions.Parent.y, original.y + 50)
+    assert.ok(listeners.has('pointercancel'))
+    state.resetLayout()
+    assert.deepEqual(state.positions.Parent, original)
+    state.search = 'no table matches'
+    await nextTick()
+    assert.equal(state.focusedTable, null)
+  } finally {
+    mounted.unmount()
+    assert.equal(listeners.size, 0)
+    if (originalWindow === undefined) delete globalThis.window
+    else globalThis.window = originalWindow
+  }
+})
+
+test('ER skip-layer links bypass intermediate cards and remain within export bounds', async () => {
+  await fresh()
+  await sql(`CREATE TABLE root(id INTEGER PRIMARY KEY);
+    CREATE TABLE middle(id INTEGER PRIMARY KEY, parent INT REFERENCES root);
+    CREATE TABLE leaf(parent INT REFERENCES middle, root_id INT REFERENCES root);`)
+  const tables = (await success({ type: 'refreshSchema' })).schema.tables
+  const positions = layoutErTables(tables)
+  const edges = getErEdges(tables, positions)
+  const link = edges.find((e) => e.fromTable === 'leaf' && e.toTable === 'root')
+  const bottom = Math.max(...tables.map((t) => positions[t.name].y + erCardHeight(t)))
+  assert.ok(link.labelY > bottom)
+  assert.match(link.path, / Q /)
+  assert.ok(getErBounds(tables, positions, edges).height > link.labelY + 23)
 })

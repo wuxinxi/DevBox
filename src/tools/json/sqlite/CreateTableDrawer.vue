@@ -409,12 +409,12 @@ function handleCreate() {
                     <div class="relative inline-flex items-center">
                       <select
                         v-model="col.type"
-                        class="cursor-pointer appearance-none rounded-lg border border-line bg-surface py-1 pl-2.5 pr-7 font-mono text-[0.75rem] text-blue focus:border-accent focus:outline-none"
+                        class="sqlite-select"
                         @change="onTypeChange(col)"
                       >
                         <option v-for="t in SQLITE_TYPES" :key="t" :value="t">{{ t }}</option>
                       </select>
-                      <ChevronDown :size="12" class="pointer-events-none absolute right-2 text-ink-3" />
+                      <ChevronDown :size="14" aria-hidden="true" class="sqlite-select-chevron" />
                     </div>
 
                     <input
@@ -540,37 +540,37 @@ function handleCreate() {
                     <div class="relative inline-flex items-center">
                       <select
                         v-model="col.fkTable"
-                        class="cursor-pointer appearance-none rounded-md border border-line bg-surface py-1 pl-2 pr-6 font-mono text-[0.7188rem] text-ink"
+                        class="sqlite-select"
                         @change="onFkTableChange(col)"
                       >
                         <option value="" disabled>选择目标表</option>
                         <option v-for="t in existingTables" :key="t.name" :value="t.name">{{ t.name }}</option>
                       </select>
-                      <ChevronDown :size="11" class="pointer-events-none absolute right-1.5 text-ink-3" />
+                      <ChevronDown :size="14" aria-hidden="true" class="sqlite-select-chevron" />
                     </div>
 
                     <div class="relative inline-flex items-center">
                       <select
                         v-model="col.fkColumn"
-                        class="cursor-pointer appearance-none rounded-md border border-line bg-surface py-1 pl-2 pr-6 font-mono text-[0.7188rem] text-ink"
+                        class="sqlite-select"
                       >
                         <option value="" disabled>目标列</option>
                         <option v-for="cName in targetColumnsFor(col.fkTable)" :key="cName" :value="cName">
                           {{ cName }}
                         </option>
                       </select>
-                      <ChevronDown :size="11" class="pointer-events-none absolute right-1.5 text-ink-3" />
+                      <ChevronDown :size="14" aria-hidden="true" class="sqlite-select-chevron" />
                     </div>
 
                     <span class="font-mono text-ink-3">ON DELETE</span>
                     <div class="relative inline-flex items-center">
                       <select
                         v-model="col.fkOnDelete"
-                        class="cursor-pointer appearance-none rounded-md border border-line bg-surface py-1 pl-2 pr-6 font-mono text-[0.7188rem] text-ink"
+                        class="sqlite-select"
                       >
                         <option v-for="act in ON_DELETE_OPTS" :key="act" :value="act">{{ act }}</option>
                       </select>
-                      <ChevronDown :size="11" class="pointer-events-none absolute right-1.5 text-ink-3" />
+                      <ChevronDown :size="14" aria-hidden="true" class="sqlite-select-chevron" />
                     </div>
                   </div>
                 </div>

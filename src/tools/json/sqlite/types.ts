@@ -30,6 +30,7 @@ export interface ColumnInfo {
 export interface IndexInfo {
   name: string
   unique: boolean
+  partial: boolean
   origin: string
   columns: string[]
   sql: string | null
@@ -126,6 +127,50 @@ export interface QueryResultSet {
   totalCount: number
 }
 
+export type QueryPlanKind = 'search' | 'scan' | 'temp' | 'compound' | 'other'
+
+export interface QueryPlanNode {
+  id: number
+  parent: number
+  detail: string
+  kind: QueryPlanKind
+  tableName?: string
+  tableLabel?: string
+  indexName?: string
+  isCoveringIndex?: boolean
+  usesIndex?: boolean
+}
+
+export interface QueryPlanStatement {
+  sql: string
+  nodes: QueryPlanNode[]
+}
+
+export interface TableStorageStat {
+  name: string
+  rowCount: number
+  columnCount: number
+  indexCount: number
+  tableBytes: number
+  indexBytes: number
+  allocatedBytes: number
+  avgRowBytes: number
+}
+
+export interface DatabaseStorageStats {
+  fileBytes: number
+  pageSize: number
+  pageCount: number
+  freelistPages: number
+  reclaimableBytes: number
+  totalRows: number
+  totalAllocatedBytes: number
+  tableBytes: number
+  indexBytes: number
+  systemBytes: number
+  tables: TableStorageStat[]
+}
+
 export interface ExecSqlResult {
   results: QueryResultSet[]
   rowsModified: number
@@ -146,6 +191,12 @@ export type WorkerRequest =
   | { id: number; type: 'refreshSchema' }
   | { id: number; type: 'browseTable'; params: BrowseParams }
   | { id: number; type: 'execSql'; sql: string; maxRows?: number }
+  | { id: number; type: 'explainQuery'; sql: string }
+  | { id: number; type: 'analyzeStorage' }
+  | { id: number; type: 'createIndex'; sql: string }
+  | { id: number; type: 'saveView'; viewName: string; query: string; replaceExisting: boolean }
+  | { id: number; type: 'previewView'; query: string }
+  | { id: number; type: 'dropView'; viewName: string }
   | { id: number; type: 'insertRow'; table: string; fields: RowMutationField[] }
   | { id: number; type: 'updateRow'; table: string; rowid: string; fields: RowMutationField[] }
   | { id: number; type: 'deleteRow'; table: string; rowid: string }
@@ -162,6 +213,9 @@ export type WorkerResponse =
   | { id: number; ok: true; type: 'schema'; meta: DbMeta; schema: DbSchema }
   | { id: number; ok: true; type: 'browsed'; data: BrowseResult }
   | { id: number; ok: true; type: 'executed'; data: ExecSqlResult; meta?: DbMeta; schema?: DbSchema }
+  | { id: number; ok: true; type: 'queryPlan'; statements: QueryPlanStatement[]; durationMs: number }
+  | { id: number; ok: true; type: 'viewPreview'; data: QueryResultSet }
+  | { id: number; ok: true; type: 'storageStats'; stats: DatabaseStorageStats }
   | { id: number; ok: true; type: 'mutated'; rowsModified: number; meta: DbMeta; schema: DbSchema }
   | { id: number; ok: true; type: 'foreignRow'; table: string; columns: ColumnInfo[]; rows: SqlScalar[][] }
   | { id: number; ok: true; type: 'exportedRows'; columns: string[]; rows: SqlScalar[][]; truncated: boolean }

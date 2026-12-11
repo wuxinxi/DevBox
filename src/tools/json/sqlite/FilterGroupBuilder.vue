@@ -68,24 +68,24 @@ function removeItem(idx: number) {
     <div class="relative inline-flex items-center">
       <select
         v-model="group.items[0].col"
-        class="cursor-pointer appearance-none rounded-lg border border-line bg-surface-2/60 py-1.5 pl-2.5 pr-8 font-mono text-[0.75rem] text-ink transition-colors focus:border-accent focus:outline-none"
+        class="sqlite-select"
       >
         <option value="__all__">全部列</option>
         <option v-for="col in columns" :key="col.name" :value="col.name">
           {{ col.name }}
         </option>
       </select>
-      <ChevronDown :size="13" class="pointer-events-none absolute right-2.5 text-ink-3" />
+      <ChevronDown :size="14" aria-hidden="true" class="sqlite-select-chevron" />
     </div>
 
     <div class="relative inline-flex items-center">
       <select
         v-model="group.items[0].op"
-        class="cursor-pointer appearance-none rounded-lg border border-line bg-surface-2/60 py-1.5 pl-2.5 pr-8 text-[0.75rem] text-ink transition-colors focus:border-accent focus:outline-none"
+        class="sqlite-select"
       >
         <option v-for="op in filterOps" :key="op.value" :value="op.value">{{ op.label }}</option>
       </select>
-      <ChevronDown :size="13" class="pointer-events-none absolute right-2.5 text-ink-3" />
+      <ChevronDown :size="14" aria-hidden="true" class="sqlite-select-chevron" />
     </div>
 
     <input
@@ -230,24 +230,24 @@ function removeItem(idx: number) {
           <div class="relative inline-flex items-center">
             <select
               v-model="item.col"
-              class="cursor-pointer appearance-none rounded-lg border border-line bg-surface py-1 pl-2.5 pr-7 font-mono text-[0.75rem] text-ink transition-colors focus:border-accent focus:outline-none"
+              class="sqlite-select"
             >
               <option value="__all__">全部列</option>
               <option v-for="col in columns" :key="col.name" :value="col.name">
                 {{ col.name }}
               </option>
             </select>
-            <ChevronDown :size="12" class="pointer-events-none absolute right-2 text-ink-3" />
+            <ChevronDown :size="14" aria-hidden="true" class="sqlite-select-chevron" />
           </div>
 
           <div class="relative inline-flex items-center">
             <select
               v-model="item.op"
-              class="cursor-pointer appearance-none rounded-lg border border-line bg-surface py-1 pl-2.5 pr-7 text-[0.75rem] text-ink transition-colors focus:border-accent focus:outline-none"
+              class="sqlite-select"
             >
               <option v-for="op in filterOps" :key="op.value" :value="op.value">{{ op.label }}</option>
             </select>
-            <ChevronDown :size="12" class="pointer-events-none absolute right-2 text-ink-3" />
+            <ChevronDown :size="14" aria-hidden="true" class="sqlite-select-chevron" />
           </div>
 
           <input

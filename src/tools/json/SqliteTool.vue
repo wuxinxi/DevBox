@@ -21,6 +21,7 @@ import {
   FilePlus2,
   FileSpreadsheet,
   FolderOpen,
+  GitBranch,
   History,
   KeyRound,
   Layers,
@@ -50,8 +51,12 @@ import SegmentedControl from '@/components/tool-kit/SegmentedControl.vue'
 import CodeEditor from '@/components/tool-kit/CodeEditor.vue'
 import RowInspectorDrawer from './sqlite/RowInspectorDrawer.vue'
 import CreateTableDrawer from './sqlite/CreateTableDrawer.vue'
+import CreateIndexModal from './sqlite/CreateIndexModal.vue'
+import CreateViewModal from './sqlite/CreateViewModal.vue'
 import FkPeekModal from './sqlite/FkPeekModal.vue'
 import FilterGroupBuilder from './sqlite/FilterGroupBuilder.vue'
+import QueryPlanTree from './sqlite/QueryPlanTree.vue'
+import StorageOverviewPanel from './sqlite/StorageOverviewPanel.vue'
 import SchemaErView from './sqlite/SchemaErView.vue'
 import {
   detectBlobImageMime,
@@ -66,12 +71,15 @@ import type {
   BrowseParams,
   BrowseResult,
   ColumnInfo,
+  DatabaseStorageStats,
   DbMeta,
   DbSchema,
   ExecSqlResult,
   FilterGroup,
   FilterOperator,
   ForeignKeyInfo,
+  QueryPlanStatement,
+  QueryResultSet,
   RowMutationField,
   SqlScalar,
   TableSchema,
@@ -83,6 +91,7 @@ import { useCopy } from '@/core/composables/useCopy'
 import { usePersisted } from '@/core/composables/usePersisted'
 import { useToast } from '@/core/composables/useToast'
 import { formatSqlDefault, parseSqlNumericInput } from './sqlite/values'
+import { viewQueryDefinition } from './sqlite/sqlText'
 
 const tool = getTool('sqlite')!
 const { copy } = useCopy()
@@ -281,11 +290,14 @@ const showHistoryMenu = ref(false)
 // SQL Console
 const sqlText = ref('SELECT name, type, sql FROM sqlite_master WHERE name NOT LIKE \'sqlite_%\';')
 const sqlRunning = ref(false)
+const sqlAnalyzing = ref(false)
 const sqlError = ref('')
 const sqlResult = ref<ExecSqlResult | null>(null)
 const activeResultIdx = ref(0)
+const sqlPanelMode = ref<'result' | 'plan'>('result')
+const sqlPlan = ref<{ statements: QueryPlanStatement[]; durationMs: number } | null>(null)
 
-// Drawer (Row Inspector / Editor & Create Table)
+// Drawer (Row Inspector / Editor & Create Table / Index / View & Storage)
 const drawerOpen = ref(false)
 const drawerMode = ref<'edit' | 'create' | 'readonly'>('edit')
 const drawerTable = ref('')
@@ -295,6 +307,14 @@ const drawerRowid = ref<string | null>(null)
 const mutating = ref(false)
 
 const createTableOpen = ref(false)
+const createIndexOpen = ref(false)
+const createIndexDefaultTable = ref('')
+const createViewOpen = ref(false)
+const viewPreview = ref<QueryResultSet | null>(null)
+const viewPreviewBusy = ref(false)
+const viewPreviewError = ref('')
+let viewPreviewRequestId = 0
+const editViewInitial = ref<{ name: string; sql: string; columnsSql?: string } | null>(null)
 const schemaActionBusy = ref(false)
 const addColOpen = ref(false)
 const newCol = ref({ name: '', type: 'TEXT', notnull: false, dfltValue: '' })
@@ -302,6 +322,20 @@ const renamingTable = ref(false)
 const renameTarget = ref('')
 const confirmDropTable = ref(false)
 const confirmTruncateTable = ref(false)
+const confirmDropIndex = ref<string | null>(null)
+const confirmDropView = ref(false)
+
+const schemaSubTab = ref<'table' | 'storage'>('table')
+const storageStats = ref<DatabaseStorageStats | null>(null)
+const storageLoading = ref(false)
+const storageError = ref('')
+let storageRequestId = 0
+let databaseGeneration = 0
+
+const SCHEMA_SUB_TABS = [
+  { value: 'table', label: '表 / 视图结构' },
+  { value: 'storage', label: '空间分布与体检' },
+]
 
 // ---------------- Computed ----------------
 const allObjects = computed<TableSchema[]>(() => {
@@ -316,6 +350,21 @@ const existingObjectNames = computed<string[]>(() => {
     ...dbSchema.value.views.map((v) => v.name),
     ...dbSchema.value.indexes.map((i) => i.name),
   ]
+})
+
+const existingIndexNames = computed<string[]>(() => {
+  if (!dbSchema.value) return []
+  const names = new Set<string>()
+  dbSchema.value.indexes.forEach((i) => names.add(i.name))
+  dbSchema.value.tables.forEach((t) => t.indexes.forEach((i) => names.add(i.name)))
+  return [...names]
+})
+
+const existingViewNames = computed<string[]>(() => (dbSchema.value?.views ?? []).map((v) => v.name))
+
+const existingTableAndIndexNames = computed<string[]>(() => {
+  if (!dbSchema.value) return []
+  return [...dbSchema.value.tables.map((t) => t.name), ...existingIndexNames.value]
 })
 
 const activeTableMeta = computed<TableSchema | null>(() => {
@@ -432,6 +481,7 @@ function resetFilterAndSort() {
 }
 
 async function openLocalFile(file: File) {
+  databaseGeneration++
   loading.value = true
   loadError.value = ''
   loadingStage.value = '正在读取数据库文件…'
@@ -442,7 +492,10 @@ async function openLocalFile(file: File) {
     dbSchema.value = res.schema
     expandedTables.value = {}
     sqlResult.value = null
+    sqlPlan.value = null
+    sqlPanelMode.value = 'result'
     sqlError.value = ''
+    storageStats.value = null
     pickDefaultTable(res.schema)
     toast(`已打开 ${res.meta.filename}`)
   } catch (err) {
@@ -454,6 +507,7 @@ async function openLocalFile(file: File) {
 }
 
 async function loadSampleDb() {
+  databaseGeneration++
   loading.value = true
   loadError.value = ''
   loadingStage.value = '正在构建内置示例数据库…'
@@ -466,6 +520,9 @@ async function loadSampleDb() {
     sqlResult.value = null
     sqlError.value = ''
     prefs.tab = 'browse'
+    sqlPlan.value = null
+    storageStats.value = null
+    sqlPanelMode.value = 'result'
     pickDefaultTable(res.schema)
     toast('已加载内置多表示例库')
   } catch (err) {
@@ -477,6 +534,7 @@ async function loadSampleDb() {
 }
 
 async function createNewEmptyDb() {
+  databaseGeneration++
   loading.value = true
   loadError.value = ''
   loadingStage.value = '正在创建空白 SQLite 数据库…'
@@ -487,7 +545,10 @@ async function createNewEmptyDb() {
     dbSchema.value = res.schema
     expandedTables.value = {}
     sqlResult.value = null
+    sqlPlan.value = null
+    sqlPanelMode.value = 'result'
     sqlError.value = ''
+    storageStats.value = null
     pickDefaultTable(res.schema)
     toast('已新建空白数据库，可在 SQL 控制台建表')
   } catch (err) {
@@ -499,12 +560,19 @@ async function createNewEmptyDb() {
 }
 
 async function closeDatabase() {
+  databaseGeneration++
+  storageRequestId++
   isFullscreen.value = false
   createTableOpen.value = false
+  createIndexOpen.value = false
+  createViewOpen.value = false
   fkPeek.value.open = false
   inlineEdit.value = null
   selectedRowIndices.value = []
   hiddenColsByTable.value = {}
+  sqlPlan.value = null
+  sqlPanelMode.value = 'result'
+  storageStats.value = null
   try {
     await callWorker<'closed'>({ type: 'close' })
   } catch {
@@ -574,8 +642,14 @@ function selectObject(name: string, targetTab?: 'browse' | 'schema') {
   renamingTable.value = false
   confirmDropTable.value = false
   confirmTruncateTable.value = false
-  if (targetTab) prefs.tab = targetTab
-  else if (prefs.tab === 'er') prefs.tab = 'browse'
+  confirmDropIndex.value = null
+  confirmDropView.value = false
+  if (targetTab) {
+    prefs.tab = targetTab
+    if (targetTab === 'schema') schemaSubTab.value = 'table'
+  } else if (prefs.tab === 'er') {
+    prefs.tab = 'browse'
+  }
   void loadBrowseData()
 }
 
@@ -950,10 +1024,12 @@ function clearSqlHistory() {
 }
 
 async function runSql() {
+  if (sqlRunning.value || sqlAnalyzing.value || loading.value) return
   const q = sqlText.value.trim()
   if (!q) return
   sqlRunning.value = true
   sqlError.value = ''
+  sqlPanelMode.value = 'result'
   try {
     const res = await callWorker<'executed'>({ type: 'execSql', sql: q })
     sqlResult.value = res.data
@@ -969,6 +1045,25 @@ async function runSql() {
     sqlError.value = err instanceof Error ? err.message : String(err)
   } finally {
     sqlRunning.value = false
+  }
+}
+
+async function analyzeSqlPlan() {
+  const q = sqlText.value.trim()
+  if (!q || sqlAnalyzing.value || sqlRunning.value || loading.value) return
+  const generation = databaseGeneration
+  sqlAnalyzing.value = true
+  sqlError.value = ''
+  sqlPlan.value = null
+  try {
+    const res = await callWorker<'queryPlan'>({ type: 'explainQuery', sql: q })
+    if (generation !== databaseGeneration || q !== sqlText.value.trim()) return
+    sqlPlan.value = { statements: res.statements, durationMs: res.durationMs }
+    sqlPanelMode.value = 'plan'
+  } catch (err) {
+    sqlError.value = err instanceof Error ? err.message : String(err)
+  } finally {
+    sqlAnalyzing.value = false
   }
 }
 
@@ -1137,6 +1232,14 @@ function onGlobalKeydown(ev: KeyboardEvent) {
       createTableOpen.value = false
       return
     }
+    if (createIndexOpen.value) {
+      createIndexOpen.value = false
+      return
+    }
+    if (createViewOpen.value) {
+      createViewOpen.value = false
+      return
+    }
     if (isFullscreen.value) isFullscreen.value = false
   }
 }
@@ -1163,11 +1266,182 @@ async function handleCreateTable(payload: { tableName: string; sql: string }) {
   }
 }
 
+// ---------------- Actions: Index, View & Storage Diagnostics ----------------
+function openCreateIndexForTable(tableName?: string) {
+  const tables = dbSchema.value?.tables ?? []
+  createIndexDefaultTable.value = tables.find((t) => t.name === tableName || (!tableName && t.name === activeTable.value))?.name || tables[0]?.name || ''
+  if (!createIndexDefaultTable.value) return
+  createIndexOpen.value = true
+}
+
+async function handleCreateIndex(payload: { tableName: string; indexName: string; sql: string }) {
+  if (schemaActionBusy.value) return
+  schemaActionBusy.value = true
+  try {
+    const res = await callWorker<'schema'>({ type: 'createIndex', sql: payload.sql })
+    if (res.meta && res.schema) {
+      applySqlDatabaseState(res.meta, res.schema)
+    }
+    createIndexOpen.value = false
+    if (prefs.tab === 'sql' && sqlText.value.trim()) await analyzeSqlPlan()
+    toast(`已创建索引 ${payload.indexName}`)
+  } catch (err) {
+    toast(err instanceof Error ? err.message : '创建索引失败', 'error')
+  } finally {
+    schemaActionBusy.value = false
+  }
+}
+
+async function handleDropIndex(indexName: string) {
+  schemaActionBusy.value = true
+  try {
+    const res = await callWorker<'executed'>({
+      type: 'execSql',
+      sql: `DROP INDEX IF EXISTS ${quoteSqlIdent(indexName)};`,
+    })
+    if (res.meta && res.schema) {
+      applySqlDatabaseState(res.meta, res.schema)
+    }
+    confirmDropIndex.value = null
+    toast(`已删除索引 ${indexName}`)
+  } catch (err) {
+    toast(err instanceof Error ? err.message : '删除索引失败', 'error')
+  } finally {
+    schemaActionBusy.value = false
+  }
+}
+
+function openCreateView(existingView?: TableSchema) {
+  invalidateViewPreview()
+  if (existingView && existingView.type === 'view') {
+    const definition = viewQueryDefinition(existingView.sql ?? '')
+    editViewInitial.value = {
+      name: existingView.name,
+      sql: definition.query,
+      columnsSql: definition.columnsSql,
+    }
+  } else {
+    editViewInitial.value = null
+  }
+  createViewOpen.value = true
+}
+
+function invalidateViewPreview() {
+  viewPreviewRequestId++
+  viewPreview.value = null
+  viewPreviewError.value = ''
+  viewPreviewBusy.value = false
+}
+
+async function previewViewQuery(query: string) {
+  const requestId = ++viewPreviewRequestId
+  viewPreviewBusy.value = true
+  viewPreviewError.value = ''
+  viewPreview.value = null
+  try {
+    const res = await callWorker<'viewPreview'>({ type: 'previewView', query })
+    if (requestId === viewPreviewRequestId) viewPreview.value = res.data
+  } catch (err) {
+    if (requestId === viewPreviewRequestId) viewPreviewError.value = err instanceof Error ? err.message : '视图预览失败'
+  } finally {
+    if (requestId === viewPreviewRequestId) viewPreviewBusy.value = false
+  }
+}
+
+watch(createViewOpen, (open) => { if (!open) invalidateViewPreview() })
+
+async function handleCreateView(payload: { viewName: string; query: string; replaceExisting: boolean }) {
+  if (schemaActionBusy.value) return
+  schemaActionBusy.value = true
+  try {
+    const res = await callWorker<'schema'>({ type: 'saveView', ...payload })
+    if (res.meta && res.schema) {
+      dbMeta.value = res.meta
+      dbSchema.value = res.schema
+    }
+    createViewOpen.value = false
+    activeTable.value = payload.viewName
+    resetFilterAndSort()
+    if (prefs.tab === 'sql' || prefs.tab === 'er') prefs.tab = 'browse'
+    await loadBrowseData()
+    toast(`已保存视图 ${payload.viewName}`)
+  } catch (err) {
+    toast(err instanceof Error ? err.message : '创建视图失败', 'error')
+  } finally {
+    schemaActionBusy.value = false
+  }
+}
+
+async function handleDropView(viewName: string) {
+  if (schemaActionBusy.value) return
+  schemaActionBusy.value = true
+  try {
+    const res = await callWorker<'schema'>({ type: 'dropView', viewName })
+    confirmDropView.value = false
+    if (res.meta && res.schema) {
+      applySqlDatabaseState(res.meta, res.schema)
+    }
+    toast(`已删除视图 ${viewName}`)
+  } catch (err) {
+    toast(err instanceof Error ? err.message : '删除视图失败', 'error')
+  } finally {
+    schemaActionBusy.value = false
+  }
+}
+
+async function loadStorageStats() {
+  if (!dbMeta.value) return
+  const requestId = ++storageRequestId
+  const generation = databaseGeneration
+  storageLoading.value = true
+  storageError.value = ''
+  try {
+    const res = await callWorker<'storageStats'>({ type: 'analyzeStorage' })
+    if (generation !== databaseGeneration || requestId !== storageRequestId) return
+    storageStats.value = res.stats
+    dbMeta.value = { ...dbMeta.value!, fileBytes: res.stats.fileBytes, pageCount: res.stats.pageCount }
+  } catch (err) {
+    if (generation === databaseGeneration && requestId === storageRequestId) {
+      storageError.value = err instanceof Error ? err.message : '空间统计失败'
+    }
+  } finally {
+    if (requestId === storageRequestId) storageLoading.value = false
+  }
+}
+
+async function runVacuumAndRefreshStorage() {
+  await runVacuum()
+  await loadStorageStats()
+}
+
+watch(
+  () => [prefs.tab, schemaSubTab.value, dbSchema.value] as const,
+  ([tab, sub]) => {
+    if (tab === 'schema' && sub === 'storage' && dbMeta.value) {
+      void loadStorageStats()
+    }
+  },
+)
+
 function openCreateSqlInConsole(sql: string) {
   createTableOpen.value = false
   sqlText.value = sql
   prefs.tab = 'sql'
 }
+
+watch(dbSchema, () => {
+  storageRequestId++
+  storageLoading.value = false
+  storageStats.value = null
+  storageError.value = ''
+  sqlPlan.value = null
+  sqlPanelMode.value = 'result'
+}, { flush: 'sync' })
+
+watch(sqlText, () => {
+  sqlPlan.value = null
+  sqlPanelMode.value = 'result'
+})
 
 async function handleAddColumn() {
   const tbl = activeTableMeta.value
@@ -1672,16 +1946,27 @@ onBeforeUnmount(() => {
             </div>
 
             <!-- Views -->
-            <div v-if="(dbSchema?.views.length ?? 0) > 0">
-              <button
-                type="button"
-                class="flex w-full items-center justify-between rounded-md px-2 py-1 text-left font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-ink-3 hover:text-ink"
-                @click="showSections.views = !showSections.views"
-              >
-                <span>Views ({{ filteredViews.length }})</span>
-                <ChevronDown :size="13" class="transition-transform" :class="{ '-rotate-90': !showSections.views }" />
-              </button>
+            <div>
+              <div class="flex items-center justify-between px-2 py-1">
+                <button
+                  type="button"
+                  class="flex flex-1 items-center gap-1.5 text-left font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-ink-3 hover:text-ink"
+                  @click="showSections.views = !showSections.views"
+                >
+                  <span>Views ({{ filteredViews.length }})</span>
+                  <ChevronDown :size="13" class="transition-transform" :class="{ '-rotate-90': !showSections.views }" />
+                </button>
+                <button
+                  type="button"
+                  class="rounded p-0.5 text-ink-3 transition-colors hover:bg-teal-soft hover:text-teal"
+                  title="新建视图"
+                  @click.stop="openCreateView()"
+                >
+                  <Plus :size="12" />
+                </button>
+              </div>
               <div v-if="showSections.views" class="mt-1 space-y-0.5">
+                <p v-if="filteredViews.length === 0" class="px-2 py-1 text-[0.7188rem] text-ink-3">暂无视图</p>
                 <button
                   v-for="v in filteredViews"
                   :key="v.name"
@@ -1706,16 +1991,28 @@ onBeforeUnmount(() => {
             </div>
 
             <!-- Indexes -->
-            <div v-if="(dbSchema?.indexes.length ?? 0) > 0">
-              <button
-                type="button"
-                class="flex w-full items-center justify-between rounded-md px-2 py-1 text-left font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-ink-3 hover:text-ink"
-                @click="showSections.indexes = !showSections.indexes"
-              >
-                <span>Indexes ({{ filteredIndexes.length }})</span>
-                <ChevronDown :size="13" class="transition-transform" :class="{ '-rotate-90': !showSections.indexes }" />
-              </button>
+            <div v-if="(dbSchema?.tables.length ?? 0) > 0 || (dbSchema?.indexes.length ?? 0) > 0">
+              <div class="flex items-center justify-between px-2 py-1">
+                <button
+                  type="button"
+                  class="flex flex-1 items-center gap-1.5 text-left font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-ink-3 hover:text-ink"
+                  @click="showSections.indexes = !showSections.indexes"
+                >
+                  <span>Indexes ({{ filteredIndexes.length }})</span>
+                  <ChevronDown :size="13" class="transition-transform" :class="{ '-rotate-90': !showSections.indexes }" />
+                </button>
+                <button
+                  v-if="(dbSchema?.tables.length ?? 0) > 0"
+                  type="button"
+                  class="rounded p-0.5 text-ink-3 transition-colors hover:bg-teal-soft hover:text-teal"
+                  title="新建索引"
+                  @click.stop="openCreateIndexForTable()"
+                >
+                  <Plus :size="12" />
+                </button>
+              </div>
               <div v-if="showSections.indexes" class="mt-1 space-y-0.5">
+                <p v-if="filteredIndexes.length === 0" class="px-2 py-1 text-[0.7188rem] text-ink-3">暂无显式索引</p>
                 <button
                   v-for="ix in filteredIndexes"
                   :key="ix.name"
@@ -2213,11 +2510,11 @@ onBeforeUnmount(() => {
                     <div class="relative inline-flex items-center">
                       <select
                         v-model.number="prefs.pageSize"
-                        class="cursor-pointer appearance-none rounded-md border border-line bg-surface py-1 pl-2.5 pr-7 font-mono text-[0.7188rem] text-ink transition-colors focus:border-accent focus:outline-none"
+                        class="sqlite-select"
                       >
                         <option v-for="sz in PAGE_SIZE_OPTS" :key="sz" :value="sz">{{ sz }} / 页</option>
                       </select>
-                      <ChevronDown :size="12" class="pointer-events-none absolute right-2 text-ink-3" />
+                      <ChevronDown :size="14" aria-hidden="true" class="sqlite-select-chevron" />
                     </div>
 
                     <div class="flex items-center gap-1">
@@ -2272,13 +2569,25 @@ onBeforeUnmount(() => {
                   <button
                     type="button"
                     class="inline-flex items-center gap-1.5 rounded-lg bg-accent-fill px-3.5 py-1.5 text-[0.7813rem] font-semibold text-white shadow-sm transition-all hover:brightness-110 disabled:opacity-50"
-                    :disabled="sqlRunning || !sqlText.trim()"
+                    :disabled="sqlRunning || sqlAnalyzing || loading || !sqlText.trim()"
                     @click="runSql"
                   >
                     <Loader2 v-if="sqlRunning" :size="14" class="animate-spin" />
                     <Play v-else :size="14" />
                     执行 SQL
                     <span class="hidden rounded bg-black/20 px-1.5 py-0.5 font-mono text-[0.625rem] sm:inline">⌘/Ctrl+↵</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1 rounded-lg border border-blue/35 bg-blue-soft px-2.5 py-1.5 text-[0.75rem] font-medium text-blue transition-colors hover:brightness-95 disabled:opacity-50"
+                    :disabled="sqlAnalyzing || sqlRunning || loading || !sqlText.trim()"
+                    title="可视化分析 EXPLAIN QUERY PLAN 执行计划树（只读不改库）"
+                    @click="analyzeSqlPlan"
+                  >
+                    <Loader2 v-if="sqlAnalyzing" :size="13" class="animate-spin" />
+                    <GitBranch v-else :size="13" />
+                    分析计划
                   </button>
 
                   <button
@@ -2412,16 +2721,49 @@ onBeforeUnmount(() => {
               <pre class="whitespace-pre-wrap font-mono text-[0.7813rem]">{{ sqlError }}</pre>
             </div>
 
-            <!-- SQL Results (always occupy remaining height so layout never jumps) -->
+            <!-- SQL Results & Query Plan (always occupy remaining height so layout never jumps) -->
             <div class="flex min-h-[240px] flex-1 flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-card lg:min-h-0">
+              <!-- Mode Switch Header when both or either exists -->
               <div
-                v-if="!sqlResult"
+                v-if="sqlResult && sqlPlan"
+                class="flex shrink-0 items-center justify-between border-b border-line bg-surface-2/60 px-3.5 py-1.5"
+              >
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    class="rounded-md px-2.5 py-1 text-[0.7188rem] font-medium transition-colors"
+                    :class="sqlPanelMode === 'result' ? 'bg-surface font-semibold text-ink shadow-xs' : 'text-ink-3 hover:text-ink'"
+                    @click="sqlPanelMode = 'result'"
+                  >
+                    查询结果
+                  </button>
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[0.7188rem] font-medium transition-colors"
+                    :class="sqlPanelMode === 'plan' ? 'bg-surface font-semibold text-blue shadow-xs' : 'text-ink-3 hover:text-ink'"
+                    @click="sqlPanelMode = 'plan'"
+                  >
+                    <GitBranch :size="12" />
+                    执行计划树
+                  </button>
+                </div>
+              </div>
+
+              <QueryPlanTree
+                v-if="sqlPanelMode === 'plan' && sqlPlan"
+                :statements="sqlPlan.statements"
+                :duration-ms="sqlPlan.durationMs"
+                @suggest-index="openCreateIndexForTable"
+              />
+
+              <div
+                v-else-if="!sqlResult"
                 class="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 px-6 py-10 text-center"
               >
                 <Code2 :size="24" class="text-ink-3/70" />
-                <p class="text-[0.8438rem] font-medium text-ink-2">SQL 查询结果面板</p>
+                <p class="text-[0.8438rem] font-medium text-ink-2">SQL 查询结果与执行计划面板</p>
                 <p class="text-[0.75rem] text-ink-3">
-                  点击上方「执行 SQL」或按 <code class="rounded bg-surface-2 px-1.5 py-0.5 font-mono">⌘/Ctrl + Enter</code> 运行语句，结果将在此固定区域展示
+                  点击上方「执行 SQL」或按 <code class="rounded bg-surface-2 px-1.5 py-0.5 font-mono">⌘/Ctrl + Enter</code> 运行，或点「分析计划」可视化诊断全表扫描与索引命中
                 </p>
               </div>
 
@@ -2565,17 +2907,51 @@ onBeforeUnmount(() => {
 
           <!-- ==================== TAB 3: SCHEMA & DDL ==================== -->
           <div v-else-if="prefs.tab === 'schema'" class="min-h-0 flex-1 space-y-4 overflow-y-auto pr-0.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <SegmentedControl v-model="schemaSubTab" :options="SCHEMA_SUB_TABS" />
+              <div class="flex items-center gap-1.5">
+                <button
+                  v-if="(dbSchema?.tables.length ?? 0) > 0"
+                  type="button"
+                  class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.7188rem] text-ink-2 hover:border-accent/40 hover:text-ink"
+                  @click="openCreateIndexForTable(activeTable)"
+                >
+                  <Plus :size="12" />
+                  新建索引
+                </button>
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.7188rem] text-ink-2 hover:border-accent/40 hover:text-ink"
+                  @click="openCreateView()"
+                >
+                  <Plus :size="12" />
+                  新建视图
+                </button>
+              </div>
+            </div>
+
+            <StorageOverviewPanel
+              v-if="schemaSubTab === 'storage'"
+              :stats="storageStats"
+              :loading="storageLoading"
+              :error="storageError"
+              @refresh="loadStorageStats"
+              @vacuum="runVacuumAndRefreshStorage"
+              @select-table="(name) => selectObject(name, 'browse')"
+            />
+
+            <template v-else>
             <div v-if="!activeTableMeta" class="rounded-xl border border-line bg-surface px-6 py-14 text-center text-[0.875rem] text-ink-3">
               请从左侧选择一张表或视图以查看字段定义、索引、外键与建表 DDL。
             </div>
 
             <template v-else>
-              <!-- Columns Table + Table Management -->
+              <!-- Columns Table + Table / View Management -->
               <div class="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2/50 px-4 py-2.5">
                   <div class="flex flex-wrap items-center gap-2.5">
                     <span class="font-display text-[0.875rem] font-semibold text-ink">
-                      字段定义 · {{ activeTableMeta.name }}
+                      {{ activeTableMeta.type === 'view' ? '视图字段' : '字段定义' }} · {{ activeTableMeta.name }}
                     </span>
                     <span class="font-mono text-[0.7188rem] text-ink-3">
                       {{ activeTableMeta.columns.length }} 列 · {{ activeTableMeta.rowCount }} 行
@@ -2583,7 +2959,36 @@ onBeforeUnmount(() => {
                     </span>
                   </div>
 
-                  <div v-if="activeTableMeta.type === 'table'" class="flex flex-wrap items-center gap-1.5">
+                  <div v-if="activeTableMeta.type === 'view'" class="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.7188rem] text-ink-2 transition-colors hover:border-accent/40 hover:text-ink"
+                      @click="openCreateView(activeTableMeta)"
+                    >
+                      <Pencil :size="12" />
+                      编辑视图 SQL
+                    </button>
+                    <button
+                      v-if="!confirmDropView"
+                      type="button"
+                      class="inline-flex items-center gap-1 rounded-lg border border-danger/30 bg-danger-soft px-2.5 py-1 text-[0.7188rem] font-medium text-danger transition-colors hover:bg-danger/15"
+                      @click="confirmDropView = true"
+                    >
+                      <Trash2 :size="12" />
+                      删除视图
+                    </button>
+                    <button
+                      v-else
+                      type="button"
+                      class="inline-flex items-center gap-1 rounded-lg bg-danger px-2.5 py-1 text-[0.7188rem] font-semibold text-white"
+                      :disabled="schemaActionBusy"
+                      @click="handleDropView(activeTableMeta.name)"
+                    >
+                      确认删除视图？
+                    </button>
+                  </div>
+
+                  <div v-else-if="activeTableMeta.type === 'table'" class="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
                       class="inline-flex items-center gap-1 rounded-lg border border-teal/35 bg-teal-soft px-2.5 py-1 text-[0.7188rem] font-semibold text-teal transition-colors hover:brightness-95"
@@ -2683,7 +3088,7 @@ onBeforeUnmount(() => {
                   <div class="relative inline-flex items-center">
                     <select
                       v-model="newCol.type"
-                      class="cursor-pointer appearance-none rounded-lg border border-line bg-surface py-1 pl-2.5 pr-7 font-mono text-[0.75rem] text-blue focus:border-accent focus:outline-none"
+                      class="sqlite-select"
                     >
                       <option value="TEXT">TEXT</option>
                       <option value="INTEGER">INTEGER</option>
@@ -2691,7 +3096,7 @@ onBeforeUnmount(() => {
                       <option value="BLOB">BLOB</option>
                       <option value="NUMERIC">NUMERIC</option>
                     </select>
-                    <ChevronDown :size="12" class="pointer-events-none absolute right-2 text-ink-3" />
+                    <ChevronDown :size="14" aria-hidden="true" class="sqlite-select-chevron" />
                   </div>
                   <input
                     v-model="newCol.dfltValue"
@@ -2757,8 +3162,19 @@ onBeforeUnmount(() => {
               <!-- Indexes & Foreign Keys -->
               <div class="grid gap-4 lg:grid-cols-2">
                 <div class="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
-                  <div class="border-b border-line bg-surface-2/50 px-4 py-2.5 font-display text-[0.875rem] font-semibold text-ink">
-                    索引 ({{ activeTableMeta.indexes.length }})
+                  <div class="flex items-center justify-between border-b border-line bg-surface-2/50 px-4 py-2.5">
+                    <span class="font-display text-[0.875rem] font-semibold text-ink">
+                      索引 ({{ activeTableMeta.indexes.length }})
+                    </span>
+                    <button
+                      v-if="activeTableMeta.type === 'table'"
+                      type="button"
+                      class="inline-flex items-center gap-1 rounded-md border border-teal/35 bg-teal-soft px-2 py-0.5 text-[0.6875rem] font-semibold text-teal hover:brightness-95"
+                      @click="openCreateIndexForTable(activeTableMeta.name)"
+                    >
+                      <Plus :size="11" />
+                      新建索引
+                    </button>
                   </div>
                   <div v-if="activeTableMeta.indexes.length === 0" class="px-4 py-6 text-[0.7813rem] text-ink-3">无索引</div>
                   <div v-else class="divide-y divide-line/60">
@@ -2767,12 +3183,34 @@ onBeforeUnmount(() => {
                         <p class="truncate font-mono text-[0.7813rem] font-medium text-ink">{{ ix.name }}</p>
                         <p class="font-mono text-[0.6875rem] text-ink-3">列：{{ ix.columns.join(', ') }}</p>
                       </div>
-                      <span
-                        class="shrink-0 rounded px-2 py-0.5 font-mono text-[0.6563rem]"
-                        :class="ix.unique ? 'bg-teal-soft text-teal' : 'bg-surface-2 text-ink-3'"
-                      >
-                        {{ ix.unique ? 'UNIQUE' : 'INDEX' }}
-                      </span>
+                      <div class="flex shrink-0 items-center gap-1.5">
+                        <span
+                          class="rounded px-2 py-0.5 font-mono text-[0.6563rem]"
+                          :class="ix.unique ? 'bg-teal-soft text-teal' : 'bg-surface-2 text-ink-3'"
+                        >
+                          {{ ix.unique ? 'UNIQUE' : 'INDEX' }}
+                        </span>
+                        <template v-if="ix.origin === 'c'">
+                          <button
+                            v-if="confirmDropIndex !== ix.name"
+                            type="button"
+                            class="rounded p-1 text-ink-3 transition-colors hover:bg-danger-soft hover:text-danger"
+                            title="删除索引"
+                            @click="confirmDropIndex = ix.name"
+                          >
+                            <Trash2 :size="12" />
+                          </button>
+                          <button
+                            v-else
+                            type="button"
+                            class="rounded bg-danger px-2 py-0.5 text-[0.6875rem] font-semibold text-white"
+                            :disabled="schemaActionBusy"
+                            @click="handleDropIndex(ix.name)"
+                          >
+                            确认删除？
+                          </button>
+                        </template>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -2830,6 +3268,7 @@ onBeforeUnmount(() => {
                 }}</pre>
               </div>
             </template>
+            </template>
           </div>
 
           <!-- ==================== TAB 4: ER DIAGRAM ==================== -->
@@ -2885,6 +3324,38 @@ onBeforeUnmount(() => {
       :rows="fkPeek.rows"
       @close="fkPeek.open = false"
       @jump-to-target="jumpToFkTarget"
+    />
+
+    <!-- Create Index Visual Modal -->
+    <CreateIndexModal
+      :open="createIndexOpen"
+      :tables="dbSchema?.tables ?? []"
+      :existing-index-names="existingIndexNames"
+      :existing-object-names="existingObjectNames"
+      :default-table="createIndexDefaultTable"
+      :busy="schemaActionBusy"
+      @close="createIndexOpen = false"
+      @create="handleCreateIndex"
+    />
+
+    <!-- Create / Edit View Visual Modal -->
+    <CreateViewModal
+      :open="createViewOpen"
+      :tables="allObjects"
+      :default-table="activeTable"
+      :existing-table-and-index-names="existingTableAndIndexNames"
+      :existing-view-names="existingViewNames"
+      :initial-name="editViewInitial?.name"
+      :initial-select-sql="editViewInitial?.sql"
+      :initial-columns-sql="editViewInitial?.columnsSql"
+      :busy="schemaActionBusy"
+      :preview="viewPreview"
+      :preview-busy="viewPreviewBusy"
+      :preview-error="viewPreviewError"
+      @preview="previewViewQuery"
+      @invalidate-preview="invalidateViewPreview"
+      @close="createViewOpen = false"
+      @create="handleCreateView"
     />
   </ToolShell>
 </template>

@@ -4,9 +4,9 @@ import wasmUrl from 'sql.js/dist/sql-wasm-browser.wasm?url'
 import { gunzipSync, unzipSync } from 'fflate'
 import { SAMPLE_DB_SQL } from './sampleDb'
 import { quoteSqlIdent } from './exporters'
-import { parseSqlNumericInput } from './values'
 import { measureStorageRoots } from './storage'
 import { sqlTokens, unquoteSqlName, viewQueryDefinition } from './sqlText'
+import { buildWhereClause } from './querySql'
 import type {
   BrowseParams,
   BrowseResult,
@@ -15,8 +15,6 @@ import type {
   DbMeta,
   DbSchema,
   ExecSqlResult,
-  FilterGroup,
-  FilterRule,
   ForeignKeyInfo,
   IndexInfo,
   QueryPlanKind,
@@ -315,137 +313,6 @@ function inspectDatabase(db: Database): { meta: DbMeta; schema: DbSchema } {
   return {
     meta,
     schema: { tables, views, indexes, triggers },
-  }
-}
-
-function buildRuleClause(
-  rule: FilterRule,
-  allColumns: string[],
-  validColumns: Set<string>,
-): { sql: string; bindings: SqlScalar[] } {
-  const val = rule.val
-  const op = rule.op
-  const targetCols =
-    rule.col === '__all__' ? allColumns : validColumns.has(rule.col) ? [rule.col] : []
-  if (targetCols.length === 0) return { sql: '', bindings: [] }
-
-  if (op === 'isNull') {
-    const clauses = targetCols.map((c) => `${quoteSqlIdent(c)} IS NULL`)
-    const joiner = rule.col === '__all__' ? ' OR ' : ' AND '
-    return { sql: clauses.length > 1 ? `(${clauses.join(joiner)})` : clauses[0]!, bindings: [] }
-  }
-  if (op === 'notNull') {
-    const clauses = targetCols.map((c) => `${quoteSqlIdent(c)} IS NOT NULL`)
-    const joiner = rule.col === '__all__' ? ' AND ' : ' OR '
-    return { sql: clauses.length > 1 ? `(${clauses.join(joiner)})` : clauses[0]!, bindings: [] }
-  }
-
-  if (val.trim() === '') return { sql: '', bindings: [] }
-
-  const bindings: SqlScalar[] = []
-  const clauses: string[] = []
-  const numericVal = parseSqlNumericInput(val)
-  const useNum = typeof numericVal === 'number' || typeof numericVal === 'bigint'
-
-  for (const c of targetCols) {
-    const qCol = quoteSqlIdent(c)
-    switch (op) {
-      case 'contains':
-        clauses.push(`CAST(${qCol} AS TEXT) LIKE ? ESCAPE '\\'`)
-        bindings.push(`%${val.replace(/[\\%_]/g, (m) => `\\${m}`)}%`)
-        break
-      case 'startsWith':
-        clauses.push(`CAST(${qCol} AS TEXT) LIKE ? ESCAPE '\\'`)
-        bindings.push(`${val.replace(/[\\%_]/g, (m) => `\\${m}`)}%`)
-        break
-      case 'equals':
-        clauses.push(`CAST(${qCol} AS TEXT) = ?`)
-        bindings.push(val)
-        break
-      case 'notEquals':
-        clauses.push(`(${qCol} IS NULL OR CAST(${qCol} AS TEXT) != ?)`)
-        bindings.push(val)
-        break
-      case 'gt':
-        clauses.push(`${qCol} > ?`)
-        bindings.push(useNum ? numericVal : val)
-        break
-      case 'lt':
-        clauses.push(`${qCol} < ?`)
-        bindings.push(useNum ? numericVal : val)
-        break
-    }
-  }
-
-  if (clauses.length === 0) return { sql: '', bindings: [] }
-  const joiner = op === 'notEquals' ? ' AND ' : ' OR '
-  return {
-    sql: clauses.length > 1 ? `(${clauses.join(joiner)})` : clauses[0]!,
-    bindings,
-  }
-}
-
-function buildGroupClause(
-  group: FilterGroup,
-  allColumns: string[],
-  validColumns: Set<string>,
-): { sql: string; bindings: SqlScalar[] } {
-  const parts: string[] = []
-  const bindings: SqlScalar[] = []
-
-  for (const item of group.items) {
-    const built =
-      item.kind === 'group'
-        ? buildGroupClause(item, allColumns, validColumns)
-        : buildRuleClause(item, allColumns, validColumns)
-    if (built.sql) {
-      parts.push(built.sql)
-      bindings.push(...built.bindings)
-    }
-  }
-
-  if (parts.length === 0) return { sql: '', bindings: [] }
-  if (parts.length === 1) return { sql: parts[0]!, bindings }
-  const joiner = group.mode === 'or' ? ' OR ' : ' AND '
-  return {
-    sql: `(${parts.join(joiner)})`,
-    bindings,
-  }
-}
-
-function buildWhereClause(
-  params: Pick<BrowseParams, 'filterCol' | 'filterOp' | 'filterVal' | 'filterMode' | 'filters' | 'filterGroup'>,
-  allColumns: string[],
-): { whereSql: string; bindings: SqlScalar[] } {
-  const validColumns = new Set(allColumns)
-  if (params.filterGroup) {
-    const built = buildGroupClause(params.filterGroup, allColumns, validColumns)
-    return {
-      whereSql: built.sql ? `WHERE ${built.sql}` : '',
-      bindings: built.bindings,
-    }
-  }
-
-  const rules: FilterRule[] =
-    params.filters && params.filters.length > 0
-      ? params.filters
-      : [{ col: params.filterCol, op: params.filterOp, val: params.filterVal }]
-
-  const parts: string[] = []
-  const bindings: SqlScalar[] = []
-  for (const rule of rules) {
-    const built = buildRuleClause(rule, allColumns, validColumns)
-    if (built.sql) {
-      parts.push(built.sql)
-      bindings.push(...built.bindings)
-    }
-  }
-
-  if (parts.length === 0) return { whereSql: '', bindings: [] }
-  const joiner = params.filterMode === 'or' ? ' OR ' : ' AND '
-  return {
-    whereSql: `WHERE ${parts.join(joiner)}`,
-    bindings,
   }
 }
 

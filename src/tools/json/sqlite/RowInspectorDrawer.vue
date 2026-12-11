@@ -2,7 +2,9 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import {
   Check,
+  ChevronDown,
   Clock,
+  Code2,
   Copy,
   CopyPlus,
   Download,
@@ -23,7 +25,14 @@ import {
   tryFormatEpochHint,
   tryFormatJsonString,
 } from './exporters'
+import {
+  buildDeleteRowSql,
+  buildInsertRowSql,
+  buildRowWhereCondition,
+  buildUpdateRowSql,
+} from './querySql'
 import { useCopy } from '@/core/composables/useCopy'
+import { useToast } from '@/core/composables/useToast'
 import { parseSqlNumericInput, stringifySqlJson } from './values'
 
 const props = defineProps<{
@@ -46,6 +55,7 @@ const emit = defineEmits<{
 }>()
 
 const { copy } = useCopy()
+const { toast } = useToast()
 
 interface DraftField {
   column: string
@@ -64,6 +74,7 @@ interface DraftField {
 const drafts = ref<DraftField[]>([])
 const confirmDelete = ref(false)
 const activeJsonPreview = ref<Record<string, boolean>>({})
+const showSqlMenu = ref(false)
 
 function revokeBlobUrls(list: DraftField[]) {
   for (const d of list) {
@@ -75,6 +86,7 @@ function rebuildDrafts() {
   revokeBlobUrls(drafts.value)
   confirmDelete.value = false
   activeJsonPreview.value = {}
+  showSqlMenu.value = false
 
   const colMap = new Map<string, ColumnInfo>((props.tableSchema?.columns ?? []).map((c) => [c.name, c]))
 
@@ -282,6 +294,40 @@ function copyWholeRowJson() {
   copy(stringifySqlJson(obj), '已复制整行 JSON')
 }
 
+function copyRowSql(kind: 'insert' | 'update' | 'delete') {
+  showSqlMenu.value = false
+  const targetTable = props.tableName || 'query_result'
+  const whereSql = buildRowWhereCondition(
+    props.tableSchema,
+    props.columns,
+    drafts.value.map((d) => d.original),
+    props.rowid,
+  )
+
+  if (kind === 'insert') {
+    const fields: RowMutationField[] =
+      props.mode === 'create'
+        ? buildPayload()
+        : drafts.value
+            .filter((d) => !d.meta?.generated)
+            .map((d) => ({ column: d.column, value: coerceDraftValue(d) }))
+    copy(buildInsertRowSql(targetTable, fields), '已复制 INSERT SQL')
+    return
+  }
+
+  if (kind === 'update') {
+    const changed = buildPayload()
+    if (changed.length === 0) {
+      toast('当前尚未修改任何字段，无法生成 UPDATE SQL', 'error')
+      return
+    }
+    copy(buildUpdateRowSql(targetTable, changed, whereSql), '已复制 UPDATE SQL')
+    return
+  }
+
+  copy(buildDeleteRowSql(targetTable, whereSql), '已复制 DELETE SQL')
+}
+
 function fkTarget(colName: string): string | null {
   const fk = props.tableSchema?.foreignKeys.find((f) => f.from === colName)
   return fk ? `${fk.table}.${fk.to}` : null
@@ -300,6 +346,7 @@ function fkTarget(colName: string): string | null {
           class="flex h-full w-full max-w-[520px] flex-col border-l border-line bg-surface shadow-2xl"
           role="dialog"
           :aria-label="mode === 'create' ? '新增数据行' : '行详情与编辑'"
+          @click="showSqlMenu = false"
         >
           <!-- Top Bar -->
           <div class="flex shrink-0 items-center justify-between gap-3 border-b border-line px-5 py-3.5">
@@ -326,6 +373,58 @@ function fkTarget(colName: string): string | null {
               </p>
             </div>
             <div class="flex shrink-0 items-center gap-1">
+              <div v-if="mode === 'edit'" class="relative" @click.stop>
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[0.75rem] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
+                  title="复制该行对应的 SQL 语句"
+                  @click="showSqlMenu = !showSqlMenu"
+                >
+                  <Code2 :size="14" />
+                  <span>SQL</span>
+                  <ChevronDown :size="12" />
+                </button>
+                <div
+                  v-if="showSqlMenu"
+                  class="absolute right-0 z-30 mt-1 w-52 rounded-xl border border-line bg-surface p-1.5 shadow-lift"
+                >
+                  <button
+                    type="button"
+                    class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[0.75rem] text-ink hover:bg-surface-2"
+                    @click="copyRowSql('update')"
+                  >
+                    <span>复制 UPDATE SQL</span>
+                    <Copy :size="12" class="text-ink-3" />
+                  </button>
+                  <button
+                    type="button"
+                    class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[0.75rem] text-ink hover:bg-surface-2"
+                    @click="copyRowSql('insert')"
+                  >
+                    <span>复制 INSERT SQL</span>
+                    <Copy :size="12" class="text-ink-3" />
+                  </button>
+                  <button
+                    v-if="rowid !== null"
+                    type="button"
+                    class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[0.75rem] text-danger hover:bg-danger-soft/60"
+                    @click="copyRowSql('delete')"
+                  >
+                    <span>复制 DELETE SQL</span>
+                    <Copy :size="12" />
+                  </button>
+                </div>
+              </div>
+              <button
+                v-else
+                type="button"
+                class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[0.75rem] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
+                title="复制 INSERT SQL"
+                @click="copyRowSql('insert')"
+              >
+                <Code2 :size="14" />
+                <span>SQL</span>
+              </button>
               <button
                 type="button"
                 class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[0.75rem] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"

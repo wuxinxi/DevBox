@@ -1333,3 +1333,102 @@ test('ER wheel normalizes pan deltas, modifier zoom anchors the cursor and nativ
     assert.ok(state.zoom < start * 1.5)
   } finally { mounted.unmount() }
 })
+
+const querySql = await server.ssrLoadModule('/src/tools/json/sqlite/querySql.ts')
+
+test('querySql builds executable browse SELECT SQL matching Worker browseTable filters, sorting and columns', async () => {
+  await fresh()
+  await sql(`
+    CREATE TABLE items (id INTEGER PRIMARY KEY, tag TEXT, big INTEGER, note TEXT);
+    INSERT INTO items VALUES
+      (1, 'alpha_100%', 9007199254740992, 'first'),
+      (2, 'alpha_100%', 9007199254740993, 'second'),
+      (3, 'beta', 9007199254740995, NULL);
+  `)
+
+  const filterGroup = {
+    mode: 'and',
+    items: [
+      { col: 'big', op: 'gt', val: '9007199254740992' },
+      {
+        kind: 'group',
+        mode: 'or',
+        items: [
+          { col: 'tag', op: 'contains', val: '100%' },
+          { col: 'note', op: 'isNull', val: '' },
+        ],
+      },
+    ],
+  }
+
+  const browseRes = await success({
+    type: 'browseTable',
+    params: {
+      table: 'items',
+      page: 1,
+      pageSize: 10,
+      sortCol: 'id',
+      sortDir: 'desc',
+      filterCol: '__all__',
+      filterOp: 'contains',
+      filterVal: '',
+      filterGroup,
+    },
+  })
+
+  const generated = querySql.buildBrowseSelectSql({
+    table: 'items',
+    allColumns: ['id', 'tag', 'big', 'note'],
+    visibleColumns: ['id', 'big'],
+    filterCol: '__all__',
+    filterOp: 'contains',
+    filterVal: '',
+    filterGroup,
+    sortCol: 'id',
+    sortDir: 'desc',
+    limit: 10,
+    offset: 0,
+  })
+
+  const execRes = await success({ type: 'execSql', sql: generated })
+  assert.deepEqual(execRes.data.results[0].columns, ['id', 'big'])
+  assert.deepEqual(execRes.data.results[0].rows, browseRes.data.rows.map((r) => [r[0], r[2]]))
+})
+
+test('querySql generates valid INSERT, UPDATE, DELETE and ALTER SQL with BLOB, BigInt and PK precision', async () => {
+  await fresh()
+  await sql(`
+    CREATE TABLE docs (
+      org TEXT NOT NULL,
+      doc_id INTEGER NOT NULL,
+      big_ref INTEGER,
+      payload BLOB,
+      PRIMARY KEY (org, doc_id)
+    );
+  `)
+  const schema = (await success({ type: 'refreshSchema' })).schema.tables.find((t) => t.name === 'docs')
+
+  const blob = new Uint8Array([0xde, 0xad, 0xbe, 0xef])
+  const insertSql = querySql.buildInsertRowSql('docs', [
+    { column: 'org', value: "O'Brien" },
+    { column: 'doc_id', value: 1 },
+    { column: 'big_ref', value: 9007199254740993n },
+    { column: 'payload', value: blob },
+  ])
+  await sql(insertSql)
+
+  const whereSql = querySql.buildRowWhereCondition(schema, ['org', 'doc_id', 'big_ref', 'payload'], ["O'Brien", 1, 9007199254740993n, blob], '1')
+  const updateSql = querySql.buildUpdateRowSql('docs', [{ column: 'big_ref', value: 9007199254740995n }], whereSql)
+  await sql(updateSql)
+  assert.deepEqual(await rows('SELECT big_ref, hex(payload) FROM docs'), [[9007199254740995n, 'DEADBEEF']])
+
+  const batchDeleteSql = querySql.buildBatchDeleteSql('docs', schema, ['org', 'doc_id', 'big_ref', 'payload'], [["O'Brien", 1, 9007199254740995n, blob]], ['1'])
+  await sql(batchDeleteSql)
+  assert.deepEqual(await rows('SELECT COUNT(*) FROM docs'), [[0]])
+
+  const addColSql = querySql.buildAddColumnSql('docs', { name: 'status', type: 'TEXT', notnull: true, dfltValue: 'active' })
+  await sql(addColSql)
+  const renameSql = querySql.buildRenameTableSql('docs', 'docs_v2')
+  await sql(renameSql)
+  assert.ok((await success({ type: 'refreshSchema' })).schema.tables.some((t) => t.name === 'docs_v2'))
+})

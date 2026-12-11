@@ -90,8 +90,14 @@ import { getTool } from '@/core/registry/tools'
 import { useCopy } from '@/core/composables/useCopy'
 import { usePersisted } from '@/core/composables/usePersisted'
 import { useToast } from '@/core/composables/useToast'
-import { formatSqlDefault, parseSqlNumericInput } from './sqlite/values'
+import { parseSqlNumericInput } from './sqlite/values'
 import { viewQueryDefinition } from './sqlite/sqlText'
+import {
+  buildAddColumnSql,
+  buildBatchDeleteSql,
+  buildBrowseSelectSql,
+  buildRenameTableSql,
+} from './sqlite/querySql'
 
 const tool = getTool('sqlite')!
 const { copy } = useCopy()
@@ -283,6 +289,7 @@ const fkPeek = ref<{
 // Menus
 const showExportMenu = ref(false)
 const showColsMenu = ref(false)
+const showSqlCopyMenu = ref(false)
 const showSqlExportMenu = ref(false)
 const showTemplatesMenu = ref(false)
 const showHistoryMenu = ref(false)
@@ -419,6 +426,11 @@ const visibleColumnIndices = computed<number[]>(() => {
     if (!hidden.has(c)) indices.push(idx)
   })
   return indices.length > 0 ? indices : cols.map((_, idx) => idx)
+})
+
+const browseVisibleColumnNames = computed<string[]>(() => {
+  const cols = browseData.value?.columns ?? activeTableMeta.value?.columns.map((c) => c.name) ?? []
+  return visibleColumnIndices.value.map((idx) => cols[idx]).filter((c): c is string => Boolean(c))
 })
 
 const allPageSelected = computed(() => {
@@ -744,6 +756,63 @@ function exportSelectedRows(fmt: ExportFormat) {
   }
   downloadTextFile(`${activeTable.value}-selected.${payload.ext}`, payload.content, payload.mime)
   toast(`已导出选中的 ${rows.length} 行 (${fmt.toUpperCase()})`)
+}
+
+function currentBrowseQuerySql(withPagination: boolean): string {
+  if (!activeTable.value) return ''
+  const allCols = browseData.value?.columns ?? activeTableMeta.value?.columns.map((c) => c.name) ?? []
+  return buildBrowseSelectSql({
+    table: activeTable.value,
+    allColumns: allCols,
+    visibleColumns: browseVisibleColumnNames.value,
+    filterCol: '__all__',
+    filterOp: 'contains',
+    filterVal: '',
+    filterGroup: appliedFilterGroup.value,
+    sortCol: sortCol.value,
+    sortDir: sortDir.value,
+    limit: withPagination ? prefs.pageSize : null,
+    offset: withPagination ? (browsePage.value - 1) * prefs.pageSize : null,
+  })
+}
+
+function copyBrowseSql(withPagination: boolean) {
+  const sql = currentBrowseQuerySql(withPagination)
+  if (!sql) return
+  copy(sql, withPagination ? '已复制当前分页查询 SQL' : '已复制全量查询 SQL')
+  showSqlCopyMenu.value = false
+}
+
+function openBrowseSqlInConsole() {
+  const sql = currentBrowseQuerySql(true)
+  if (!sql) return
+  sqlText.value = sql
+  showSqlCopyMenu.value = false
+  prefs.tab = 'sql'
+}
+
+function copySelectedRowsSql(kind: 'insert' | 'delete') {
+  if (!browseData.value || selectedRowIndices.value.length === 0) return
+  const sortedIndices = [...selectedRowIndices.value].sort((a, b) => a - b)
+  if (kind === 'insert') {
+    const colMetaMap = new Map((activeTableMeta.value?.columns ?? []).map((c) => [c.name, c]))
+    const colIndices = browseData.value.columns
+      .map((name, idx) => ({ name, idx }))
+      .filter(({ name }) => !colMetaMap.get(name)?.generated)
+    const cols = colIndices.map((c) => c.name)
+    const rows = sortedIndices.map((rIdx) => {
+      const row = browseData.value!.rows[rIdx] ?? []
+      return colIndices.map(({ idx }) => row[idx] ?? null)
+    })
+    const payload = formatExportPayload('sql', activeTable.value, cols, rows)
+    copy(payload.content, `已复制选中 ${rows.length} 行的 INSERT SQL`)
+    return
+  }
+
+  const rows = sortedIndices.map((rIdx) => browseData.value!.rows[rIdx] ?? [])
+  const rowids = sortedIndices.map((rIdx) => browseData.value!.rowids[rIdx] ?? null)
+  const sql = buildBatchDeleteSql(activeTable.value, activeTableMeta.value, browseData.value.columns, rows, rowids)
+  if (sql) copy(sql, `已复制选中 ${rows.length} 行的 DELETE SQL`)
 }
 
 async function handleBatchDelete() {
@@ -1202,6 +1271,7 @@ function isJsonCell(v: SqlScalar): boolean {
 function closeAllMenus() {
   showExportMenu.value = false
   showColsMenu.value = false
+  showSqlCopyMenu.value = false
   showSqlExportMenu.value = false
   showTemplatesMenu.value = false
   showHistoryMenu.value = false
@@ -1443,6 +1513,31 @@ watch(sqlText, () => {
   sqlPanelMode.value = 'result'
 })
 
+function currentAddColumnSql(): string {
+  const tbl = activeTableMeta.value
+  if (!tbl || tbl.type !== 'table') return ''
+  return buildAddColumnSql(tbl.name, {
+    name: newCol.value.name,
+    type: newCol.value.type,
+    notnull: newCol.value.notnull,
+    dfltValue: newCol.value.dfltValue.trim() || null,
+  })
+}
+
+function copyAddColumnSql() {
+  const sql = currentAddColumnSql()
+  if (!sql) return
+  copy(sql, '已复制新增列 SQL')
+}
+
+function copyRenameTableSql() {
+  const tbl = activeTableMeta.value
+  if (!tbl) return
+  const sql = buildRenameTableSql(tbl.name, renameTarget.value)
+  if (!sql) return
+  copy(sql, '已复制重命名表 SQL')
+}
+
 async function handleAddColumn() {
   const tbl = activeTableMeta.value
   const colName = newCol.value.name.trim()
@@ -1452,12 +1547,7 @@ async function handleAddColumn() {
     return
   }
 
-  const parts = [quoteSqlIdent(colName), newCol.value.type]
-  if (newCol.value.notnull) parts.push('NOT NULL')
-  const dflt = formatSqlDefault(newCol.value.dfltValue, newCol.value.type)
-  if (dflt) parts.push(`DEFAULT ${dflt}`)
-
-  const sql = `ALTER TABLE ${quoteSqlIdent(tbl.name)} ADD COLUMN ${parts.join(' ')};`
+  const sql = currentAddColumnSql()
   schemaActionBusy.value = true
   try {
     const res = await callWorker<'executed'>({ type: 'execSql', sql })
@@ -1493,7 +1583,7 @@ async function handleRenameTable() {
   }
   schemaActionBusy.value = true
   try {
-    const sql = `ALTER TABLE ${quoteSqlIdent(tbl.name)} RENAME TO ${quoteSqlIdent(nextName)};`
+    const sql = buildRenameTableSql(tbl.name, nextName)
     const res = await callWorker<'executed'>({ type: 'execSql', sql })
     if (res.meta && res.schema) {
       dbMeta.value = res.meta
@@ -2154,7 +2244,7 @@ onBeforeUnmount(() => {
                         type="button"
                         class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.7188rem] text-ink-2 transition-colors hover:border-accent/40 hover:text-ink"
                         title="控制显示的列"
-                        @click="showColsMenu = !showColsMenu; showExportMenu = false"
+                        @click="showColsMenu = !showColsMenu; showExportMenu = false; showSqlCopyMenu = false"
                       >
                         <Columns3 :size="13" />
                         <span class="font-mono">
@@ -2203,12 +2293,59 @@ onBeforeUnmount(() => {
                       新增行
                     </button>
 
+                    <!-- Copy Current Browse SQL Popover -->
+                    <div class="relative" @click.stop>
+                      <button
+                        type="button"
+                        class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.7188rem] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-ink"
+                        title="复制当前数据浏览对应的 SELECT SQL"
+                        @click="showSqlCopyMenu = !showSqlCopyMenu; showColsMenu = false; showExportMenu = false"
+                      >
+                        <Code2 :size="13" />
+                        复制 SQL
+                        <ChevronDown :size="12" />
+                      </button>
+                      <div
+                        v-if="showSqlCopyMenu"
+                        class="absolute right-0 z-30 mt-1.5 w-80 overflow-hidden rounded-xl border border-line bg-surface p-2.5 shadow-lift"
+                      >
+                        <p class="mb-1.5 font-mono text-[0.6875rem] font-semibold text-ink-2">当前浏览 SQL 预览</p>
+                        <pre class="mb-2 max-h-36 overflow-auto whitespace-pre-wrap break-all rounded-lg border border-line bg-surface-2/60 p-2 font-mono text-[0.6875rem] leading-relaxed text-ink">{{ currentBrowseQuerySql(true) }}</pre>
+                        <div class="space-y-1">
+                          <button
+                            type="button"
+                            class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[0.75rem] text-ink hover:bg-surface-2"
+                            @click="copyBrowseSql(true)"
+                          >
+                            <span>复制当前分页 SQL（含 LIMIT）</span>
+                            <Copy :size="12" class="text-ink-3" />
+                          </button>
+                          <button
+                            type="button"
+                            class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[0.75rem] text-ink hover:bg-surface-2"
+                            @click="copyBrowseSql(false)"
+                          >
+                            <span>复制全量查询 SQL（无 LIMIT）</span>
+                            <Copy :size="12" class="text-ink-3" />
+                          </button>
+                          <button
+                            type="button"
+                            class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[0.75rem] text-accent-ink hover:bg-accent-soft/60"
+                            @click="openBrowseSqlInConsole()"
+                          >
+                            <span>在 SQL 控制台打开调试</span>
+                            <Play :size="12" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
                     <!-- Export Table Dropdown -->
                     <div class="relative" @click.stop>
                       <button
                         type="button"
                         class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.7188rem] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-ink"
-                        @click="showExportMenu = !showExportMenu; showColsMenu = false"
+                        @click="showExportMenu = !showExportMenu; showColsMenu = false; showSqlCopyMenu = false"
                       >
                         <FileSpreadsheet :size="13" />
                         导出
@@ -2279,6 +2416,25 @@ onBeforeUnmount(() => {
                       @click="exportSelectedRows('sql')"
                     >
                       导出 SQL
+                    </button>
+                    <button
+                      type="button"
+                      class="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2 py-1 text-[0.7188rem] text-ink hover:border-accent/40"
+                      title="复制选中行 INSERT 语句到剪贴板"
+                      @click="copySelectedRowsSql('insert')"
+                    >
+                      <Copy :size="11" />
+                      复制 INSERT
+                    </button>
+                    <button
+                      v-if="activeTableMeta?.type === 'table' && selectedRowids.length > 0"
+                      type="button"
+                      class="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2 py-1 text-[0.7188rem] text-ink hover:border-accent/40"
+                      title="复制选中行 DELETE 语句到剪贴板"
+                      @click="copySelectedRowsSql('delete')"
+                    >
+                      <Copy :size="11" />
+                      复制 DELETE
                     </button>
                     <button
                       type="button"
@@ -3066,6 +3222,15 @@ onBeforeUnmount(() => {
                   </button>
                   <button
                     type="button"
+                    class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.75rem] text-ink-2 hover:border-accent/40 hover:text-ink"
+                    :disabled="!renameTarget.trim()"
+                    @click="copyRenameTableSql"
+                  >
+                    <Copy :size="12" />
+                    复制 SQL
+                  </button>
+                  <button
+                    type="button"
                     class="rounded-lg px-2 py-1 text-[0.75rem] text-ink-3 hover:text-ink"
                     @click="renamingTable = false"
                   >
@@ -3114,6 +3279,15 @@ onBeforeUnmount(() => {
                     :disabled="schemaActionBusy || !newCol.name.trim()"
                   >
                     添加列
+                  </button>
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.75rem] text-ink-2 hover:border-accent/40 hover:text-ink disabled:opacity-45"
+                    :disabled="!newCol.name.trim()"
+                    @click="copyAddColumnSql"
+                  >
+                    <Copy :size="12" />
+                    复制 SQL
                   </button>
                   <button
                     type="button"

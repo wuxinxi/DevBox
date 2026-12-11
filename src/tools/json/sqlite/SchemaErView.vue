@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
-import { ChevronDown, ChevronLeft, ChevronRight, Download, KeyRound, Link2, RotateCcw, Search, ZoomIn, ZoomOut } from 'lucide-vue-next'
+import { ChevronDown, ChevronLeft, ChevronRight, Download, KeyRound, Link2, Maximize2, RotateCcw, Search, ZoomIn, ZoomOut } from 'lucide-vue-next'
 import type { TableSchema } from './types'
 import { ER_CARD_WIDTH as CARD_WIDTH, erCardHeight, getErBounds, getErEdges, getErPngSize, getErRelations, layoutErTables, renderErSvg } from './erDiagram'
 import type { ErEdge, ErPosition } from './erDiagram'
@@ -12,6 +12,11 @@ const root = ref<HTMLElement | null>(null)
 const viewport = ref<HTMLElement | null>(null)
 const positions = ref<Record<string, ErPosition>>({})
 const zoom = ref(1)
+const pan = ref({ x: 0, y: 0 })
+const isPanning = ref(false)
+const MIN_ZOOM = 0.2
+const MAX_ZOOM = 3
+const clampZoom = (value: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value))
 const hoveredTable = ref<string | null>(null)
 const search = ref('')
 const searchIndex = ref(0)
@@ -30,11 +35,23 @@ const exportMessage = ref('')
 
 function resetLayout() {
   positions.value = layoutErTables(props.tables, relations.value)
-  nextTick(() => focusSearchResult())
+  nextTick(() => { fitToView(); focusSearchResult() })
 }
 watch(() => JSON.stringify(props.tables.map((t) => [t.name, t.columns, t.foreignKeys, t.indexes])), resetLayout, { immediate: true })
 watch([search, searchMatches], () => { searchIndex.value = 0; nextTick(() => focusSearchResult()) })
-watch(zoom, () => nextTick(() => focusSearchResult()))
+watch(viewport, (element, _, onCleanup) => {
+  if (!element) return
+  fitToView()
+  element.addEventListener('gesturestart', onTrackpadGestureStart, { passive: false })
+  element.addEventListener('gesturechange', onTrackpadGestureChange, { passive: false })
+  element.addEventListener('gestureend', onTrackpadGestureEnd)
+  onCleanup(() => {
+    element.removeEventListener('gesturestart', onTrackpadGestureStart)
+    element.removeEventListener('gesturechange', onTrackpadGestureChange)
+    element.removeEventListener('gestureend', onTrackpadGestureEnd)
+    cancelGestures()
+  })
+})
 
 function focusSearchResult(step = 0) {
   const count = searchMatches.value.length
@@ -43,11 +60,10 @@ function focusSearchResult(step = 0) {
   const table = searchMatches.value[searchIndex.value]!
   const pos = positions.value[table.name]
   if (!pos || !viewport.value) return
-  viewport.value.scrollTo({
-    left: Math.max(0, (pos.x + CARD_WIDTH / 2) * zoom.value - viewport.value.clientWidth / 2),
-    top: Math.max(0, (pos.y + erCardHeight(table) / 2) * zoom.value - viewport.value.clientHeight / 2),
-    behavior: 'smooth',
-  })
+  pan.value = {
+    x: viewport.value.clientWidth / 2 - (pos.x + CARD_WIDTH / 2) * zoom.value,
+    y: viewport.value.clientHeight / 2 - (pos.y + erCardHeight(table) / 2) * zoom.value,
+  }
 }
 function isFkColumn(t: TableSchema, colName: string): boolean {
   return t.foreignKeys.some((f) => f.from.toLowerCase() === colName.toLowerCase())
@@ -61,31 +77,192 @@ function isDimmedTable(tableName: string): boolean {
   return !!name && name !== tableName && !relations.value.some((r) =>
     (r.fromTable === name && r.toTable === tableName) || (r.toTable === name && r.fromTable === tableName))
 }
-let dragging: { name: string; startX: number; startY: number; origX: number; origY: number } | null = null
-function startDrag(name: string, ev: PointerEvent) {
-  if (ev.button !== 0) return
-  const pos = positions.value[name]
-  if (!pos) return
+function fitToView() {
+  const element = viewport.value
+  if (!element || !element.clientWidth || !element.clientHeight) return
+  zoom.value = clampZoom(Math.min(1, (element.clientWidth - 48) / canvasBounds.value.width, (element.clientHeight - 48) / canvasBounds.value.height))
+  pan.value = {
+    x: (element.clientWidth - canvasBounds.value.width * zoom.value) / 2,
+    y: (element.clientHeight - canvasBounds.value.height * zoom.value) / 2,
+  }
+}
+function zoomAt(value: number, anchor?: { x: number; y: number }) {
+  const element = viewport.value
+  if (!element) return
+  const point = anchor ?? { x: element.clientWidth / 2, y: element.clientHeight / 2 }
+  const next = clampZoom(value)
+  const ratio = next / zoom.value
+  pan.value = { x: point.x - (point.x - pan.value.x) * ratio, y: point.y - (point.y - pan.value.y) * ratio }
+  zoom.value = next
+}
+function onCanvasWheel(ev: WheelEvent) {
+  const element = viewport.value
+  if (!element || trackpadGesture) return
+  const unit = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? element.clientHeight : 1
+  if (ev.ctrlKey || ev.metaKey) {
+    const rect = element.getBoundingClientRect()
+    zoomAt(zoom.value * Math.exp(-Math.max(-100, Math.min(100, ev.deltaY * unit)) * 0.005), { x: ev.clientX - rect.left, y: ev.clientY - rect.top })
+  } else {
+    pan.value = {
+      x: pan.value.x - (ev.shiftKey && !ev.deltaX ? ev.deltaY : ev.deltaX) * unit,
+      y: pan.value.y - (ev.shiftKey && !ev.deltaX ? 0 : ev.deltaY) * unit,
+    }
+  }
+}
+
+interface PointerPoint { x: number; y: number }
+type CanvasGesture =
+  | { kind: 'pan'; id: number; start: PointerPoint; origin: PointerPoint }
+  | { kind: 'node'; id: number; name: string; start: PointerPoint; origin: ErPosition }
+  | { kind: 'pinch'; distance: number; zoom: number; world: PointerPoint }
+  | { kind: 'tap' }
+const pointers = new Map<number, PointerPoint>()
+const captures = new Set<number>()
+let gesture: CanvasGesture | null = null
+let gestureMoved = false
+let suppressClickUntil = 0
+
+function pinchPoints() {
+  const [a, b] = [...pointers.values()]
+  if (!a || !b || !viewport.value) return null
+  const rect = viewport.value.getBoundingClientRect()
+  return { center: { x: (a.x + b.x) / 2 - rect.left, y: (a.y + b.y) / 2 - rect.top }, distance: Math.hypot(b.x - a.x, b.y - a.y) }
+}
+function startPinch() {
+  const points = pinchPoints()
+  if (!points) return
+  gesture = {
+    kind: 'pinch', distance: Math.max(1, points.distance), zoom: zoom.value,
+    world: { x: (points.center.x - pan.value.x) / zoom.value, y: (points.center.y - pan.value.y) / zoom.value },
+  }
+  gestureMoved = true
+  isPanning.value = true
+}
+function capturePointer(id: number) {
+  try { viewport.value?.setPointerCapture(id); captures.add(id) } catch { /* A released pointer no longer needs capture. */ }
+}
+function releasePointer(id: number) {
+  if (!captures.delete(id)) return
+  try { viewport.value?.releasePointerCapture(id) } catch { /* The browser may already have released capture on cancellation. */ }
+}
+function onCanvasPointerDown(ev: PointerEvent) {
+  if (ev.button !== 0 && ev.button !== 1) return
+  if (!pointers.size) {
+    gestureMoved = false
+    suppressClickUntil = 0
+    window.addEventListener('pointermove', onCanvasPointerMove)
+    window.addEventListener('pointerup', onCanvasPointerEnd)
+    window.addEventListener('pointercancel', cancelGestures)
+    window.addEventListener('blur', cancelGestures)
+  }
+  const point = { x: ev.clientX, y: ev.clientY }
+  pointers.set(ev.pointerId, point)
+  if (pointers.size >= 2) {
+    ev.preventDefault()
+    for (const id of pointers.keys()) capturePointer(id)
+    startPinch()
+    return
+  }
+  const target = ev.target as Element | null
+  const header = target?.closest<HTMLElement>('[data-er-drag]')
+  const name = header?.dataset.erDrag
+  if (ev.button === 0 && target?.closest('button')) {
+    // Delay capture on the table link so a tap still opens it, while a drag moves the node.
+    gesture = name && positions.value[name]
+      ? { kind: 'node', id: ev.pointerId, name, start: point, origin: { ...positions.value[name] } }
+      : { kind: 'tap' }
+    return
+  }
   ev.preventDefault()
-  dragging = { name, startX: ev.clientX, startY: ev.clientY, origX: pos.x, origY: pos.y }
-  window.addEventListener('pointermove', onDragMove)
-  window.addEventListener('pointerup', onDragEnd)
-  window.addEventListener('pointercancel', onDragEnd)
+  capturePointer(ev.pointerId)
+  if (ev.button === 0 && name && positions.value[name]) {
+    gesture = { kind: 'node', id: ev.pointerId, name, start: point, origin: { ...positions.value[name] } }
+  } else {
+    gesture = { kind: 'pan', id: ev.pointerId, start: point, origin: { ...pan.value } }
+    isPanning.value = true
+  }
 }
-function onDragMove(ev: PointerEvent) {
-  if (!dragging) return
-  positions.value = { ...positions.value, [dragging.name]: {
-    x: Math.max(12, Math.round(dragging.origX + (ev.clientX - dragging.startX) / zoom.value)),
-    y: Math.max(12, Math.round(dragging.origY + (ev.clientY - dragging.startY) / zoom.value)),
-  } }
+function onCanvasPointerMove(ev: PointerEvent) {
+  if (!pointers.has(ev.pointerId) || !gesture) return
+  pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY })
+  if (gesture.kind === 'tap') return
+  ev.preventDefault()
+  if (gesture.kind === 'pinch') {
+    const points = pinchPoints()
+    if (!points) return
+    zoom.value = clampZoom(gesture.zoom * points.distance / gesture.distance)
+    pan.value = { x: points.center.x - gesture.world.x * zoom.value, y: points.center.y - gesture.world.y * zoom.value }
+    return
+  }
+  if (ev.pointerId !== gesture.id) return
+  const dx = ev.clientX - gesture.start.x, dy = ev.clientY - gesture.start.y
+  if (!gestureMoved && Math.hypot(dx, dy) < 4) return
+  gestureMoved = true
+  if (!captures.has(ev.pointerId)) capturePointer(ev.pointerId)
+  if (gesture.kind === 'pan') {
+    pan.value = { x: gesture.origin.x + dx, y: gesture.origin.y + dy }
+  } else {
+    positions.value = { ...positions.value, [gesture.name]: {
+      x: Math.max(12, Math.round(gesture.origin.x + dx / zoom.value)),
+      y: Math.max(12, Math.round(gesture.origin.y + dy / zoom.value)),
+    } }
+  }
 }
-function onDragEnd() {
-  dragging = null
-  window.removeEventListener('pointermove', onDragMove)
-  window.removeEventListener('pointerup', onDragEnd)
-  window.removeEventListener('pointercancel', onDragEnd)
+function onCanvasPointerEnd(ev: PointerEvent) {
+  if (!pointers.delete(ev.pointerId)) return
+  if (gestureMoved) suppressClickUntil = Date.now() + 400
+  releasePointer(ev.pointerId)
+  if (!pointers.size) { cancelGestures(); return }
+  if (pointers.size >= 2) { startPinch(); return }
+  // After pinching, the remaining finger pans; it must not resume moving a table.
+  const [id, point] = [...pointers][0]!
+  gesture = { kind: 'pan', id, start: point, origin: { ...pan.value } }
+  isPanning.value = true
 }
-onBeforeUnmount(onDragEnd)
+function cancelGestures() {
+  if (gestureMoved) suppressClickUntil = Date.now() + 400
+  pointers.clear()
+  for (const id of captures) releasePointer(id)
+  gesture = null
+  trackpadGesture = null
+  isPanning.value = false
+  window.removeEventListener('pointermove', onCanvasPointerMove)
+  window.removeEventListener('pointerup', onCanvasPointerEnd)
+  window.removeEventListener('pointercancel', cancelGestures)
+  window.removeEventListener('blur', cancelGestures)
+}
+function onCanvasClick(ev: MouseEvent) {
+  if (Date.now() >= suppressClickUntil) return
+  ev.preventDefault()
+  ev.stopPropagation()
+}
+
+interface TrackpadGestureEvent extends Event { scale: number; clientX: number; clientY: number }
+let trackpadGesture: { zoom: number; anchor: PointerPoint } | null = null
+function onTrackpadGestureStart(event: Event) {
+  const element = viewport.value
+  if (!element) return
+  event.preventDefault()
+  if (pointers.size >= 2) return
+  window.addEventListener('blur', cancelGestures)
+  const ev = event as TrackpadGestureEvent
+  const rect = element.getBoundingClientRect()
+  trackpadGesture = {
+    zoom: zoom.value,
+    anchor: ev.clientX || ev.clientY ? { x: ev.clientX - rect.left, y: ev.clientY - rect.top } : { x: element.clientWidth / 2, y: element.clientHeight / 2 },
+  }
+}
+function onTrackpadGestureChange(event: Event) {
+  if (!trackpadGesture) return
+  event.preventDefault()
+  const scale = (event as TrackpadGestureEvent).scale
+  if (Number.isFinite(scale) && scale > 0) zoomAt(trackpadGesture.zoom * scale, trackpadGesture.anchor)
+}
+function onTrackpadGestureEnd() {
+  trackpadGesture = null
+  if (!pointers.size) window.removeEventListener('blur', cancelGestures)
+}
+onBeforeUnmount(cancelGestures)
 
 function download(blob: Blob, extension: string) {
   const url = URL.createObjectURL(blob)
@@ -143,7 +320,7 @@ async function exportDiagram(format: 'svg' | 'png') {
         <span>共 <strong class="font-mono text-ink">{{ tables.length }}</strong> 张表</span>
         <span>·</span>
         <span><strong class="font-mono text-ink">{{ edges.length }}</strong> 条外键关系</span>
-        <span class="hidden text-ink-3 sm:inline">（拖拽表头可调整位置，点击表名可跳转浏览）</span>
+        <span class="hidden text-ink-3 sm:inline">（拖表头移动节点，点击表名浏览）</span>
       </div>
       <div class="flex flex-wrap items-center gap-1.5">
         <div class="relative flex items-center">
@@ -159,19 +336,20 @@ async function exportDiagram(format: 'svg' | 'png') {
           type="button"
           class="rounded-lg border border-line bg-surface p-1.5 text-ink-2 transition-colors hover:border-accent/40 hover:text-ink"
           title="缩小"
-          @click="zoom = Math.max(0.6, Math.round((zoom - 0.1) * 10) / 10)"
+          @click="zoomAt(zoom - 0.1)"
         >
           <ZoomOut :size="14" />
         </button>
-        <span class="min-w-12 text-center font-mono text-[0.75rem] text-ink-2">{{ Math.round(zoom * 100) }}%</span>
+        <button type="button" title="还原 100% 缩放" class="min-w-12 text-center font-mono text-[0.75rem] text-ink-2 hover:text-ink" @click="zoomAt(1)">{{ Math.round(zoom * 100) }}%</button>
         <button
           type="button"
           class="rounded-lg border border-line bg-surface p-1.5 text-ink-2 transition-colors hover:border-accent/40 hover:text-ink"
           title="放大"
-          @click="zoom = Math.min(1.4, Math.round((zoom + 0.1) * 10) / 10)"
+          @click="zoomAt(zoom + 0.1)"
         >
           <ZoomIn :size="14" />
         </button>
+        <button type="button" title="适应画布" class="rounded-lg border border-line bg-surface p-1.5 text-ink-2 transition-colors hover:border-accent/40 hover:text-ink" @click="fitToView"><Maximize2 :size="14" /></button>
         <button
           type="button"
           class="ml-1 inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.75rem] text-ink-2 transition-colors hover:border-accent/40 hover:text-ink"
@@ -197,6 +375,7 @@ async function exportDiagram(format: 'svg' | 'png') {
           <Download :size="13" />{{ format === 'svg' ? '导出 SVG' : '高清 PNG' }}
         </button>
       </div>
+      <p class="w-full text-[0.6875rem] text-ink-3">拖拽空白处平移 · 触控双指移动 / 捏合缩放 · 触控板双指滚动平移 · Ctrl/⌘ + 滚轮缩放</p>
       <p v-if="exportMessage" role="status" class="w-full text-[0.75rem] text-ink-2">{{ exportMessage }}</p>
     </div>
 
@@ -208,16 +387,20 @@ async function exportDiagram(format: 'svg' | 'png') {
     <div
       v-else
       ref="viewport"
-      class="relative min-h-0 flex-1 overflow-auto bg-bg/50"
-      style="background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px); background-size: 18px 18px"
+      class="relative min-h-0 flex-1 touch-none overflow-hidden overscroll-none bg-bg/50"
+      :class="isPanning ? 'cursor-grabbing select-none' : 'cursor-grab'"
+      aria-label="ER 关系图画布"
+      :style="{ backgroundImage: 'radial-gradient(var(--dot) 1.2px, transparent 1.2px)', backgroundSize: `${18 * zoom}px ${18 * zoom}px`, backgroundPosition: `${pan.x}px ${pan.y}px` }"
+      @pointerdown.capture="onCanvasPointerDown"
+      @click.capture="onCanvasClick"
+      @wheel.prevent.stop="onCanvasWheel"
     >
-      <div class="relative overflow-hidden" :style="{ width: `${canvasBounds.width * zoom}px`, height: `${canvasBounds.height * zoom}px` }">
       <div
-        class="relative origin-top-left"
+        class="absolute left-0 top-0 origin-top-left will-change-transform"
         :style="{
           width: `${canvasBounds.width}px`,
           height: `${canvasBounds.height}px`,
-          transform: `scale(${zoom})`,
+          transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
         }"
       >
         <!-- SVG FK Relation Curves -->
@@ -270,13 +453,12 @@ async function exportDiagram(format: 'svg' | 'png') {
           <!-- Card Header (draggable) -->
           <div
             class="flex h-[38px] touch-none select-none cursor-grab items-center justify-between gap-2 border-b border-line bg-surface-2/80 px-3 active:cursor-grabbing"
-            @pointerdown="startDrag(t.name, $event)"
+            :data-er-drag="t.name"
           >
             <button
               type="button"
               class="truncate font-mono text-[0.8125rem] font-semibold text-ink hover:text-accent-ink"
               title="点击浏览该表数据"
-              @pointerdown.stop
               @click="emit('selectTable', t.name)"
             >
               {{ t.name }}
@@ -307,7 +489,6 @@ async function exportDiagram(format: 'svg' | 'png') {
             </div>
           </div>
         </div>
-      </div>
       </div>
     </div>
   </div>

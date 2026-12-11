@@ -1134,11 +1134,11 @@ test('ER search cycles through tables, pans without browsing, and dragging uses 
   const originalWindow = globalThis.window
   const listeners = new Map()
   globalThis.window = { addEventListener: (event, fn) => listeners.set(event, fn), removeEventListener: (event) => listeners.delete(event) }
-  const events = [], scrolls = []
+  const events = []
   const mounted = mountComponent(SchemaErView, { tables, activeTable: 'Parent', onSelectTable: (name) => events.push(name) })
   try {
     const { state } = mounted
-    state.viewport = { clientWidth: 400, clientHeight: 300, scrollTo: (position) => scrolls.push(position) }
+    state.viewport = erViewport(400, 300)
     state.search = 'composite'
     await nextTick(); await nextTick()
     assert.equal(state.searchMatches.length, 2)
@@ -1147,12 +1147,14 @@ test('ER search cycles through tables, pans without browsing, and dragging uses 
     assert.notEqual(state.focusedTable, initial)
     state.focusSearchResult(1)
     assert.equal(state.focusedTable, initial)
-    assert.ok(scrolls.length >= 3)
+    const table = tables.find((t) => t.name === initial)
+    assert.equal(state.pan.x + (state.positions[initial].x + ER_CARD_WIDTH / 2) * state.zoom, 200)
+    assert.equal(state.pan.y + (state.positions[initial].y + erCardHeight(table) / 2) * state.zoom, 150)
     assert.deepEqual(events, [])
     state.zoom = 0.5
     const original = { ...state.positions.Parent }
-    state.startDrag('Parent', { button: 0, clientX: 10, clientY: 10, preventDefault() {} })
-    state.onDragMove({ clientX: 60, clientY: 35 })
+    state.onCanvasPointerDown(erPointer(1, 10, 10, { table: 'Parent' }))
+    state.onCanvasPointerMove(erPointer(1, 60, 35))
     assert.equal(state.positions.Parent.x, original.x + 100)
     assert.equal(state.positions.Parent.y, original.y + 50)
     assert.ok(listeners.has('pointercancel'))
@@ -1182,4 +1184,152 @@ test('ER skip-layer links bypass intermediate cards and remain within export bou
   assert.ok(link.labelY > bottom)
   assert.match(link.path, / Q /)
   assert.ok(getErBounds(tables, positions, edges).height > link.labelY + 23)
+})
+
+
+function erViewport(width = 800, height = 600) {
+  return {
+    clientWidth: width, clientHeight: height,
+    getBoundingClientRect: () => ({ left: 100, top: 50 }),
+    setPointerCapture() {}, releasePointerCapture() {}, addEventListener() {}, removeEventListener() {},
+  }
+}
+function erPointer(id, x, y, { table = null, button = 0, interactive = false } = {}) {
+  return {
+    pointerId: id, clientX: x, clientY: y, button,
+    target: { closest: (selector) => selector === '[data-er-drag]' && table ? { dataset: { erDrag: table } } : selector === 'button' && interactive ? {} : null },
+    preventDefault() {},
+  }
+}
+async function mountErGestures() {
+  const tables = await erSchema()
+  const originalWindow = globalThis.window
+  const listeners = new Map()
+  globalThis.window = { addEventListener: (name, fn) => listeners.set(name, fn), removeEventListener: (name) => listeners.delete(name) }
+  const mounted = mountComponent(SchemaErView, { tables, activeTable: 'Parent' })
+  mounted.state.viewport = erViewport()
+  await nextTick(); await nextTick()
+  mounted.state.zoom = 1
+  mounted.state.pan = { x: 0, y: 0 }
+  return { state: mounted.state, listeners, unmount() {
+    mounted.unmount()
+    assert.equal(listeners.size, 0)
+    if (originalWindow === undefined) delete globalThis.window
+    else globalThis.window = originalWindow
+  } }
+}
+
+test('ER camera zoom anchors the same world point, clamps limits and does not snap to search results', async () => {
+  const mounted = await mountErGestures()
+  try {
+    const { state } = mounted
+    state.search = 'Parent'
+    await nextTick(); await nextTick()
+    const point = { x: 315, y: 210 }
+    const world = { x: (point.x - state.pan.x) / state.zoom, y: (point.y - state.pan.y) / state.zoom }
+    state.zoomAt(2, point)
+    await nextTick()
+    assert.equal(state.zoom, 2)
+    assert.ok(Math.abs(state.pan.x + world.x * state.zoom - point.x) < 1e-9)
+    assert.ok(Math.abs(state.pan.y + world.y * state.zoom - point.y) < 1e-9)
+    state.zoomAt(100, point)
+    assert.equal(state.zoom, 3)
+    state.zoomAt(0.001, point)
+    assert.equal(state.zoom, 0.2)
+    state.fitToView()
+    assert.ok(state.zoom >= 0.2 && state.zoom <= 1)
+    assert.ok(Math.abs(state.pan.x + state.canvasBounds.width * state.zoom / 2 - 400) < 1e-9)
+  } finally { mounted.unmount() }
+})
+
+test('ER blank-canvas and middle-button pans preserve nodes, while clicks and cancelled gestures remain safe', async () => {
+  const mounted = await mountErGestures()
+  try {
+    const { state, listeners } = mounted
+    const positions = JSON.stringify(state.positions)
+    state.onCanvasPointerDown(erPointer(1, 200, 200))
+    state.onCanvasPointerMove(erPointer(1, 280, 240))
+    assert.deepEqual(state.pan, { x: 80, y: 40 })
+    assert.equal(state.isPanning, true)
+    state.onCanvasPointerEnd(erPointer(1, 280, 240))
+    assert.equal(listeners.size, 0)
+    let suppressed = false
+    state.onCanvasClick({ preventDefault() { suppressed = true }, stopPropagation() {} })
+    assert.equal(suppressed, true)
+    state.onCanvasPointerDown(erPointer(2, 100, 100, { table: 'Parent', interactive: true }))
+    state.onCanvasPointerEnd(erPointer(2, 100, 100))
+    suppressed = false
+    state.onCanvasClick({ preventDefault() { suppressed = true }, stopPropagation() {} })
+    assert.equal(suppressed, false)
+    const original = { ...state.positions.Parent }
+    state.onCanvasPointerDown(erPointer(4, 100, 100, { table: 'Parent', interactive: true }))
+    state.onCanvasPointerMove(erPointer(4, 101, 101))
+    assert.deepEqual(state.positions.Parent, original)
+    state.onCanvasPointerMove(erPointer(4, 120, 110))
+    assert.deepEqual(state.positions.Parent, { x: original.x + 20, y: original.y + 10 })
+    state.onCanvasPointerEnd(erPointer(4, 120, 110))
+    state.onCanvasClick({ preventDefault() { suppressed = true }, stopPropagation() {} })
+    assert.equal(suppressed, true)
+    state.positions.Parent = original
+    state.onCanvasPointerDown(erPointer(3, 100, 100, { table: 'Parent', button: 1 }))
+    state.onCanvasPointerMove(erPointer(3, 120, 110))
+    assert.deepEqual(state.pan, { x: 100, y: 50 })
+    assert.equal(JSON.stringify(state.positions), positions)
+    listeners.get('blur')()
+    state.onCanvasPointerMove(erPointer(3, 300, 300))
+    assert.deepEqual(state.pan, { x: 100, y: 50 })
+    assert.equal(state.isPanning, false)
+    assert.equal(listeners.size, 0)
+  } finally { mounted.unmount() }
+})
+
+test('ER two-pointer pinch preserves its center, transitions to one-finger pan and never resumes a node drag', async () => {
+  const mounted = await mountErGestures()
+  try {
+    const { state, listeners } = mounted
+    const positions = JSON.stringify(state.positions)
+    state.onCanvasPointerDown(erPointer(1, 200, 200, { table: 'Parent' }))
+    state.onCanvasPointerDown(erPointer(2, 300, 200, { table: 'Parent', interactive: true }))
+    state.onCanvasPointerMove(erPointer(2, 400, 200))
+    assert.equal(state.zoom, 2)
+    // Viewport offset is (100,50); the original midpoint world point was (150,150).
+    assert.deepEqual(state.pan, { x: -100, y: -150 })
+    assert.equal(150 * state.zoom + state.pan.x, 200)
+    state.onCanvasPointerEnd(erPointer(2, 400, 200))
+    state.onCanvasPointerMove(erPointer(1, 225, 215))
+    assert.deepEqual(state.pan, { x: -75, y: -135 })
+    assert.equal(JSON.stringify(state.positions), positions)
+    listeners.get('pointercancel')()
+    assert.equal(state.isPanning, false)
+    state.onCanvasPointerMove(erPointer(1, 500, 500))
+    assert.deepEqual(state.pan, { x: -75, y: -135 })
+  } finally { mounted.unmount() }
+})
+
+test('ER wheel normalizes pan deltas, modifier zoom anchors the cursor and native trackpad gestures avoid double zoom', async () => {
+  const mounted = await mountErGestures()
+  try {
+    const { state } = mounted
+    const wheel = { deltaMode: 0, deltaX: 30, deltaY: 40, shiftKey: false, ctrlKey: false, metaKey: false, clientX: 300, clientY: 250 }
+    state.onCanvasWheel(wheel)
+    assert.deepEqual(state.pan, { x: -30, y: -40 })
+    state.onCanvasWheel({ ...wheel, deltaMode: 1, deltaX: 0, deltaY: 2, shiftKey: true })
+    assert.deepEqual(state.pan, { x: -62, y: -40 })
+    const world = { x: (200 - state.pan.x) / state.zoom, y: (200 - state.pan.y) / state.zoom }
+    state.onCanvasWheel({ ...wheel, deltaY: -20, ctrlKey: true })
+    assert.ok(state.zoom > 1)
+    assert.ok(Math.abs(state.pan.x + world.x * state.zoom - 200) < 1e-9)
+    assert.ok(Math.abs(state.pan.y + world.y * state.zoom - 200) < 1e-9)
+    const start = state.zoom
+    state.onTrackpadGestureStart({ clientX: 300, clientY: 250, preventDefault() {} })
+    state.onTrackpadGestureChange({ scale: 1.5, preventDefault() {} })
+    assert.equal(state.zoom, start * 1.5)
+    state.onCanvasWheel({ ...wheel, ctrlKey: true })
+    assert.equal(state.zoom, start * 1.5)
+    state.onTrackpadGestureChange({ scale: NaN, preventDefault() {} })
+    assert.equal(state.zoom, start * 1.5)
+    state.onTrackpadGestureEnd()
+    state.onCanvasWheel({ ...wheel, ctrlKey: true })
+    assert.ok(state.zoom < start * 1.5)
+  } finally { mounted.unmount() }
 })

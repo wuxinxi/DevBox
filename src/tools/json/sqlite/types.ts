@@ -1,4 +1,4 @@
-export type SqlScalar = number | string | Uint8Array | null
+export type SqlScalar = number | bigint | string | Uint8Array | null
 
 export interface DbMeta {
   filename: string
@@ -24,6 +24,7 @@ export interface ColumnInfo {
   notnull: boolean
   dfltValue: string | null
   pk: number
+  generated: boolean
 }
 
 export interface IndexInfo {
@@ -92,7 +93,7 @@ export interface BrowseResult {
   table: string
   columns: string[]
   hasRowid: boolean
-  rowids: (number | null)[]
+  rowids: (string | null)[]
   rows: SqlScalar[][]
   totalRows: number
   filteredRows: number
@@ -127,9 +128,9 @@ export type WorkerRequest =
   | { id: number; type: 'browseTable'; params: BrowseParams }
   | { id: number; type: 'execSql'; sql: string; maxRows?: number }
   | { id: number; type: 'insertRow'; table: string; fields: RowMutationField[] }
-  | { id: number; type: 'updateRow'; table: string; rowid: number; fields: RowMutationField[] }
-  | { id: number; type: 'deleteRow'; table: string; rowid: number }
-  | { id: number; type: 'exportTable'; params: Omit<BrowseParams, 'page' | 'pageSize'>; maxRows?: number }
+  | { id: number; type: 'updateRow'; table: string; rowid: string; fields: RowMutationField[] }
+  | { id: number; type: 'deleteRow'; table: string; rowid: string }
+  | { id: number; type: 'exportTable'; params: Omit<BrowseParams, 'page' | 'pageSize'>; maxRows?: number; omitGenerated?: boolean }
   | { id: number; type: 'vacuum' }
   | { id: number; type: 'exportDb' }
   | { id: number; type: 'close' }
@@ -144,4 +145,4 @@ export type WorkerResponse =
   | { id: number; ok: true; type: 'exportedRows'; columns: string[]; rows: SqlScalar[][]; truncated: boolean }
   | { id: number; ok: true; type: 'exportedDb'; buffer: ArrayBuffer; filename: string }
   | { id: number; ok: true; type: 'closed' }
-  | { id: number; ok: false; type: 'error'; error: string }
+  | { id: number; ok: false; type: 'error'; error: string; meta?: DbMeta; schema?: DbSchema }

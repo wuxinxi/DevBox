@@ -1,9 +1,10 @@
 import initSqlJs from 'sql.js'
-import type { Database, SqlJsStatic, SqlValue } from 'sql.js'
+import type { Database, SqlJsStatic, SqlValue, Statement } from 'sql.js'
 import wasmUrl from 'sql.js/dist/sql-wasm-browser.wasm?url'
 import { gunzipSync, unzipSync } from 'fflate'
 import { SAMPLE_DB_SQL } from './sampleDb'
 import { quoteSqlIdent } from './exporters'
+import { parseSqlNumericInput } from './values'
 import type {
   BrowseParams,
   BrowseResult,
@@ -14,6 +15,7 @@ import type {
   ForeignKeyInfo,
   IndexInfo,
   QueryResultSet,
+  RowMutationField,
   SqlScalar,
   StandaloneIndex,
   TableSchema,
@@ -101,11 +103,75 @@ function queryScalar(db: Database, sql: string): SqlValue {
   return res[0]?.values[0]?.[0] ?? null
 }
 
-function toSqlScalar(v: SqlValue): SqlScalar {
+function toSqlScalar(v: SqlScalar): SqlScalar {
   if (v === undefined || v === null) return null
+  if (typeof v === 'bigint') {
+    return Number.isSafeInteger(Number(v)) ? Number(v) : v
+  }
   if (v instanceof Uint8Array) return v
   if (typeof v === 'number' || typeof v === 'string') return v
   return String(v)
+}
+
+// sql.js 1.17 supports BigInt reads and bindings; @types/sql.js 1.16 does not declare them.
+type IntegerAwareStatement = {
+  get(params: null, config: { useBigInt: true }): SqlScalar[]
+  bind(values: SqlScalar[]): boolean
+}
+
+function readSqlRow(stmt: Statement): SqlScalar[] {
+  return (stmt as unknown as IntegerAwareStatement).get(null, { useBigInt: true }).map(toSqlScalar)
+}
+
+function bindSqlValues(stmt: Statement, values: SqlScalar[]) {
+  const integerStmt = stmt as unknown as IntegerAwareStatement
+  integerStmt.bind(values)
+}
+
+function createDatabase(SQL: SqlJsStatic, bytes?: Uint8Array): Database {
+  const db = new SQL.Database(bytes)
+  db.exec('PRAGMA foreign_keys = ON')
+  return db
+}
+
+function getColumns(db: Database, table: string): ColumnInfo[] {
+  return (db.exec(`PRAGMA table_xinfo(${quoteSqlIdent(table)})`)[0]?.values ?? [])
+    .filter((c) => Number(c[6]) !== 1)
+    .map((c) => ({
+      cid: Number(c[0]),
+      name: String(c[1]),
+      type: String(c[2] ?? ''),
+      notnull: Number(c[3]) === 1,
+      dfltValue: c[4] != null ? String(c[4]) : null,
+      pk: Number(c[5]),
+      generated: Number(c[6]) === 2 || Number(c[6]) === 3,
+    }))
+}
+
+function getRowidAlias(db: Database, table: string): string | null {
+  const info = db.exec("SELECT type, wr FROM pragma_table_list WHERE schema = 'main' AND name = ?", [table])[0]?.values[0]
+  if (!info || info[0] === 'view' || Number(info[1]) === 1) return null
+  // Include hidden virtual-table columns too: any declared name can shadow an internal alias.
+  const names = new Set((db.exec(`PRAGMA table_xinfo(${quoteSqlIdent(table)})`)[0]?.values ?? [])
+    .map((c) => String(c[1]).toLowerCase()))
+  return ['rowid', '_rowid_', 'oid'].find((alias) => !names.has(alias)) ?? null
+}
+
+function requireRowidAlias(db: Database, table: string, rowid: string): string {
+  const alias = getRowidAlias(db, table)
+  if (!alias) throw new Error('该表没有可安全定位的内部行标识，仅支持只读浏览。')
+  if (typeof rowid !== 'string' || !/^-?\d+$/.test(rowid) || BigInt.asIntN(64, BigInt(rowid)) !== BigInt(rowid)) {
+    throw new Error('无效的 SQLite 行标识。')
+  }
+  return alias
+}
+
+function validateWritableFields(db: Database, table: string, fields: RowMutationField[]) {
+  const columns = getColumns(db, table)
+  for (const field of fields) {
+    const column = columns.find((c) => c.name.toLowerCase() === field.column.toLowerCase())
+    if (!column || column.generated) throw new Error(`字段 ${field.column} 不可写入。`)
+  }
 }
 
 function inspectDatabase(db: Database): { meta: DbMeta; schema: DbSchema } {
@@ -151,18 +217,7 @@ function inspectDatabase(db: Database): { meta: DbMeta; schema: DbSchema } {
     const quoted = quoteSqlIdent(name)
 
     // Columns
-    const columns: ColumnInfo[] = []
-    const colRes = db.exec(`PRAGMA table_info(${quoted})`)
-    for (const c of colRes[0]?.values ?? []) {
-      columns.push({
-        cid: Number(c[0] ?? 0),
-        name: String(c[1] ?? ''),
-        type: String(c[2] ?? ''),
-        notnull: Number(c[3] ?? 0) === 1,
-        dfltValue: c[4] != null ? String(c[4]) : null,
-        pk: Number(c[5] ?? 0),
-      })
-    }
+    const columns = getColumns(db, name)
 
     // Row count & rowid check
     let rowCount = 0
@@ -172,15 +227,7 @@ function inspectDatabase(db: Database): { meta: DbMeta; schema: DbSchema } {
       rowCount = 0
     }
 
-    let hasRowid = false
-    if (objType === 'table') {
-      try {
-        db.exec(`SELECT rowid FROM ${quoted} LIMIT 0`)
-        hasRowid = true
-      } catch {
-        hasRowid = false
-      }
-    }
+    const hasRowid = objType === 'table' && getRowidAlias(db, name) !== null
 
     // Indexes for table
     const tableIndexes: IndexInfo[] = []
@@ -264,7 +311,7 @@ function inspectDatabase(db: Database): { meta: DbMeta; schema: DbSchema } {
 function buildWhereClause(
   params: Pick<BrowseParams, 'filterCol' | 'filterOp' | 'filterVal'>,
   allColumns: string[],
-): { whereSql: string; bindings: SqlValue[] } {
+): { whereSql: string; bindings: SqlScalar[] } {
   const val = params.filterVal
   const op = params.filterOp
   const targetCols = params.filterCol === '__all__' ? allColumns : [params.filterCol]
@@ -281,10 +328,10 @@ function buildWhereClause(
 
   if (val.trim() === '') return { whereSql: '', bindings: [] }
 
-  const bindings: SqlValue[] = []
+  const bindings: SqlScalar[] = []
   const clauses: string[] = []
-  const numericVal = Number(val)
-  const useNum = (op === 'gt' || op === 'lt') && val.trim() !== '' && Number.isFinite(numericVal)
+  const numericVal = parseSqlNumericInput(val)
+  const useNum = typeof numericVal === 'number' || typeof numericVal === 'bigint'
 
   for (const c of targetCols) {
     const qCol = quoteSqlIdent(c)
@@ -322,23 +369,15 @@ function browseTable(db: Database, params: BrowseParams): BrowseResult {
   const t0 = performance.now()
   const qTable = quoteSqlIdent(params.table)
 
-  // Fetch column list
-  const infoRes = db.exec(`PRAGMA table_info(${qTable})`)
-  const columns = (infoRes[0]?.values ?? []).map((r) => String(r[1] ?? ''))
-
-  let hasRowid = false
-  try {
-    db.exec(`SELECT rowid FROM ${qTable} LIMIT 0`)
-    hasRowid = true
-  } catch {
-    hasRowid = false
-  }
+  const columns = getColumns(db, params.table).map((c) => c.name)
+  const rowidAlias = getRowidAlias(db, params.table)
+  const hasRowid = rowidAlias !== null
 
   const totalRows = Number(queryScalar(db, `SELECT COUNT(*) FROM ${qTable}`) ?? 0)
   const { whereSql, bindings } = buildWhereClause(params, columns)
 
   const countStmt = db.prepare(`SELECT COUNT(*) AS cnt FROM ${qTable} ${whereSql}`)
-  countStmt.bind(bindings)
+  bindSqlValues(countStmt, bindings)
   let filteredRows = totalRows
   if (countStmt.step()) {
     filteredRows = Number(countStmt.get()[0] ?? 0)
@@ -352,21 +391,22 @@ function browseTable(db: Database, params: BrowseParams): BrowseResult {
   }
 
   const offset = Math.max(0, (params.page - 1) * params.pageSize)
-  const selectCols = hasRowid ? `rowid AS __devbox_rowid__, *` : `*`
+  const columnList = columns.map(quoteSqlIdent).join(', ')
+  const selectCols = rowidAlias ? `CAST(${rowidAlias} AS TEXT), ${columnList}` : columnList
   const dataSql = `SELECT ${selectCols} FROM ${qTable} ${whereSql} ${orderSql} LIMIT ? OFFSET ?`
   const dataStmt = db.prepare(dataSql)
-  dataStmt.bind([...bindings, params.pageSize, offset])
+  bindSqlValues(dataStmt, [...bindings, params.pageSize, offset])
 
   const rows: SqlScalar[][] = []
-  const rowids: (number | null)[] = []
+  const rowids: (string | null)[] = []
   while (dataStmt.step()) {
-    const raw = dataStmt.get()
+    const raw = readSqlRow(dataStmt)
     if (hasRowid) {
-      rowids.push(raw[0] != null ? Number(raw[0]) : null)
-      rows.push(raw.slice(1).map(toSqlScalar))
+      rowids.push(raw[0] != null ? String(raw[0]) : null)
+      rows.push(raw.slice(1))
     } else {
       rowids.push(null)
-      rows.push(raw.map(toSqlScalar))
+      rows.push(raw)
     }
   }
   dataStmt.free()
@@ -387,20 +427,21 @@ function exportTableRows(
   db: Database,
   params: Omit<BrowseParams, 'page' | 'pageSize'>,
   maxRows = MAX_EXPORT_ROWS,
+  omitGenerated = false,
 ): { columns: string[]; rows: SqlScalar[][]; truncated: boolean } {
   const qTable = quoteSqlIdent(params.table)
-  const infoRes = db.exec(`PRAGMA table_info(${qTable})`)
-  const columns = (infoRes[0]?.values ?? []).map((r) => String(r[1] ?? ''))
-  const { whereSql, bindings } = buildWhereClause(params, columns)
+  const allColumns = getColumns(db, params.table)
+  const columns = allColumns.filter((c) => !omitGenerated || !c.generated).map((c) => c.name)
+  const { whereSql, bindings } = buildWhereClause(params, allColumns.map((c) => c.name))
 
   let orderSql = ''
-  if (params.sortCol && columns.includes(params.sortCol)) {
+  if (params.sortCol && allColumns.some((c) => c.name === params.sortCol)) {
     const dir = params.sortDir === 'desc' ? 'DESC' : 'ASC'
     orderSql = `ORDER BY ${quoteSqlIdent(params.sortCol)} ${dir}`
   }
 
-  const stmt = db.prepare(`SELECT * FROM ${qTable} ${whereSql} ${orderSql} LIMIT ?`)
-  stmt.bind([...bindings, maxRows + 1])
+  const stmt = db.prepare(`SELECT ${columns.map(quoteSqlIdent).join(', ')} FROM ${qTable} ${whereSql} ${orderSql} LIMIT ?`)
+  bindSqlValues(stmt, [...bindings, maxRows + 1])
 
   const rows: SqlScalar[][] = []
   let truncated = false
@@ -409,7 +450,7 @@ function exportTableRows(
       truncated = true
       break
     }
-    rows.push(stmt.get().map(toSqlScalar))
+    rows.push(readSqlRow(stmt))
   }
   stmt.free()
 
@@ -418,9 +459,33 @@ function exportTableRows(
 
 function mightAlterSchemaOrData(sql: string): { schema: boolean; write: boolean } {
   const upper = sql.toUpperCase()
-  const schema = /\b(CREATE|ALTER|DROP|ATTACH|DETACH|VACUUM|REINDEX|PRAGMA\s+user_version)\b/.test(upper)
+  const schema = /\b(CREATE|ALTER|DROP|ATTACH|DETACH|VACUUM|REINDEX|PRAGMA\s+USER_VERSION)\b/.test(upper)
   const write = schema || /\b(INSERT|UPDATE|DELETE|REPLACE)\b/.test(upper)
   return { schema, write }
+}
+
+function databaseRevision(db: Database): string {
+  return [
+    queryScalar(db, 'SELECT total_changes()'),
+    queryScalar(db, 'PRAGMA schema_version'),
+    queryScalar(db, 'PRAGMA user_version'),
+  ].join(':')
+}
+
+function executeSql(db: Database, sql: string, maxRows: number): QueryResultSet[] {
+  const results: QueryResultSet[] = []
+  // Step all statements, but retain only the display limit and read integers before Number rounding.
+  for (const stmt of db.iterateStatements(sql)) {
+    const columns = stmt.getColumnNames()
+    const rows: SqlScalar[][] = []
+    let totalCount = 0
+    while (stmt.step()) {
+      if (rows.length < maxRows) rows.push(readSqlRow(stmt))
+      totalCount++
+    }
+    if (columns.length) results.push({ columns, rows, truncated: totalCount > maxRows, totalCount })
+  }
+  return results
 }
 
 function respond(res: WorkerResponse, transfer?: Transferable[]) {
@@ -461,7 +526,7 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
         respond({ id: msg.id, ok: true, type: 'progress', stage: '正在解析库结构与元数据…' })
 
         closeActiveDb()
-        activeDb = new SQL.Database(bytes)
+        activeDb = createDatabase(SQL, bytes)
         activeFilename = resolvedName
         activeFileBytes = bytes.byteLength
         isDirty = false
@@ -478,7 +543,7 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
         checkSqliteHeader(bytes)
 
         closeActiveDb()
-        activeDb = new SQL.Database(bytes)
+        activeDb = createDatabase(SQL, bytes)
         activeFilename = msg.filename
         activeFileBytes = bytes.byteLength
         isDirty = false
@@ -492,7 +557,7 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
         respond({ id: msg.id, ok: true, type: 'progress', stage: '正在初始化空白 SQLite 数据库…' })
         const SQL = await getSqlJs()
         closeActiveDb()
-        activeDb = new SQL.Database()
+        activeDb = createDatabase(SQL)
         activeFilename = msg.filename || 'new-database.db'
         activeFileBytes = 0
         isDirty = true
@@ -506,7 +571,7 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
         respond({ id: msg.id, ok: true, type: 'progress', stage: '正在构建演示业务数据库…' })
         const SQL = await getSqlJs()
         closeActiveDb()
-        activeDb = new SQL.Database()
+        activeDb = createDatabase(SQL)
         activeDb.exec(SAMPLE_DB_SQL)
         activeFilename = 'devbox-sample.db'
         activeFileBytes = activeDb.export().byteLength
@@ -535,24 +600,26 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
         const db = ensureDb()
         const maxRows = msg.maxRows ?? MAX_SQL_RESULT_ROWS
         const t0 = performance.now()
-        const rawResults = db.exec(msg.sql)
+        const before = databaseRevision(db)
+        let results: QueryResultSet[]
+        try {
+          results = executeSql(db, msg.sql, maxRows)
+        } catch (err) {
+          // Earlier statements may have committed even though a later statement failed.
+          isDirty ||= databaseRevision(db) !== before
+          const { meta, schema } = inspectDatabase(db)
+          respond({
+            id: msg.id, ok: false, type: 'error',
+            error: err instanceof Error ? err.message : String(err), meta, schema,
+          })
+          break
+        }
         const durationMs = Math.round((performance.now() - t0) * 100) / 100
 
-        const results: QueryResultSet[] = rawResults.map((r) => {
-          const totalCount = r.values.length
-          const truncated = totalCount > maxRows
-          const slice = truncated ? r.values.slice(0, maxRows) : r.values
-          return {
-            columns: r.columns,
-            rows: slice.map((row) => row.map(toSqlScalar)),
-            truncated,
-            totalCount,
-          }
-        })
-
         const flags = mightAlterSchemaOrData(msg.sql)
+        const changed = databaseRevision(db) !== before
         const rowsModified = flags.write ? db.getRowsModified() : 0
-        if (flags.write || rowsModified > 0) {
+        if (flags.write || changed) {
           isDirty = true
         }
 
@@ -560,7 +627,7 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
           results,
           rowsModified,
           durationMs,
-          schemaChanged: flags.schema || flags.write,
+          schemaChanged: flags.schema || flags.write || changed,
         }
 
         if (data.schemaChanged) {
@@ -574,6 +641,7 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
 
       case 'insertRow': {
         const db = ensureDb()
+        validateWritableFields(db, msg.table, msg.fields)
         const qTable = quoteSqlIdent(msg.table)
         if (msg.fields.length === 0) {
           db.exec(`INSERT INTO ${qTable} DEFAULT VALUES`)
@@ -581,9 +649,12 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
           const cols = msg.fields.map((f) => quoteSqlIdent(f.column)).join(', ')
           const placeholders = msg.fields.map(() => '?').join(', ')
           const stmt = db.prepare(`INSERT INTO ${qTable} (${cols}) VALUES (${placeholders})`)
-          stmt.bind(msg.fields.map((f) => f.value))
-          stmt.step()
-          stmt.free()
+          try {
+            bindSqlValues(stmt, msg.fields.map((f) => f.value))
+            stmt.step()
+          } finally {
+            stmt.free()
+          }
         }
         isDirty = true
         const rowsModified = db.getRowsModified()
@@ -597,12 +668,17 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
         if (msg.fields.length === 0) {
           throw new Error('没有可更新的字段。')
         }
+        validateWritableFields(db, msg.table, msg.fields)
+        const rowidAlias = requireRowidAlias(db, msg.table, msg.rowid)
         const qTable = quoteSqlIdent(msg.table)
         const setSql = msg.fields.map((f) => `${quoteSqlIdent(f.column)} = ?`).join(', ')
-        const stmt = db.prepare(`UPDATE ${qTable} SET ${setSql} WHERE rowid = ?`)
-        stmt.bind([...msg.fields.map((f) => f.value), msg.rowid])
-        stmt.step()
-        stmt.free()
+        const stmt = db.prepare(`UPDATE ${qTable} SET ${setSql} WHERE ${rowidAlias} = ?`)
+        try {
+          bindSqlValues(stmt, [...msg.fields.map((f) => f.value), msg.rowid])
+          stmt.step()
+        } finally {
+          stmt.free()
+        }
         isDirty = true
         const rowsModified = db.getRowsModified()
         const { meta, schema } = inspectDatabase(db)
@@ -612,11 +688,15 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
 
       case 'deleteRow': {
         const db = ensureDb()
+        const rowidAlias = requireRowidAlias(db, msg.table, msg.rowid)
         const qTable = quoteSqlIdent(msg.table)
-        const stmt = db.prepare(`DELETE FROM ${qTable} WHERE rowid = ?`)
-        stmt.bind([msg.rowid])
-        stmt.step()
-        stmt.free()
+        const stmt = db.prepare(`DELETE FROM ${qTable} WHERE ${rowidAlias} = ?`)
+        try {
+          stmt.bind([msg.rowid])
+          stmt.step()
+        } finally {
+          stmt.free()
+        }
         isDirty = true
         const rowsModified = db.getRowsModified()
         const { meta, schema } = inspectDatabase(db)
@@ -626,7 +706,7 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
 
       case 'exportTable': {
         const db = ensureDb()
-        const res = exportTableRows(db, msg.params, msg.maxRows ?? MAX_EXPORT_ROWS)
+        const res = exportTableRows(db, msg.params, msg.maxRows ?? MAX_EXPORT_ROWS, msg.omitGenerated)
         respond({ id: msg.id, ok: true, type: 'exportedRows', ...res })
         break
       }

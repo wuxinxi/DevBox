@@ -76,6 +76,7 @@ import { getTool } from '@/core/registry/tools'
 import { useCopy } from '@/core/composables/useCopy'
 import { usePersisted } from '@/core/composables/usePersisted'
 import { useToast } from '@/core/composables/useToast'
+import { formatSqlDefault } from './sqlite/values'
 
 const tool = getTool('sqlite')!
 const { copy } = useCopy()
@@ -132,7 +133,10 @@ function ensureWorker(): Worker {
       }
       pendingReqs.delete(msg.id)
       if (msg.ok) entry.resolve(msg)
-      else entry.reject(new Error(msg.error))
+      else {
+        if (msg.meta && msg.schema) applySqlDatabaseState(msg.meta, msg.schema)
+        entry.reject(new Error(msg.error))
+      }
     }
     worker.onerror = (ev) => {
       const err = new Error(ev.message || 'SQLite Worker 运行异常')
@@ -219,7 +223,7 @@ const drawerMode = ref<'edit' | 'create' | 'readonly'>('edit')
 const drawerTable = ref('')
 const drawerColumns = ref<string[]>([])
 const drawerValues = ref<SqlScalar[]>([])
-const drawerRowid = ref<number | null>(null)
+const drawerRowid = ref<string | null>(null)
 const mutating = ref(false)
 
 const createTableOpen = ref(false)
@@ -535,7 +539,7 @@ function openCreateRow() {
   if (!meta || meta.type !== 'table') return
   drawerMode.value = 'create'
   drawerTable.value = meta.name
-  drawerColumns.value = meta.columns.map((c) => c.name)
+  drawerColumns.value = meta.columns.filter((c) => !c.generated).map((c) => c.name)
   drawerValues.value = []
   drawerRowid.value = null
   drawerOpen.value = true
@@ -592,7 +596,7 @@ async function handleSaveRow(fields: RowMutationField[]) {
   }
 }
 
-async function handleDeleteRow(rowid: number) {
+async function handleDeleteRow(rowid: string) {
   mutating.value = true
   try {
     const res = await callWorker<'mutated'>({
@@ -641,14 +645,7 @@ async function runSql() {
     activeResultIdx.value = 0
     pushSqlHistory(q)
     if (res.meta && res.schema) {
-      dbMeta.value = res.meta
-      dbSchema.value = res.schema
-      if (activeTable.value && !res.schema.tables.some((t) => t.name === activeTable.value) && !res.schema.views.some((v) => v.name === activeTable.value)) {
-        activeTable.value = res.schema.tables[0]?.name ?? res.schema.views[0]?.name ?? ''
-      } else if (!activeTable.value && res.schema.tables.length > 0) {
-        activeTable.value = res.schema.tables[0]!.name
-      }
-      if (activeTable.value) void loadBrowseData()
+      applySqlDatabaseState(res.meta, res.schema)
     }
     if (res.data.results.length === 0) {
       toast(`SQL 执行成功 · 影响 ${res.data.rowsModified} 行 (${res.data.durationMs} ms)`)
@@ -658,6 +655,18 @@ async function runSql() {
   } finally {
     sqlRunning.value = false
   }
+}
+
+function applySqlDatabaseState(meta: DbMeta, schema: DbSchema) {
+  dbMeta.value = meta
+  dbSchema.value = schema
+  const objects = [...schema.tables, ...schema.views]
+  if (!objects.some((t) => t.name === activeTable.value)) {
+    activeTable.value = objects[0]?.name ?? ''
+    resetFilterAndSort()
+  }
+  if (activeTable.value) void loadBrowseData()
+  else browseData.value = null
 }
 
 function beautifySql() {
@@ -697,6 +706,7 @@ async function exportActiveTable(fmt: ExportFormat) {
   try {
     const res = await callWorker<'exportedRows'>({
       type: 'exportTable',
+      omitGenerated: fmt === 'sql',
       params: {
         table: activeTable.value,
         sortCol: sortCol.value,
@@ -834,19 +844,6 @@ function openCreateSqlInConsole(sql: string) {
   prefs.tab = 'sql'
 }
 
-function formatAlterDefault(raw: string, colType: string): string {
-  const t = raw.trim()
-  if (!t) return ''
-  const upper = t.toUpperCase()
-  if (upper === 'NULL' || upper === 'CURRENT_TIMESTAMP' || upper === 'CURRENT_DATE' || upper === 'CURRENT_TIME') {
-    return upper
-  }
-  if (t.startsWith('(') && t.endsWith(')')) return t
-  if ((t.startsWith("'") && t.endsWith("'")) || (t.startsWith('"') && t.endsWith('"'))) return t
-  if (/^(INTEGER|INT|REAL|NUMERIC)$/i.test(colType) && /^-?\d+(\.\d+)?$/.test(t)) return t
-  return `'${t.replace(/'/g, "''")}'`
-}
-
 async function handleAddColumn() {
   const tbl = activeTableMeta.value
   const colName = newCol.value.name.trim()
@@ -858,7 +855,7 @@ async function handleAddColumn() {
 
   const parts = [quoteSqlIdent(colName), newCol.value.type]
   if (newCol.value.notnull) parts.push('NOT NULL')
-  const dflt = formatAlterDefault(newCol.value.dfltValue, newCol.value.type)
+  const dflt = formatSqlDefault(newCol.value.dfltValue, newCol.value.type)
   if (dflt) parts.push(`DEFAULT ${dflt}`)
 
   const sql = `ALTER TABLE ${quoteSqlIdent(tbl.name)} ADD COLUMN ${parts.join(' ')};`
@@ -1671,7 +1668,7 @@ onBeforeUnmount(() => {
                           >
                             {{ detectBlobImageMime(val) ? 'IMG BLOB' : 'BLOB' }} · {{ formatBytes(val.byteLength) }}
                           </span>
-                          <span v-else-if="typeof val === 'number'" class="text-violet">{{ val }}</span>
+                          <span v-else-if="typeof val === 'number' || typeof val === 'bigint'" class="text-violet">{{ String(val) }}</span>
                           <span v-else class="flex items-center gap-1.5">
                             <span
                               v-if="isJsonCell(val)"
@@ -2043,7 +2040,7 @@ onBeforeUnmount(() => {
                         >
                           BLOB · {{ formatBytes(val.byteLength) }}
                         </span>
-                        <span v-else-if="typeof val === 'number'" class="text-violet">{{ val }}</span>
+                        <span v-else-if="typeof val === 'number' || typeof val === 'bigint'" class="text-violet">{{ String(val) }}</span>
                         <span v-else class="block truncate text-ink">{{ cellPreviewText(val) }}</span>
                       </td>
                     </tr>
@@ -2070,7 +2067,7 @@ onBeforeUnmount(() => {
                     </span>
                     <span class="font-mono text-[0.7188rem] text-ink-3">
                       {{ activeTableMeta.columns.length }} 列 · {{ activeTableMeta.rowCount }} 行
-                      <template v-if="activeTableMeta.type === 'table' && !activeTableMeta.hasRowid"> · WITHOUT ROWID</template>
+                      <template v-if="activeTableMeta.type === 'table' && !activeTableMeta.hasRowid"> · 无可用内部行标识（行编辑只读）</template>
                     </span>
                   </div>
 

@@ -24,6 +24,7 @@ import {
   tryFormatJsonString,
 } from './exporters'
 import { useCopy } from '@/core/composables/useCopy'
+import { parseSqlNumericInput, stringifySqlJson } from './values'
 
 const props = defineProps<{
   open: boolean
@@ -32,7 +33,7 @@ const props = defineProps<{
   tableSchema?: TableSchema | null
   columns: string[]
   values: SqlScalar[]
-  rowid: number | null
+  rowid: string | null
   busy?: boolean
 }>()
 
@@ -41,7 +42,7 @@ const emit = defineEmits<{
   save: [fields: RowMutationField[]]
   create: [fields: RowMutationField[]]
   duplicate: [fields: RowMutationField[]]
-  delete: [rowid: number]
+  delete: [rowid: string]
 }>()
 
 const { copy } = useCopy()
@@ -57,6 +58,7 @@ interface DraftField {
   blobUrl: string | null
   blobMime: string | null
   touched: boolean
+  original: SqlScalar
 }
 
 const drafts = ref<DraftField[]>([])
@@ -93,6 +95,7 @@ function rebuildDrafts() {
         blobUrl: null,
         blobMime: null,
         touched: false,
+        original: null,
       }
     }
 
@@ -113,6 +116,7 @@ function rebuildDrafts() {
         blobUrl: url,
         blobMime: mime,
         touched: false,
+        original: raw,
       }
     }
 
@@ -122,11 +126,12 @@ function rebuildDrafts() {
       isNull: raw === null,
       isBlob: false,
       text: raw === null ? '' : String(raw),
-      numberHint: typeof raw === 'number' || Boolean(meta && /int|real|floa|doub|num|dec/i.test(meta.type)),
+      numberHint: typeof raw === 'number' || typeof raw === 'bigint' || Boolean(meta && /int|real|floa|doub|num|dec/i.test(meta.type)),
       blob: null,
       blobUrl: null,
       blobMime: null,
       touched: false,
+      original: raw,
     }
   })
 }
@@ -144,22 +149,24 @@ onBeforeUnmount(() => revokeBlobUrls(drafts.value))
 
 const canEdit = computed(() => props.mode === 'create' || (props.mode === 'edit' && props.rowid !== null))
 
+function canEditField(d: DraftField): boolean {
+  return canEdit.value && !d.meta?.generated
+}
+
 function coerceDraftValue(d: DraftField): SqlScalar {
+  if (!d.touched && props.mode !== 'create') return d.original
   if (d.isNull) return null
   if (d.isBlob && d.blob) return d.blob
   if (d.numberHint && d.text.trim() !== '') {
-    const n = Number(d.text)
-    if (Number.isFinite(n) && String(n) === d.text.trim()) return n
-    // Preserve integers/decimals cleanly when user typed standard numeric literal
-    if (/^-?\d+(\.\d+)?$/.test(d.text.trim()) && Number.isFinite(n)) return n
+    return parseSqlNumericInput(d.text)
   }
   return d.text
 }
 
-function buildPayload(onlyTouchedForCreate = false): RowMutationField[] {
-  const list = onlyTouchedForCreate
-    ? drafts.value.filter((d) => d.touched || (d.meta?.notnull && d.meta.dfltValue == null))
-    : drafts.value
+function buildPayload(): RowMutationField[] {
+  const list = drafts.value.filter((d) => !d.meta?.generated && (
+    d.touched || (props.mode === 'create' && d.meta?.notnull && d.meta.dfltValue == null)
+  ))
   return list.map((d) => ({
     column: d.column,
     value: coerceDraftValue(d),
@@ -168,10 +175,13 @@ function buildPayload(onlyTouchedForCreate = false): RowMutationField[] {
 
 function handleSave() {
   if (!canEdit.value) return
+  const fields = buildPayload()
   if (props.mode === 'create') {
-    emit('create', buildPayload(true))
+    emit('create', fields)
+  } else if (fields.length === 0) {
+    emit('close')
   } else {
-    emit('save', buildPayload(false))
+    emit('save', fields)
   }
 }
 
@@ -180,15 +190,17 @@ function handleDuplicate() {
   const fields: RowMutationField[] = []
   for (const d of drafts.value) {
     const meta = colMap.get(d.column)
+    if (meta?.generated) continue
     // Skip single integer autoincrement PK when duplicating
-    if (meta && meta.pk === 1 && /int/i.test(meta.type)) continue
+    if (meta && meta.pk === 1 && meta.type.toUpperCase() === 'INTEGER' &&
+      (props.tableSchema?.columns.filter((c) => c.pk > 0).length ?? 0) === 1 && props.tableSchema?.hasRowid) continue
     fields.push({ column: d.column, value: coerceDraftValue(d) })
   }
   emit('duplicate', fields)
 }
 
 function toggleNull(d: DraftField) {
-  if (!canEdit.value) return
+  if (!canEditField(d)) return
   d.isNull = !d.isNull
   d.touched = true
   if (!d.isNull && d.isBlob && !d.blob) {
@@ -197,6 +209,7 @@ function toggleNull(d: DraftField) {
 }
 
 function onTextInput(d: DraftField, val: string) {
+  if (!canEditField(d)) return
   d.text = val
   d.isNull = false
   d.isBlob = false
@@ -204,6 +217,7 @@ function onTextInput(d: DraftField, val: string) {
 }
 
 function formatJsonField(d: DraftField) {
+  if (!canEditField(d)) return
   const formatted = tryFormatJsonString(d.text)
   if (formatted) {
     d.text = formatted
@@ -212,6 +226,7 @@ function formatJsonField(d: DraftField) {
 }
 
 async function onUploadBlob(d: DraftField, ev: Event) {
+  if (!canEditField(d)) return
   const input = ev.target as HTMLInputElement
   const file = input.files?.[0]
   input.value = ''
@@ -264,7 +279,7 @@ function copyWholeRowJson() {
       obj[d.column] = val
     }
   }
-  copy(JSON.stringify(obj, null, 2), '已复制整行 JSON')
+  copy(stringifySqlJson(obj), '已复制整行 JSON')
 }
 
 function fkTarget(colName: string): string | null {
@@ -358,6 +373,7 @@ function fkTarget(colName: string): string | null {
                     {{ d.meta.type }}
                   </span>
                   <span v-if="d.meta?.notnull" class="font-mono text-[0.625rem] text-rose">NOT NULL</span>
+                  <span v-if="d.meta?.generated" class="font-mono text-[0.625rem] text-ink-3">生成列 · 只读</span>
                 </div>
 
                 <div class="flex items-center gap-1.5">
@@ -366,14 +382,14 @@ function fkTarget(colName: string): string | null {
                     type="button"
                     class="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-[0.625rem] text-teal hover:border-teal/40"
                     title="格式化 JSON"
-                    @click="canEdit ? formatJsonField(d) : (activeJsonPreview[d.column] = !activeJsonPreview[d.column])"
+                    @click="canEditField(d) ? formatJsonField(d) : (activeJsonPreview[d.column] = !activeJsonPreview[d.column])"
                   >
                     <FileCode2 :size="11" />
                     JSON
                   </button>
 
                   <label
-                    v-if="canEdit"
+                    v-if="canEditField(d)"
                     class="inline-flex cursor-pointer items-center gap-1 rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-[0.625rem] text-ink-2 transition-colors hover:border-accent/40 hover:text-accent-ink"
                     title="上传文件作为 BLOB"
                   >
@@ -383,7 +399,7 @@ function fkTarget(colName: string): string | null {
                   </label>
 
                   <button
-                    v-if="canEdit"
+                    v-if="canEditField(d)"
                     type="button"
                     class="rounded-md border px-1.5 py-0.5 font-mono text-[0.625rem] transition-colors"
                     :class="
@@ -423,7 +439,7 @@ function fkTarget(colName: string): string | null {
                   }}
                 </span>
                 <button
-                  v-if="canEdit"
+                  v-if="canEditField(d)"
                   type="button"
                   class="text-[0.6875rem] not-italic text-accent-ink hover:underline"
                   @click="toggleNull(d)"
@@ -469,10 +485,10 @@ function fkTarget(colName: string): string | null {
               <div v-else class="space-y-1.5">
                 <textarea
                   :value="d.text"
-                  :readonly="!canEdit"
+                  :readonly="!canEditField(d)"
                   :rows="d.text.includes('\n') || d.text.length > 90 ? 4 : 1"
                   class="w-full resize-y rounded-lg border border-line bg-surface px-3 py-2 font-mono text-[0.8125rem] leading-relaxed text-ink transition-colors focus:border-accent focus:outline-none read-only:bg-surface/70"
-                  :placeholder="canEdit ? '输入字段值…' : ''"
+                  :placeholder="canEditField(d) ? '输入字段值…' : ''"
                   @input="onTextInput(d, ($event.target as HTMLTextAreaElement).value)"
                 />
 
@@ -487,7 +503,7 @@ function fkTarget(colName: string): string | null {
 
                 <!-- Read-only pretty JSON toggle -->
                 <pre
-                  v-if="!canEdit && activeJsonPreview[d.column] && tryFormatJsonString(d.text)"
+                  v-if="!canEditField(d) && activeJsonPreview[d.column] && tryFormatJsonString(d.text)"
                   class="max-h-56 overflow-auto rounded-lg border border-teal/25 bg-teal-soft/30 p-2.5 font-mono text-[0.75rem] leading-relaxed text-ink"
                 >{{ tryFormatJsonString(d.text) }}</pre>
               </div>

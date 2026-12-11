@@ -17,6 +17,7 @@ import {
 } from 'lucide-vue-next'
 import type { TableSchema } from './types'
 import { quoteSqlIdent } from './exporters'
+import { formatSqlDefault } from './values'
 import { useCopy } from '@/core/composables/useCopy'
 
 const props = defineProps<{
@@ -179,25 +180,6 @@ function targetColumnsFor(table: string): string[] {
 
 const pkCount = computed(() => columns.value.filter((c) => c.pk).length)
 
-function formatDefaultExpr(raw: string, colType: string): string {
-  const trimmed = raw.trim()
-  if (!trimmed) return ''
-  const upper = trimmed.toUpperCase()
-  if (upper === 'NULL' || upper === 'CURRENT_TIMESTAMP' || upper === 'CURRENT_DATE' || upper === 'CURRENT_TIME') {
-    return upper
-  }
-  if (trimmed.startsWith('(') && trimmed.endsWith(')')) {
-    return trimmed
-  }
-  if ((trimmed.startsWith("'") && trimmed.endsWith("'")) || (trimmed.startsWith('"') && trimmed.endsWith('"'))) {
-    return trimmed
-  }
-  if (/^(INTEGER|INT|REAL|NUMERIC)$/i.test(colType) && /^-?\d+(\.\d+)?$/.test(trimmed)) {
-    return trimmed
-  }
-  return `'${trimmed.replace(/'/g, "''")}'`
-}
-
 const validationError = computed<string | null>(() => {
   const name = tableName.value.trim()
   if (!name) return '请输入表名。'
@@ -253,7 +235,7 @@ const generatedSql = computed(() => {
     if (col.unique && !col.pk) {
       parts.push('UNIQUE')
     }
-    const dflt = formatDefaultExpr(col.dfltValue, col.type)
+    const dflt = formatSqlDefault(col.dfltValue, col.type)
     if (dflt) {
       parts.push(`DEFAULT ${dflt}`)
     }

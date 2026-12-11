@@ -1,4 +1,5 @@
 import type { SqlScalar } from './types'
+import { stringifySqlJson } from './values'
 
 export type ExportFormat = 'csv' | 'json' | 'sql' | 'markdown'
 
@@ -109,6 +110,7 @@ export function quoteSqlIdent(ident: string): string {
 
 export function sqlLiteral(val: SqlScalar): string {
   if (val === null) return 'NULL'
+  if (typeof val === 'bigint') return String(val)
   if (typeof val === 'number') return Number.isFinite(val) ? String(val) : 'NULL'
   if (val instanceof Uint8Array) return `X'${bytesToHex(val)}'`
   return `'${val.replace(/'/g, "''")}'`
@@ -138,7 +140,7 @@ export function exportRowsToJson(columns: string[], rows: SqlScalar[][]): string
     })
     return obj
   })
-  return JSON.stringify(list, null, 2)
+  return stringifySqlJson(list)
 }
 
 export function exportRowsToSqlInsert(tableName: string, columns: string[], rows: SqlScalar[][]): string {

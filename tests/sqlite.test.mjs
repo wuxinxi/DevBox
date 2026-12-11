@@ -2,14 +2,14 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { after, test } from 'node:test'
-import { createServer } from 'vite'
+import { createTestViteServer } from './helpers/vite-server.mjs'
 import vue from '@vitejs/plugin-vue'
 import { createRenderer, ssrContextKey, nextTick } from 'vue'
 import { gzipSync, zipSync } from 'fflate'
 
 const require = createRequire(import.meta.url)
 const root = fileURLToPath(new URL('../', import.meta.url))
-const server = await createServer({
+const server = await createTestViteServer({
   configFile: false,
   root,
   logLevel: 'silent',

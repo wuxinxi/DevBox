@@ -112,12 +112,15 @@ Developers routinely work with sensitive payloads — private keys, JWTs, intern
 | **Compose Stability Analyzer** | Offline parser for Compose Compiler reports (`composables.txt` / `classes.txt`) with non-skippable detection, unstable field tracing, fix suggestions, and before/after diff |
 | **Jank & ANR Analyzer** | Offline parser for `dumpsys gfxinfo framestats` (6-stage per-frame waterfall & 60/90/120 FPS thresholds) and ANR `traces.txt` (main thread stall & deadlock chain tracking) |
 
-### Hash & Security (4)
+### Security & Cryptography (7)
 | Tool | Highlights |
 | :--- | :--- |
 | **X.509 / PEM / JWK Toolkit** | Offline X.509 certificate chain & CSR parser (SAN, validity, fingerprints, ASN.1 tree), bidirectional PEM ↔ JWK/JWKS conversion, and cert/private-key pair verification |
 | **AES / HMAC Crypto** | Web Crypto AES-256-GCM (PBKDF2 + AAD) authenticated encryption and HMAC-SHA256/384/512 signing |
-| **JWT Decoder** | Decodes Header / Payload claims, formats `exp` / `iat` / `nbf` to local time, and checks expiration |
+| **JWT Signing & Verification** | Local HS/RS/ES signing and verification with Secret / PEM / JWK keys and time, issuer, and audience checks |
+| **SAML Decoder** | Decodes Base64 / Deflate / Redirect URLs, formats XML, and extracts message summaries |
+| **SSH Keys & Fingerprints** | Generates Ed25519 / RSA key pairs locally, exports OpenSSH / PKCS#8, and checks SHA-256 / MD5 fingerprints |
+| **TOTP Authenticator** | Generates and checks live 6/8-digit codes with time windows, clock offsets, and QR tool integration |
 | **Hash Calculator** | Real-time MD5 / SHA-1 / SHA-256 / SHA-512 digest computation |
 
 ### Data & Formats (6)

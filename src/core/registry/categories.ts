@@ -1,4 +1,4 @@
-import { Binary, Type, Braces, Clock, Fingerprint, Wand2, Palette, Network, Smartphone, Bot } from 'lucide-vue-next'
+import { Binary, Type, Braces, Clock, ShieldCheck, Wand2, Palette, Network, Smartphone, Bot } from 'lucide-vue-next'
 import type { CategoryMeta, CategoryId } from './types'
 
 export const categories: CategoryMeta[] = [
@@ -40,9 +40,9 @@ export const categories: CategoryMeta[] = [
   },
   {
     id: 'hash',
-    name: '哈希加密',
-    tagline: 'MD5 · SHA · AES · JWT · X.509 / JWK',
-    icon: Fingerprint,
+    name: '安全与密码学',
+    tagline: '哈希 · 加密 · 签名 · 密钥 · 身份认证',
+    icon: ShieldCheck,
     color: 'var(--rose)',
     soft: 'var(--rose-soft)',
     order: 5,

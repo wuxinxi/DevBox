@@ -1,0 +1,15 @@
+.security-card { border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); padding: 1.25rem; }
+.security-label { display: flex; flex-direction: column; gap: .5rem; font-size: .8125rem; color: var(--ink-2); }
+.security-field { width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: .625rem; background: var(--surface-2); padding: .625rem .75rem; color: var(--ink); font-size: .8125rem; outline: none; }
+.security-field:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 15%, transparent); }
+select.security-field { appearance: none; cursor: pointer; padding-right: 2.25rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2386828d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .75rem center; }
+textarea.security-field { font-family: var(--font-mono, monospace); resize: vertical; line-height: 1.65; }
+.security-button { display: inline-flex; justify-content: center; align-items: center; gap: .4rem; border: 1px solid var(--line); border-radius: .625rem; background: var(--surface); padding: .5rem .875rem; font-size: .8125rem; color: var(--ink-2); cursor: pointer; }
+.security-button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-ink); }
+.security-button:disabled { opacity: .45; cursor: not-allowed; }
+.security-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.security-primary:hover:not(:disabled) { color: #fff; opacity: .9; }
+.security-note { font-size: .75rem; line-height: 1.7; color: var(--ink-3); }
+.security-status { border: 1px solid var(--line); border-radius: .75rem; padding: .75rem 1rem; font-size: .8125rem; line-height: 1.7; overflow-wrap: anywhere; }
+.security-error { border-color: color-mix(in srgb, var(--danger) 35%, transparent); background: var(--danger-soft); color: var(--danger); }
+.security-success { border-color: color-mix(in srgb, var(--teal) 35%, transparent); background: var(--teal-soft); color: var(--teal); }

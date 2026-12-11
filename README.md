@@ -112,12 +112,15 @@
 | **Compose 重组分析台** | 离线解析 Compose Compiler 报告（`composables.txt` / `classes.txt`），定位不可跳过函数、双向溯源 Unstable 字段与优化前后 Diff |
 | **卡顿与 ANR 分析台** | 离线解析 `dumpsys gfxinfo framestats` 逐帧瀑布图与 ANR `traces.txt` 主线程卡死/死锁链追踪 |
 
-### 哈希加密（4）
+### 安全与密码学（7）
 | 工具 | 核心能力 |
 | :--- | :--- |
 | **X.509 证书 / PEM / JWK** | 离线解析 X.509 证书链与 CSR（SAN/有效期/指纹/ASN.1 树）、PEM ↔ JWK/JWKS 双向互转与证书私钥配对校验 |
 | **AES / HMAC 加解密** | 纯本地 Web Crypto：AES-256-GCM（PBKDF2 + AAD）认证加解密与 HMAC-SHA256/384/512 签名校验 |
-| **JWT 解析** | 解码 Header / Payload 声明，自动转换 `exp` / `iat` / `nbf` 并判断过期状态 |
+| **JWT 签名与验签** | HS/RS/ES 本地签发与验签，支持 Secret / PEM / JWK，以及时间、issuer、audience 条件校验 |
+| **SAML 报文解码** | 解码 Base64 / Deflate / Redirect URL，格式化 XML 并提取报文摘要 |
+| **SSH 密钥与指纹** | 本地生成 Ed25519 / RSA 密钥对，导出 OpenSSH / PKCS#8 并核验 SHA-256 / MD5 指纹 |
+| **TOTP 动态口令** | 实时生成与验证 6/8 位口令，支持时间窗口、时钟校正及二维码联动 |
 | **哈希计算** | MD5 / SHA-1 / SHA-256 / SHA-512 实时摘要计算 |
 
 ### 数据与格式（6）

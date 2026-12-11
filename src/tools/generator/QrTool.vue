@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import {
   QrCode,
   ScanLine,
@@ -30,6 +30,8 @@ import {
 import ToolShell from '@/components/tool-kit/ToolShell.vue'
 import SegmentedControl from '@/components/tool-kit/SegmentedControl.vue'
 import ToggleSwitch from '@/components/tool-kit/ToggleSwitch.vue'
+import { useRouter } from 'vue-router'
+import { useOtpTransfer } from '@/core/composables/useOtpTransfer'
 import { getTool } from '@/core/registry/tools'
 import { usePersisted } from '@/core/composables/usePersisted'
 import {
@@ -58,6 +60,9 @@ import {
 } from './qr/qrEngine'
 
 const tool = getTool('qr')!
+const router = useRouter()
+const otpTransfer = useOtpTransfer()
+const isOtpText = (value: string) => /^otpauth:/i.test(value.trim())
 
 const state = usePersisted('tool:qr', {
   mode: 'generate' as 'generate' | 'scan',
@@ -71,6 +76,9 @@ const state = usePersisted('tool:qr', {
   transparentBg: false,
   logoRatio: 0.2,
 })
+
+const qrText = ref(state.text)
+watch(qrText, (value) => { state.text = isOtpText(value) ? '' : value }, { immediate: true, flush: 'sync' })
 
 const wifi = ref<WifiPayload>({
   ssid: '',
@@ -152,7 +160,7 @@ function flashCopy(key: string) {
 }
 
 const activePayload = computed(() => {
-  if (state.template === 'text') return state.text
+  if (state.template === 'text') return qrText.value
   if (state.template === 'wifi') return buildWifiString(wifi.value)
   if (state.template === 'vcard') return buildVcardString(vcard.value)
   if (state.template === 'contact') return buildContactString(contact.value)
@@ -314,9 +322,9 @@ function applyPreset(fg: string, bg: string) {
 function fillSample(kind: 'url' | 'json') {
   state.template = 'text'
   if (kind === 'url') {
-    state.text = 'https://github.com/wuxinxi/DevBox'
+    qrText.value = 'https://github.com/wuxinxi/DevBox'
   } else {
-    state.text = JSON.stringify({ app: 'DevBox', env: 'prod', version: '1.0.0' })
+    qrText.value = JSON.stringify({ app: 'DevBox', env: 'prod', version: '1.0.0' })
   }
 }
 
@@ -417,6 +425,7 @@ const MAX_SCAN_HISTORY = 20
 const scanHistoryStore = usePersisted('tool:qr:history', {
   items: [] as ScanHistoryItem[],
 })
+scanHistoryStore.items = scanHistoryStore.items.filter((item) => !isOtpText(item.copyValue))
 const scanHistory = computed(() => scanHistoryStore.items)
 
 let currentObjectUrl: string | null = null
@@ -433,6 +442,10 @@ watch(
 )
 
 function recordHistory(res: QrDecodeResult) {
+  if (isOtpText(res.decodedBinaryText ?? res.raw)) {
+    binaryViewMode.value = res.decodedBinaryText ? 'text' : 'dump'
+    return
+  }
   const now = new Date()
   const pad = (n: number) => String(n).padStart(2, '0')
   const time = `${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`
@@ -473,7 +486,7 @@ function sendHistoryToGenerate(item: ScanHistoryItem) {
     binaryHexInput.value = item.copyValue
   } else {
     state.template = 'text'
-    state.text = item.copyValue
+    qrText.value = item.copyValue
   }
   state.mode = 'generate'
 }
@@ -697,7 +710,10 @@ watch(
 )
 
 function sendToGenerate(res: QrDecodeResult) {
-  if (res.decodedBinaryText !== null) {
+  if (isOtpText(res.decodedBinaryText ?? res.raw)) {
+    state.template = 'text'
+    qrText.value = res.decodedBinaryText ?? res.raw
+  } else if (res.decodedBinaryText !== null) {
     state.template = 'binary'
     binaryInputMode.value = 'text'
     binaryTextInput.value = res.decodedBinaryText
@@ -707,7 +723,7 @@ function sendToGenerate(res: QrDecodeResult) {
     binaryHexInput.value = bytesToHex(res.binaryData, true)
   } else {
     state.template = 'text'
-    state.text = res.raw
+    qrText.value = res.raw
   }
   state.mode = 'generate'
 }
@@ -728,9 +744,22 @@ function isSafeHref(href?: string): boolean {
   return !!href && /^(https?:|mailto:|tel:)/i.test(href)
 }
 
-onMounted(() => {
+async function openTotp(value: string) {
+  stopCamera()
+  otpTransfer.send('totp', value)
+  await router.push('/tool/totp')
+}
+function activateQr() {
+  const incoming = otpTransfer.take('qr')
+  if (incoming) {
+    state.mode = incoming.mode ?? 'generate'
+    if (incoming.mode !== 'scan') { state.template = 'text'; qrText.value = incoming.value }
+  }
   window.addEventListener('paste', onGlobalPaste)
-})
+}
+onMounted(activateQr)
+onActivated(activateQr)
+onDeactivated(() => { window.removeEventListener('paste', onGlobalPaste); stopCamera() })
 
 onBeforeUnmount(() => {
   window.removeEventListener('paste', onGlobalPaste)
@@ -827,13 +856,14 @@ onBeforeUnmount(() => {
           <!-- Text / URL -->
           <div v-if="state.template === 'text'">
             <textarea
-              v-model="state.text"
+              v-model="qrText"
               rows="4"
               class="w-full resize-y rounded-xl border border-line bg-surface-2 p-3 font-mono text-[0.8125rem] leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent/50"
               placeholder="输入任意文本、URL、JSON 或自定义协议字符串…"
             />
             <div class="mt-2 flex items-center justify-between text-[0.7188rem] text-ink-3">
-              <span class="font-mono">{{ state.text.length }} 字符 · {{ payloadBytes }} B</span>
+              <span class="font-mono">{{ qrText.length }} 字符 · {{ payloadBytes }} B</span>
+              <button v-if="isOtpText(qrText)" class="font-medium text-accent-ink hover:underline" @click="openTotp(qrText)">验证动态口令</button>
               <span v-if="payloadBytes > 1000" class="flex items-center gap-1 text-amber">
                 <AlertTriangle :size="12" /> 内容较长，建议调大导出尺寸以提高扫码率
               </span>
@@ -1582,6 +1612,8 @@ onBeforeUnmount(() => {
           </div>
 
           <div v-else class="space-y-4">
+            <button v-if="isOtpText(scanResult.decodedBinaryText ?? scanResult.raw)" class="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-[0.7813rem] font-medium text-white" @click="openTotp(scanResult.decodedBinaryText ?? scanResult.raw)"><ArrowRightLeft :size="14" />验证动态口令</button>
+            <p v-if="isOtpText(scanResult.decodedBinaryText ?? scanResult.raw)" class="text-[0.7188rem] text-ink-3">此配置包含 Secret，不保存到扫码历史。</p>
             <!-- Structured Fields -->
             <div v-if="scanResult.parsed.fields?.length" class="space-y-2">
               <div

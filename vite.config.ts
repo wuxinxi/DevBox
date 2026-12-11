@@ -6,6 +6,14 @@ import { viteSeoPlugin } from './scripts/viteSeoPlugin'
 
 export default defineConfig({
   plugins: [vue(), tailwindcss(), viteSeoPlugin()],
+  server: {
+    host: '127.0.0.1',
+    port: 5173,
+    strictPort: true,
+  },
+  optimizeDeps: {
+    include: ['qrcode', 'jsqr'],
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

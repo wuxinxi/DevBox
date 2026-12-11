@@ -12,6 +12,8 @@ import type {
   DbMeta,
   DbSchema,
   ExecSqlResult,
+  FilterGroup,
+  FilterRule,
   ForeignKeyInfo,
   IndexInfo,
   QueryResultSet,
@@ -308,25 +310,29 @@ function inspectDatabase(db: Database): { meta: DbMeta; schema: DbSchema } {
   }
 }
 
-function buildWhereClause(
-  params: Pick<BrowseParams, 'filterCol' | 'filterOp' | 'filterVal'>,
+function buildRuleClause(
+  rule: FilterRule,
   allColumns: string[],
-): { whereSql: string; bindings: SqlScalar[] } {
-  const val = params.filterVal
-  const op = params.filterOp
-  const targetCols = params.filterCol === '__all__' ? allColumns : [params.filterCol]
-  if (targetCols.length === 0) return { whereSql: '', bindings: [] }
+  validColumns: Set<string>,
+): { sql: string; bindings: SqlScalar[] } {
+  const val = rule.val
+  const op = rule.op
+  const targetCols =
+    rule.col === '__all__' ? allColumns : validColumns.has(rule.col) ? [rule.col] : []
+  if (targetCols.length === 0) return { sql: '', bindings: [] }
 
   if (op === 'isNull') {
     const clauses = targetCols.map((c) => `${quoteSqlIdent(c)} IS NULL`)
-    return { whereSql: `WHERE ${clauses.join(' OR ')}`, bindings: [] }
+    const joiner = rule.col === '__all__' ? ' OR ' : ' AND '
+    return { sql: clauses.length > 1 ? `(${clauses.join(joiner)})` : clauses[0]!, bindings: [] }
   }
   if (op === 'notNull') {
     const clauses = targetCols.map((c) => `${quoteSqlIdent(c)} IS NOT NULL`)
-    return { whereSql: `WHERE ${clauses.join(' AND ')}`, bindings: [] }
+    const joiner = rule.col === '__all__' ? ' AND ' : ' OR '
+    return { sql: clauses.length > 1 ? `(${clauses.join(joiner)})` : clauses[0]!, bindings: [] }
   }
 
-  if (val.trim() === '') return { whereSql: '', bindings: [] }
+  if (val.trim() === '') return { sql: '', bindings: [] }
 
   const bindings: SqlScalar[] = []
   const clauses: string[] = []
@@ -348,6 +354,10 @@ function buildWhereClause(
         clauses.push(`CAST(${qCol} AS TEXT) = ?`)
         bindings.push(val)
         break
+      case 'notEquals':
+        clauses.push(`(${qCol} IS NULL OR CAST(${qCol} AS TEXT) != ?)`)
+        bindings.push(val)
+        break
       case 'gt':
         clauses.push(`${qCol} > ?`)
         bindings.push(useNum ? numericVal : val)
@@ -359,8 +369,74 @@ function buildWhereClause(
     }
   }
 
+  if (clauses.length === 0) return { sql: '', bindings: [] }
+  const joiner = op === 'notEquals' ? ' AND ' : ' OR '
   return {
-    whereSql: clauses.length ? `WHERE ${clauses.join(' OR ')}` : '',
+    sql: clauses.length > 1 ? `(${clauses.join(joiner)})` : clauses[0]!,
+    bindings,
+  }
+}
+
+function buildGroupClause(
+  group: FilterGroup,
+  allColumns: string[],
+  validColumns: Set<string>,
+): { sql: string; bindings: SqlScalar[] } {
+  const parts: string[] = []
+  const bindings: SqlScalar[] = []
+
+  for (const item of group.items) {
+    const built =
+      item.kind === 'group'
+        ? buildGroupClause(item, allColumns, validColumns)
+        : buildRuleClause(item, allColumns, validColumns)
+    if (built.sql) {
+      parts.push(built.sql)
+      bindings.push(...built.bindings)
+    }
+  }
+
+  if (parts.length === 0) return { sql: '', bindings: [] }
+  if (parts.length === 1) return { sql: parts[0]!, bindings }
+  const joiner = group.mode === 'or' ? ' OR ' : ' AND '
+  return {
+    sql: `(${parts.join(joiner)})`,
+    bindings,
+  }
+}
+
+function buildWhereClause(
+  params: Pick<BrowseParams, 'filterCol' | 'filterOp' | 'filterVal' | 'filterMode' | 'filters' | 'filterGroup'>,
+  allColumns: string[],
+): { whereSql: string; bindings: SqlScalar[] } {
+  const validColumns = new Set(allColumns)
+  if (params.filterGroup) {
+    const built = buildGroupClause(params.filterGroup, allColumns, validColumns)
+    return {
+      whereSql: built.sql ? `WHERE ${built.sql}` : '',
+      bindings: built.bindings,
+    }
+  }
+
+  const rules: FilterRule[] =
+    params.filters && params.filters.length > 0
+      ? params.filters
+      : [{ col: params.filterCol, op: params.filterOp, val: params.filterVal }]
+
+  const parts: string[] = []
+  const bindings: SqlScalar[] = []
+  for (const rule of rules) {
+    const built = buildRuleClause(rule, allColumns, validColumns)
+    if (built.sql) {
+      parts.push(built.sql)
+      bindings.push(...built.bindings)
+    }
+  }
+
+  if (parts.length === 0) return { whereSql: '', bindings: [] }
+  const joiner = params.filterMode === 'or' ? ' OR ' : ' AND '
+  return {
+    whereSql: `WHERE ${parts.join(joiner)}`,
     bindings,
   }
 }
@@ -701,6 +777,75 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
         const rowsModified = db.getRowsModified()
         const { meta, schema } = inspectDatabase(db)
         respond({ id: msg.id, ok: true, type: 'mutated', rowsModified, meta, schema })
+        break
+      }
+
+      case 'deleteRows': {
+        const db = ensureDb()
+        if (msg.rowids.length === 0) {
+          throw new Error('未选择任何可删除的行。')
+        }
+        const rowidAlias = requireRowidAlias(db, msg.table, msg.rowids[0]!)
+        const qTable = quoteSqlIdent(msg.table)
+        let totalDeleted = 0
+        db.exec('BEGIN IMMEDIATE')
+        try {
+          const stmt = db.prepare(`DELETE FROM ${qTable} WHERE ${rowidAlias} = ?`)
+          try {
+            for (const rid of msg.rowids) {
+              if (!/^-?\d+$/.test(rid.trim())) {
+                throw new Error('当前表缺少可用行标识，无法安全定位并删除该行。')
+              }
+              stmt.reset()
+              stmt.bind([rid])
+              stmt.step()
+              totalDeleted += db.getRowsModified()
+            }
+          } finally {
+            stmt.free()
+          }
+          db.exec('COMMIT')
+        } catch (err) {
+          try {
+            db.exec('ROLLBACK')
+          } catch {
+            // ignore rollback errors
+          }
+          throw err
+        }
+        isDirty = true
+        const { meta, schema } = inspectDatabase(db)
+        respond({ id: msg.id, ok: true, type: 'mutated', rowsModified: totalDeleted, meta, schema })
+        break
+      }
+
+      case 'lookupForeignRow': {
+        const db = ensureDb()
+        const tableExists = db.exec(
+          "SELECT 1 FROM sqlite_master WHERE type IN ('table', 'view') AND name = ?",
+          [msg.table],
+        )[0]?.values.length
+        if (!tableExists) {
+          throw new Error(`关联目标对象 "${msg.table}" 不存在。`)
+        }
+        const columns = getColumns(db, msg.table)
+        if (!columns.some((c) => c.name === msg.column)) {
+          throw new Error(`目标表 "${msg.table}" 中不存在列 "${msg.column}"。`)
+        }
+        const qTable = quoteSqlIdent(msg.table)
+        const qCol = quoteSqlIdent(msg.column)
+        const colSql = columns.map((c) => quoteSqlIdent(c.name)).join(', ')
+        const stmt = db.prepare(`SELECT ${colSql} FROM ${qTable} WHERE ${qCol} = ? LIMIT 5`)
+        const rows: SqlScalar[][] = []
+        try {
+          bindSqlValues(stmt, [msg.value])
+          while (stmt.step()) {
+            rows.push(readSqlRow(stmt))
+          }
+        } finally {
+          stmt.free()
+        }
+        respond({ id: msg.id, ok: true, type: 'foreignRow', table: msg.table, columns, rows })
         break
       }
 

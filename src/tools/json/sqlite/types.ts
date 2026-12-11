@@ -76,7 +76,23 @@ export interface DbSchema {
   triggers: TriggerInfo[]
 }
 
-export type FilterOperator = 'contains' | 'equals' | 'startsWith' | 'gt' | 'lt' | 'isNull' | 'notNull'
+export type FilterOperator = 'contains' | 'equals' | 'notEquals' | 'startsWith' | 'gt' | 'lt' | 'isNull' | 'notNull'
+
+export interface FilterRule {
+  col: string // '__all__' or exact column name
+  op: FilterOperator
+  val: string
+}
+
+export type FilterNode =
+  | ({ kind: 'rule' } & FilterRule)
+  | FilterGroup
+
+export interface FilterGroup {
+  kind: 'group'
+  mode: 'and' | 'or'
+  items: FilterNode[]
+}
 
 export interface BrowseParams {
   table: string
@@ -87,6 +103,9 @@ export interface BrowseParams {
   filterCol: string // '__all__' or exact column name
   filterOp: FilterOperator
   filterVal: string
+  filterMode?: 'and' | 'or'
+  filters?: FilterRule[]
+  filterGroup?: FilterGroup
 }
 
 export interface BrowseResult {
@@ -130,6 +149,8 @@ export type WorkerRequest =
   | { id: number; type: 'insertRow'; table: string; fields: RowMutationField[] }
   | { id: number; type: 'updateRow'; table: string; rowid: string; fields: RowMutationField[] }
   | { id: number; type: 'deleteRow'; table: string; rowid: string }
+  | { id: number; type: 'deleteRows'; table: string; rowids: string[] }
+  | { id: number; type: 'lookupForeignRow'; table: string; column: string; value: SqlScalar }
   | { id: number; type: 'exportTable'; params: Omit<BrowseParams, 'page' | 'pageSize'>; maxRows?: number; omitGenerated?: boolean }
   | { id: number; type: 'vacuum' }
   | { id: number; type: 'exportDb' }
@@ -142,6 +163,7 @@ export type WorkerResponse =
   | { id: number; ok: true; type: 'browsed'; data: BrowseResult }
   | { id: number; ok: true; type: 'executed'; data: ExecSqlResult; meta?: DbMeta; schema?: DbSchema }
   | { id: number; ok: true; type: 'mutated'; rowsModified: number; meta: DbMeta; schema: DbSchema }
+  | { id: number; ok: true; type: 'foreignRow'; table: string; columns: ColumnInfo[]; rows: SqlScalar[][] }
   | { id: number; ok: true; type: 'exportedRows'; columns: string[]; rows: SqlScalar[][]; truncated: boolean }
   | { id: number; ok: true; type: 'exportedDb'; buffer: ArrayBuffer; filename: string }
   | { id: number; ok: true; type: 'closed' }

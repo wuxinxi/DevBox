@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   AlertTriangle,
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
+  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
   Code2,
+  Columns3,
   Copy,
   Database,
   Download,
@@ -18,7 +20,6 @@ import {
   Eye,
   FilePlus2,
   FileSpreadsheet,
-  Filter,
   FolderOpen,
   History,
   KeyRound,
@@ -49,6 +50,8 @@ import SegmentedControl from '@/components/tool-kit/SegmentedControl.vue'
 import CodeEditor from '@/components/tool-kit/CodeEditor.vue'
 import RowInspectorDrawer from './sqlite/RowInspectorDrawer.vue'
 import CreateTableDrawer from './sqlite/CreateTableDrawer.vue'
+import FkPeekModal from './sqlite/FkPeekModal.vue'
+import FilterGroupBuilder from './sqlite/FilterGroupBuilder.vue'
 import SchemaErView from './sqlite/SchemaErView.vue'
 import {
   detectBlobImageMime,
@@ -62,10 +65,13 @@ import {
 import type {
   BrowseParams,
   BrowseResult,
+  ColumnInfo,
   DbMeta,
   DbSchema,
   ExecSqlResult,
+  FilterGroup,
   FilterOperator,
+  ForeignKeyInfo,
   RowMutationField,
   SqlScalar,
   TableSchema,
@@ -76,7 +82,7 @@ import { getTool } from '@/core/registry/tools'
 import { useCopy } from '@/core/composables/useCopy'
 import { usePersisted } from '@/core/composables/usePersisted'
 import { useToast } from '@/core/composables/useToast'
-import { formatSqlDefault } from './sqlite/values'
+import { formatSqlDefault, parseSqlNumericInput } from './sqlite/values'
 
 const tool = getTool('sqlite')!
 const { copy } = useCopy()
@@ -99,6 +105,7 @@ const WORK_TABS = [
 const FILTER_OPS: { value: FilterOperator; label: string }[] = [
   { value: 'contains', label: '包含' },
   { value: 'equals', label: '等于' },
+  { value: 'notEquals', label: '不等于' },
   { value: 'startsWith', label: '开头为' },
   { value: 'gt', label: '大于' },
   { value: 'lt', label: '小于' },
@@ -197,15 +204,76 @@ const activeTable = ref('')
 const browsePage = ref(1)
 const sortCol = ref<string | null>(null)
 const sortDir = ref<'asc' | 'desc'>('asc')
-const filterCol = ref('__all__')
-const filterOp = ref<FilterOperator>('contains')
-const filterVal = ref('')
-const appliedFilter = ref({ col: '__all__', op: 'contains' as FilterOperator, val: '' })
+function createDefaultFilterGroup(): FilterGroup {
+  return { kind: 'group', mode: 'and', items: [{ kind: 'rule', col: '__all__', op: 'contains', val: '' }] }
+}
+
+function cloneFilterGroup(group: FilterGroup): FilterGroup {
+  return {
+    kind: 'group',
+    mode: group.mode,
+    items: group.items.map((item) => (item.kind === 'group' ? cloneFilterGroup(item) : { ...item })),
+  }
+}
+
+function groupHasActiveFilter(group: FilterGroup): boolean {
+  return group.items.some((item) =>
+    item.kind === 'group'
+      ? groupHasActiveFilter(item)
+      : item.val.trim() !== '' || item.op === 'isNull' || item.op === 'notNull',
+  )
+}
+
+const filterGroup = ref<FilterGroup>(createDefaultFilterGroup())
+const appliedFilterGroup = ref<FilterGroup>(createDefaultFilterGroup())
 const browsing = ref(false)
 const browseData = ref<BrowseResult | null>(null)
 
+// Grid enhancements: column visibility, batch selection, inline edit, FK peek
+const hiddenColsByTable = ref<Record<string, string[]>>({})
+const selectedRowIndices = ref<number[]>([])
+const confirmBatchDelete = ref(false)
+const batchDeleting = ref(false)
+const inlineEditInputRef = ref<HTMLInputElement | null>(null)
+function setInlineInputRef(el: unknown) {
+  inlineEditInputRef.value = el instanceof HTMLInputElement ? el : null
+}
+const inlineEdit = ref<{
+  rowIdx: number
+  colIdx: number
+  column: string
+  rowid: string
+  value: string
+  isNull: boolean
+  numberHint: boolean
+  saving: boolean
+} | null>(null)
+
+const fkPeek = ref<{
+  open: boolean
+  loading: boolean
+  error: string
+  sourceLabel: string
+  targetTable: string
+  targetColumn: string
+  lookupValue: SqlScalar
+  columns: ColumnInfo[]
+  rows: SqlScalar[][]
+}>({
+  open: false,
+  loading: false,
+  error: '',
+  sourceLabel: '',
+  targetTable: '',
+  targetColumn: '',
+  lookupValue: null,
+  columns: [],
+  rows: [],
+})
+
 // Menus
 const showExportMenu = ref(false)
+const showColsMenu = ref(false)
 const showSqlExportMenu = ref(false)
 const showTemplatesMenu = ref(false)
 const showHistoryMenu = ref(false)
@@ -287,6 +355,35 @@ const totalPages = computed(() => {
   return Math.max(1, Math.ceil(count / prefs.pageSize))
 })
 
+const hasActiveFilter = computed(
+  () =>
+    groupHasActiveFilter(appliedFilterGroup.value) ||
+    filterGroup.value.items.length > 1 ||
+    filterGroup.value.items.some((it) => it.kind === 'group'),
+)
+
+const visibleColumnIndices = computed<number[]>(() => {
+  const cols = browseData.value?.columns ?? []
+  const hidden = new Set(hiddenColsByTable.value[activeTable.value] ?? [])
+  const indices: number[] = []
+  cols.forEach((c, idx) => {
+    if (!hidden.has(c)) indices.push(idx)
+  })
+  return indices.length > 0 ? indices : cols.map((_, idx) => idx)
+})
+
+const allPageSelected = computed(() => {
+  const total = browseData.value?.rows.length ?? 0
+  return total > 0 && selectedRowIndices.value.length === total
+})
+
+const selectedRowids = computed<string[]>(() => {
+  if (!browseData.value) return []
+  return selectedRowIndices.value
+    .map((idx) => browseData.value?.rowids[idx] ?? null)
+    .filter((id): id is string => id !== null)
+})
+
 const activeSqlResultSet = computed(() => {
   return sqlResult.value?.results[activeResultIdx.value] ?? null
 })
@@ -327,10 +424,11 @@ function resetFilterAndSort() {
   browsePage.value = 1
   sortCol.value = null
   sortDir.value = 'asc'
-  filterCol.value = '__all__'
-  filterOp.value = 'contains'
-  filterVal.value = ''
-  appliedFilter.value = { col: '__all__', op: 'contains', val: '' }
+  filterGroup.value = createDefaultFilterGroup()
+  appliedFilterGroup.value = createDefaultFilterGroup()
+  selectedRowIndices.value = []
+  confirmBatchDelete.value = false
+  inlineEdit.value = null
 }
 
 async function openLocalFile(file: File) {
@@ -403,6 +501,10 @@ async function createNewEmptyDb() {
 async function closeDatabase() {
   isFullscreen.value = false
   createTableOpen.value = false
+  fkPeek.value.open = false
+  inlineEdit.value = null
+  selectedRowIndices.value = []
+  hiddenColsByTable.value = {}
   try {
     await callWorker<'closed'>({ type: 'close' })
   } catch {
@@ -439,6 +541,9 @@ function onDropFile(ev: DragEvent) {
 async function loadBrowseData() {
   if (!dbMeta.value || !activeTable.value) return
   browsing.value = true
+  selectedRowIndices.value = []
+  confirmBatchDelete.value = false
+  inlineEdit.value = null
   try {
     const params: BrowseParams = {
       table: activeTable.value,
@@ -446,9 +551,10 @@ async function loadBrowseData() {
       pageSize: prefs.pageSize,
       sortCol: sortCol.value,
       sortDir: sortDir.value,
-      filterCol: appliedFilter.value.col,
-      filterOp: appliedFilter.value.op,
-      filterVal: appliedFilter.value.val,
+      filterCol: '__all__',
+      filterOp: 'contains',
+      filterVal: '',
+      filterGroup: cloneFilterGroup(appliedFilterGroup.value),
     }
     const res = await callWorker<'browsed'>({ type: 'browseTable', params })
     browseData.value = res.data
@@ -488,21 +594,230 @@ function toggleSort(col: string) {
 }
 
 function applyFilter() {
-  appliedFilter.value = {
-    col: filterCol.value,
-    op: filterOp.value,
-    val: filterVal.value,
-  }
+  appliedFilterGroup.value = cloneFilterGroup(filterGroup.value)
   browsePage.value = 1
   void loadBrowseData()
 }
 
 function clearFilter() {
-  filterCol.value = '__all__'
-  filterOp.value = 'contains'
-  filterVal.value = ''
-  appliedFilter.value = { col: '__all__', op: 'contains', val: '' }
+  filterGroup.value = createDefaultFilterGroup()
+  appliedFilterGroup.value = createDefaultFilterGroup()
   browsePage.value = 1
+  void loadBrowseData()
+}
+
+// ---------------- Actions: Column Visibility, Batch & Inline Edit, FK Peek ----------------
+function isColumnHidden(colName: string): boolean {
+  return (hiddenColsByTable.value[activeTable.value] ?? []).includes(colName)
+}
+
+function toggleColumnVisibility(colName: string) {
+  const tbl = activeTable.value
+  const current = hiddenColsByTable.value[tbl] ?? []
+  const totalCols = browseData.value?.columns.length ?? 0
+  if (current.includes(colName)) {
+    hiddenColsByTable.value[tbl] = current.filter((c) => c !== colName)
+  } else {
+    if (totalCols - current.length <= 1) {
+      toast('至少保留 1 个可见列', 'error')
+      return
+    }
+    hiddenColsByTable.value[tbl] = [...current, colName]
+  }
+}
+
+function resetHiddenColumns() {
+  hiddenColsByTable.value[activeTable.value] = []
+}
+
+function toggleRowSelection(rIdx: number) {
+  confirmBatchDelete.value = false
+  if (selectedRowIndices.value.includes(rIdx)) {
+    selectedRowIndices.value = selectedRowIndices.value.filter((i) => i !== rIdx)
+  } else {
+    selectedRowIndices.value = [...selectedRowIndices.value, rIdx]
+  }
+}
+
+function toggleSelectAllPage() {
+  confirmBatchDelete.value = false
+  const total = browseData.value?.rows.length ?? 0
+  if (total === 0) return
+  if (allPageSelected.value) {
+    selectedRowIndices.value = []
+  } else {
+    selectedRowIndices.value = Array.from({ length: total }, (_, i) => i)
+  }
+}
+
+function exportSelectedRows(fmt: ExportFormat) {
+  if (!browseData.value || selectedRowIndices.value.length === 0) return
+  const colMetaMap = new Map((activeTableMeta.value?.columns ?? []).map((c) => [c.name, c]))
+  const colIndices = browseData.value.columns
+    .map((name, idx) => ({ name, idx }))
+    .filter(({ name }) => !(fmt === 'sql' && colMetaMap.get(name)?.generated))
+
+  const cols = colIndices.map((c) => c.name)
+  const sortedIndices = [...selectedRowIndices.value].sort((a, b) => a - b)
+  const rows = sortedIndices.map((rIdx) => {
+    const row = browseData.value!.rows[rIdx] ?? []
+    return colIndices.map(({ idx }) => row[idx] ?? null)
+  })
+  const payload = formatExportPayload(fmt, activeTable.value, cols, rows)
+  if (fmt === 'markdown') {
+    copy(payload.content, `已复制选中的 ${rows.length} 行 Markdown 表格`)
+    return
+  }
+  downloadTextFile(`${activeTable.value}-selected.${payload.ext}`, payload.content, payload.mime)
+  toast(`已导出选中的 ${rows.length} 行 (${fmt.toUpperCase()})`)
+}
+
+async function handleBatchDelete() {
+  if (selectedRowids.value.length === 0 || !activeTable.value) return
+  batchDeleting.value = true
+  try {
+    const res = await callWorker<'mutated'>({
+      type: 'deleteRows',
+      table: activeTable.value,
+      rowids: selectedRowids.value,
+    })
+    dbMeta.value = res.meta
+    dbSchema.value = res.schema
+    confirmBatchDelete.value = false
+    selectedRowIndices.value = []
+    toast(`已批量删除 ${res.rowsModified} 行`)
+    await loadBrowseData()
+  } catch (err) {
+    toast(err instanceof Error ? err.message : '批量删除失败', 'error')
+  } finally {
+    batchDeleting.value = false
+  }
+}
+
+function getColMeta(colName: string): ColumnInfo | undefined {
+  return activeTableMeta.value?.columns.find((c) => c.name === colName)
+}
+
+function getFkForColumn(colName: string): ForeignKeyInfo | undefined {
+  return activeTableMeta.value?.foreignKeys.find((f) => f.from === colName)
+}
+
+function canInlineEditCell(rowIdx: number, colIdx: number): boolean {
+  if (!browseData.value || activeTableMeta.value?.type !== 'table') return false
+  if (!browseData.value.hasRowid || browseData.value.rowids[rowIdx] == null) return false
+  const colName = browseData.value.columns[colIdx]
+  if (!colName) return false
+  const meta = getColMeta(colName)
+  if (meta?.generated) return false
+  const val = browseData.value.rows[rowIdx]?.[colIdx] ?? null
+  if (isBlob(val)) return false
+  return true
+}
+
+function startInlineEdit(rowIdx: number, colIdx: number) {
+  if (!browseData.value) return
+  if (!canInlineEditCell(rowIdx, colIdx)) {
+    openRowInspector(rowIdx)
+    return
+  }
+  const column = browseData.value.columns[colIdx]!
+  const rowid = browseData.value.rowids[rowIdx]!
+  const val = browseData.value.rows[rowIdx]?.[colIdx] ?? null
+  const meta = getColMeta(column)
+  inlineEdit.value = {
+    rowIdx,
+    colIdx,
+    column,
+    rowid,
+    value: val === null ? '' : String(val),
+    isNull: val === null,
+    numberHint:
+      typeof val === 'number' ||
+      typeof val === 'bigint' ||
+      Boolean(meta && /int|real|floa|doub|num|dec/i.test(meta.type)),
+    saving: false,
+  }
+  void nextTick(() => {
+    inlineEditInputRef.value?.focus()
+    inlineEditInputRef.value?.select()
+  })
+}
+
+function cancelInlineEdit() {
+  inlineEdit.value = null
+}
+
+async function commitInlineEdit() {
+  const edit = inlineEdit.value
+  if (!edit || edit.saving) return
+  edit.saving = true
+  const nextVal: SqlScalar = edit.isNull
+    ? null
+    : edit.numberHint && edit.value.trim() !== ''
+      ? parseSqlNumericInput(edit.value)
+      : edit.value
+
+  try {
+    const res = await callWorker<'mutated'>({
+      type: 'updateRow',
+      table: activeTable.value,
+      rowid: edit.rowid,
+      fields: [{ column: edit.column, value: nextVal }],
+    })
+    dbMeta.value = res.meta
+    dbSchema.value = res.schema
+    inlineEdit.value = null
+    toast(`已更新 ${edit.column}`)
+    await loadBrowseData()
+  } catch (err) {
+    edit.saving = false
+    toast(err instanceof Error ? err.message : '保存失败', 'error')
+  }
+}
+
+async function openFkPeek(fk: ForeignKeyInfo, colName: string, val: SqlScalar) {
+  if (val === null || isBlob(val)) return
+  fkPeek.value = {
+    open: true,
+    loading: true,
+    error: '',
+    sourceLabel: `${activeTable.value}.${colName}`,
+    targetTable: fk.table,
+    targetColumn: fk.to,
+    lookupValue: val,
+    columns: [],
+    rows: [],
+  }
+  try {
+    const res = await callWorker<'foreignRow'>({
+      type: 'lookupForeignRow',
+      table: fk.table,
+      column: fk.to,
+      value: val,
+    })
+    fkPeek.value.columns = res.columns
+    fkPeek.value.rows = res.rows
+  } catch (err) {
+    fkPeek.value.error = err instanceof Error ? err.message : '读取关联记录失败'
+  } finally {
+    fkPeek.value.loading = false
+  }
+}
+
+function jumpToFkTarget(payload: { table: string; column: string; value: string }) {
+  fkPeek.value.open = false
+  activeTable.value = payload.table
+  sortCol.value = null
+  sortDir.value = 'asc'
+  browsePage.value = 1
+  const nextGroup: FilterGroup = {
+    kind: 'group',
+    mode: 'and',
+    items: [{ kind: 'rule', col: payload.column, op: 'equals', val: payload.value }],
+  }
+  filterGroup.value = cloneFilterGroup(nextGroup)
+  appliedFilterGroup.value = cloneFilterGroup(nextGroup)
+  prefs.tab = 'browse'
   void loadBrowseData()
 }
 
@@ -711,9 +1026,10 @@ async function exportActiveTable(fmt: ExportFormat) {
         table: activeTable.value,
         sortCol: sortCol.value,
         sortDir: sortDir.value,
-        filterCol: appliedFilter.value.col,
-        filterOp: appliedFilter.value.op,
-        filterVal: appliedFilter.value.val,
+        filterCol: '__all__',
+        filterOp: 'contains',
+        filterVal: '',
+        filterGroup: cloneFilterGroup(appliedFilterGroup.value),
       },
     })
     const payload = formatExportPayload(fmt, activeTable.value, res.columns, res.rows)
@@ -790,6 +1106,7 @@ function isJsonCell(v: SqlScalar): boolean {
 
 function closeAllMenus() {
   showExportMenu.value = false
+  showColsMenu.value = false
   showSqlExportMenu.value = false
   showTemplatesMenu.value = false
   showHistoryMenu.value = false
@@ -804,6 +1121,14 @@ watch(isFullscreen, (v) => {
 function onGlobalKeydown(ev: KeyboardEvent) {
   if (ev.key === 'Escape') {
     closeAllMenus()
+    if (inlineEdit.value) {
+      cancelInlineEdit()
+      return
+    }
+    if (fkPeek.value.open) {
+      fkPeek.value.open = false
+      return
+    }
     if (drawerOpen.value) {
       drawerOpen.value = false
       return
@@ -1490,147 +1815,249 @@ onBeforeUnmount(() => {
             </div>
 
             <template v-else>
-              <!-- Filter & Action Toolbar -->
-              <div class="flex shrink-0 flex-wrap items-center justify-between gap-2.5 rounded-xl border border-line bg-surface p-3 shadow-card">
-                <form class="flex flex-1 flex-wrap items-center gap-2" @submit.prevent="applyFilter">
-                  <div class="flex items-center gap-1.5 text-ink-3">
-                    <Filter :size="14" />
-                  </div>
-                  <div class="relative inline-flex items-center">
-                    <select
-                      v-model="filterCol"
-                      class="cursor-pointer appearance-none rounded-lg border border-line bg-surface-2/60 py-1.5 pl-2.5 pr-8 font-mono text-[0.75rem] text-ink transition-colors focus:border-accent focus:outline-none"
-                    >
-                      <option value="__all__">全部列</option>
-                      <option v-for="col in activeTableMeta?.columns ?? []" :key="col.name" :value="col.name">
-                        {{ col.name }}
-                      </option>
-                    </select>
-                    <ChevronDown :size="13" class="pointer-events-none absolute right-2.5 text-ink-3" />
-                  </div>
-
-                  <div class="relative inline-flex items-center">
-                    <select
-                      v-model="filterOp"
-                      class="cursor-pointer appearance-none rounded-lg border border-line bg-surface-2/60 py-1.5 pl-2.5 pr-8 text-[0.75rem] text-ink transition-colors focus:border-accent focus:outline-none"
-                    >
-                      <option v-for="op in FILTER_OPS" :key="op.value" :value="op.value">{{ op.label }}</option>
-                    </select>
-                    <ChevronDown :size="13" class="pointer-events-none absolute right-2.5 text-ink-3" />
-                  </div>
-
-                  <input
-                    v-if="filterOp !== 'isNull' && filterOp !== 'notNull'"
-                    v-model="filterVal"
-                    type="text"
-                    placeholder="输入筛选值，回车应用…"
-                    class="min-w-[120px] flex-1 rounded-lg border border-line bg-bg/50 px-3 py-1.5 text-[0.7813rem] text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none sm:max-w-[240px]"
+              <!-- Multi-Condition Nested Filter Bar (Full Width) -->
+              <div class="shrink-0 rounded-xl border border-line bg-surface p-2.5 shadow-card">
+                <form class="w-full" @submit.prevent="applyFilter">
+                  <FilterGroupBuilder
+                    :group="filterGroup"
+                    :columns="activeTableMeta?.columns ?? []"
+                    :filter-ops="FILTER_OPS"
+                    :has-active-filter="hasActiveFilter"
+                    @apply="applyFilter"
+                    @reset="clearFilter"
                   />
-
-                  <button
-                    type="submit"
-                    class="rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-[0.75rem] font-medium text-ink transition-colors hover:border-accent/40 hover:text-accent-ink"
-                  >
-                    筛选
-                  </button>
-
-                  <button
-                    v-if="appliedFilter.val || appliedFilter.op === 'isNull' || appliedFilter.op === 'notNull'"
-                    type="button"
-                    class="rounded-lg px-2 py-1.5 text-[0.75rem] text-ink-3 hover:text-ink"
-                    @click="clearFilter"
-                  >
-                    重置
-                  </button>
                 </form>
-
-                <div class="flex items-center gap-2">
-                  <button
-                    type="button"
-                    class="rounded-lg border border-line bg-surface p-1.5 text-ink-2 transition-colors hover:border-accent/40 hover:text-ink"
-                    title="刷新当前页"
-                    @click="loadBrowseData"
-                  >
-                    <RefreshCw :size="14" :class="{ 'animate-spin': browsing }" />
-                  </button>
-
-                  <button
-                    v-if="activeTableMeta?.type === 'table' && activeTableMeta.hasRowid"
-                    type="button"
-                    class="inline-flex items-center gap-1 rounded-lg border border-teal/35 bg-teal-soft px-3 py-1.5 text-[0.75rem] font-semibold text-teal transition-colors hover:brightness-95"
-                    @click="openCreateRow"
-                  >
-                    <Plus :size="14" />
-                    新增行
-                  </button>
-
-                  <!-- Export Table Dropdown -->
-                  <div class="relative" @click.stop>
-                    <button
-                      type="button"
-                      class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-[0.75rem] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-ink"
-                      @click="showExportMenu = !showExportMenu"
-                    >
-                      <FileSpreadsheet :size="14" />
-                      导出
-                      <ChevronDown :size="12" />
-                    </button>
-                    <div
-                      v-if="showExportMenu"
-                      class="absolute right-0 z-30 mt-1.5 w-44 rounded-xl border border-line bg-surface p-1.5 shadow-lift"
-                    >
-                      <button
-                        type="button"
-                        class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[0.7813rem] text-ink hover:bg-surface-2"
-                        @click="exportActiveTable('csv')"
-                      >
-                        <span>导出 CSV (UTF-8)</span>
-                      </button>
-                      <button
-                        type="button"
-                        class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[0.7813rem] text-ink hover:bg-surface-2"
-                        @click="exportActiveTable('json')"
-                      >
-                        <span>导出 JSON</span>
-                      </button>
-                      <button
-                        type="button"
-                        class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[0.7813rem] text-ink hover:bg-surface-2"
-                        @click="exportActiveTable('sql')"
-                      >
-                        <span>导出 SQL INSERT</span>
-                      </button>
-                      <button
-                        type="button"
-                        class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[0.7813rem] text-ink hover:bg-surface-2"
-                        @click="exportActiveTable('markdown')"
-                      >
-                        <span>导出 Markdown</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
               </div>
 
               <!-- Data Grid -->
-              <div class="flex min-h-[340px] flex-1 flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-card lg:min-h-0">
+              <div class="flex min-h-[260px] flex-1 flex-col rounded-xl border border-line bg-surface shadow-card lg:min-h-[190px]">
+                <!-- Grid Action Top Bar -->
+                <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-t-xl border-b border-line bg-surface-2/35 px-3 py-1.5">
+                  <div class="flex items-center gap-2 font-mono text-[0.7188rem] text-ink-2">
+                    <span>{{ activeTableMeta?.type === 'view' ? '视图' : '数据表' }}</span>
+                    <span class="font-semibold text-ink">{{ activeTable }}</span>
+                    <span v-if="hasActiveFilter" class="rounded bg-accent-soft px-1.5 py-0.5 text-[0.6563rem] text-accent-ink">
+                      已筛选
+                    </span>
+                  </div>
+
+                  <div class="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      class="rounded-lg border border-line bg-surface p-1.5 text-ink-2 transition-colors hover:border-accent/40 hover:text-ink"
+                      title="刷新当前页"
+                      @click="loadBrowseData"
+                    >
+                      <RefreshCw :size="13" :class="{ 'animate-spin': browsing }" />
+                    </button>
+
+                    <!-- Column Visibility Popover -->
+                    <div class="relative" @click.stop>
+                      <button
+                        type="button"
+                        class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.7188rem] text-ink-2 transition-colors hover:border-accent/40 hover:text-ink"
+                        title="控制显示的列"
+                        @click="showColsMenu = !showColsMenu; showExportMenu = false"
+                      >
+                        <Columns3 :size="13" />
+                        <span class="font-mono">
+                          列 {{ visibleColumnIndices.length }}/{{ browseData?.columns.length ?? 0 }}
+                        </span>
+                      </button>
+                      <div
+                        v-if="showColsMenu"
+                        class="absolute right-0 z-30 mt-1.5 w-56 overflow-hidden rounded-xl border border-line bg-surface shadow-lift"
+                      >
+                        <div class="flex items-center justify-between border-b border-line bg-surface-2/40 px-3 py-2">
+                          <span class="font-mono text-[0.6875rem] font-semibold text-ink-2">显示列</span>
+                          <button
+                            type="button"
+                            class="text-[0.6875rem] text-accent-ink hover:underline"
+                            @click="resetHiddenColumns"
+                          >
+                            全选
+                          </button>
+                        </div>
+                        <div class="max-h-60 space-y-0.5 overflow-y-auto p-1.5">
+                          <label
+                            v-for="col in browseData?.columns ?? []"
+                            :key="col"
+                            class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-[0.75rem] text-ink hover:bg-surface-2"
+                          >
+                            <input
+                              type="checkbox"
+                              :checked="!isColumnHidden(col)"
+                              class="accent-accent"
+                              @change="toggleColumnVisibility(col)"
+                            />
+                            <span class="truncate font-mono">{{ col }}</span>
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      v-if="activeTableMeta?.type === 'table' && activeTableMeta.hasRowid"
+                      type="button"
+                      class="inline-flex items-center gap-1 rounded-lg border border-teal/35 bg-teal-soft px-2.5 py-1 text-[0.7188rem] font-semibold text-teal transition-colors hover:brightness-95"
+                      @click="openCreateRow"
+                    >
+                      <Plus :size="13" />
+                      新增行
+                    </button>
+
+                    <!-- Export Table Dropdown -->
+                    <div class="relative" @click.stop>
+                      <button
+                        type="button"
+                        class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[0.7188rem] font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-ink"
+                        @click="showExportMenu = !showExportMenu; showColsMenu = false"
+                      >
+                        <FileSpreadsheet :size="13" />
+                        导出
+                        <ChevronDown :size="12" />
+                      </button>
+                      <div
+                        v-if="showExportMenu"
+                        class="absolute right-0 z-30 mt-1.5 w-44 rounded-xl border border-line bg-surface p-1.5 shadow-lift"
+                      >
+                        <button
+                          type="button"
+                          class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[0.7813rem] text-ink hover:bg-surface-2"
+                          @click="exportActiveTable('csv')"
+                        >
+                          <span>导出 CSV (UTF-8)</span>
+                        </button>
+                        <button
+                          type="button"
+                          class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[0.7813rem] text-ink hover:bg-surface-2"
+                          @click="exportActiveTable('json')"
+                        >
+                          <span>导出 JSON</span>
+                        </button>
+                        <button
+                          type="button"
+                          class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[0.7813rem] text-ink hover:bg-surface-2"
+                          @click="exportActiveTable('sql')"
+                        >
+                          <span>导出 SQL INSERT</span>
+                        </button>
+                        <button
+                          type="button"
+                          class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[0.7813rem] text-ink hover:bg-surface-2"
+                          @click="exportActiveTable('markdown')"
+                        >
+                          <span>导出 Markdown</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Batch Selection Action Bar -->
+                <div
+                  v-if="selectedRowIndices.length > 0"
+                  class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-accent/25 bg-accent-soft/45 px-3.5 py-2"
+                >
+                  <div class="flex items-center gap-2 font-mono text-[0.75rem] font-semibold text-accent-ink">
+                    <span>已选中 {{ selectedRowIndices.length }} 行</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      class="rounded-md border border-line bg-surface px-2 py-1 text-[0.7188rem] text-ink hover:border-accent/40"
+                      @click="exportSelectedRows('csv')"
+                    >
+                      导出 CSV
+                    </button>
+                    <button
+                      type="button"
+                      class="rounded-md border border-line bg-surface px-2 py-1 text-[0.7188rem] text-ink hover:border-accent/40"
+                      @click="exportSelectedRows('json')"
+                    >
+                      导出 JSON
+                    </button>
+                    <button
+                      type="button"
+                      class="rounded-md border border-line bg-surface px-2 py-1 text-[0.7188rem] text-ink hover:border-accent/40"
+                      @click="exportSelectedRows('sql')"
+                    >
+                      导出 SQL
+                    </button>
+                    <button
+                      type="button"
+                      class="rounded-md border border-line bg-surface px-2 py-1 text-[0.7188rem] text-ink hover:border-accent/40"
+                      @click="exportSelectedRows('markdown')"
+                    >
+                      复制 MD
+                    </button>
+
+                    <template v-if="activeTableMeta?.type === 'table' && selectedRowids.length > 0">
+                      <button
+                        v-if="!confirmBatchDelete"
+                        type="button"
+                        class="inline-flex items-center gap-1 rounded-md border border-danger/35 bg-danger-soft px-2.5 py-1 text-[0.7188rem] font-medium text-danger hover:bg-danger/15"
+                        @click="confirmBatchDelete = true"
+                      >
+                        <Trash2 :size="12" />
+                        批量删除
+                      </button>
+                      <button
+                        v-else
+                        type="button"
+                        class="inline-flex items-center gap-1 rounded-md bg-danger px-2.5 py-1 text-[0.7188rem] font-semibold text-white"
+                        :disabled="batchDeleting"
+                        @click="handleBatchDelete"
+                      >
+                        <Check :size="12" />
+                        确认删除 {{ selectedRowids.length }} 行？
+                      </button>
+                    </template>
+
+                    <button
+                      type="button"
+                      class="rounded-md px-2 py-1 text-[0.7188rem] text-ink-3 hover:text-ink"
+                      @click="selectedRowIndices = []; confirmBatchDelete = false"
+                    >
+                      取消
+                    </button>
+                  </div>
+                </div>
+
                 <div class="min-h-0 flex-1 overflow-auto">
                   <table class="w-full border-collapse text-left">
                     <thead class="sticky top-0 z-10 border-b border-line bg-surface-2/95 backdrop-blur-xs">
                       <tr>
-                        <th class="w-12 border-r border-line/60 px-3 py-2 text-center font-mono text-[0.6875rem] font-medium text-ink-3">
-                          #
+                        <th class="w-20 border-r border-line/60 px-2.5 py-2 text-center font-mono text-[0.6875rem] font-medium text-ink-3">
+                          <div class="flex items-center justify-center gap-2">
+                            <input
+                              v-if="(browseData?.rows.length ?? 0) > 0"
+                              type="checkbox"
+                              :checked="allPageSelected"
+                              class="cursor-pointer accent-accent"
+                              title="全选/取消本页"
+                              @change="toggleSelectAllPage"
+                            />
+                            <span>#</span>
+                          </div>
                         </th>
                         <th
-                          v-for="col in browseData?.columns ?? []"
-                          :key="col"
+                          v-for="cIdx in visibleColumnIndices"
+                          :key="browseData?.columns[cIdx]"
                           class="cursor-pointer select-none whitespace-nowrap border-r border-line/60 px-3 py-2 font-mono text-[0.75rem] font-semibold text-ink transition-colors hover:bg-surface"
-                          @click="toggleSort(col)"
+                          @click="toggleSort(browseData!.columns[cIdx]!)"
                         >
                           <div class="flex items-center justify-between gap-2">
-                            <span>{{ col }}</span>
-                            <ArrowUp v-if="sortCol === col && sortDir === 'asc'" :size="12" class="text-accent" />
-                            <ArrowDown v-else-if="sortCol === col && sortDir === 'desc'" :size="12" class="text-accent" />
+                            <span class="flex items-center gap-1">
+                              <span>{{ browseData!.columns[cIdx] }}</span>
+                              <Link2
+                                v-if="getFkForColumn(browseData!.columns[cIdx]!)"
+                                :size="11"
+                                class="text-blue/80"
+                                :title="`外键 → ${getFkForColumn(browseData!.columns[cIdx]!)?.table}`"
+                              />
+                            </span>
+                            <ArrowUp v-if="sortCol === browseData!.columns[cIdx] && sortDir === 'asc'" :size="12" class="text-accent" />
+                            <ArrowDown v-else-if="sortCol === browseData!.columns[cIdx] && sortDir === 'desc'" :size="12" class="text-accent" />
                             <ArrowUpDown v-else :size="11" class="text-ink-3/60" />
                           </div>
                         </th>
@@ -1640,7 +2067,7 @@ onBeforeUnmount(() => {
                     <tbody class="divide-y divide-line/60">
                       <tr v-if="!browseData || browseData.rows.length === 0">
                         <td
-                          :colspan="(browseData?.columns.length ?? 0) + 1"
+                          :colspan="visibleColumnIndices.length + 1"
                           class="px-4 py-12 text-center text-[0.8438rem] text-ink-3"
                         >
                           {{ browsing ? '正在查询…' : '当前条件下暂无数据行' }}
@@ -1649,35 +2076,120 @@ onBeforeUnmount(() => {
                       <tr
                         v-for="(row, rIdx) in browseData?.rows ?? []"
                         :key="rIdx"
-                        class="cursor-pointer transition-colors hover:bg-accent-soft/35"
-                        title="点击查看详情或编辑该行"
-                        @click="openRowInspector(rIdx)"
+                        class="group transition-colors"
+                        :class="selectedRowIndices.includes(rIdx) ? 'bg-accent-soft/30' : 'hover:bg-accent-soft/25'"
                       >
-                        <td class="border-r border-line/40 px-3 py-2 text-center font-mono text-[0.6875rem] text-ink-3">
-                          {{ (browsePage - 1) * prefs.pageSize + rIdx + 1 }}
+                        <td
+                          class="cursor-pointer border-r border-line/40 px-2.5 py-2 text-center font-mono text-[0.6875rem] text-ink-3 hover:text-accent-ink"
+                          title="点击打开行详情抽屉"
+                          @click="openRowInspector(rIdx)"
+                        >
+                          <div class="flex items-center justify-center gap-1.5">
+                            <input
+                              type="checkbox"
+                              :checked="selectedRowIndices.includes(rIdx)"
+                              class="cursor-pointer accent-accent"
+                              @click.stop="toggleRowSelection(rIdx)"
+                            />
+                            <span class="min-w-4">{{ (browsePage - 1) * prefs.pageSize + rIdx + 1 }}</span>
+                            <Eye :size="11" class="opacity-0 transition-opacity group-hover:opacity-80" />
+                          </div>
                         </td>
                         <td
-                          v-for="(val, cIdx) in row"
+                          v-for="cIdx in visibleColumnIndices"
                           :key="cIdx"
                           class="max-w-[280px] border-r border-line/40 px-3 py-2 font-mono text-[0.7813rem]"
+                          :class="canInlineEditCell(rIdx, cIdx) ? 'cursor-text' : 'cursor-pointer'"
+                          :title="canInlineEditCell(rIdx, cIdx) ? '双击原地编辑，或点击行首查看详情' : '双击打开行详情抽屉'"
+                          @dblclick="startInlineEdit(rIdx, cIdx)"
                         >
-                          <span v-if="val === null" class="italic text-ink-3/80">NULL</span>
-                          <span
-                            v-else-if="isBlob(val)"
-                            class="inline-flex items-center gap-1 rounded bg-blue-soft px-1.5 py-0.5 text-[0.6875rem] text-blue"
+                          <!-- Inline Cell Editor -->
+                          <div
+                            v-if="inlineEdit && inlineEdit.rowIdx === rIdx && inlineEdit.colIdx === cIdx"
+                            class="flex items-center gap-1"
+                            @click.stop
                           >
-                            {{ detectBlobImageMime(val) ? 'IMG BLOB' : 'BLOB' }} · {{ formatBytes(val.byteLength) }}
-                          </span>
-                          <span v-else-if="typeof val === 'number' || typeof val === 'bigint'" class="text-violet">{{ String(val) }}</span>
-                          <span v-else class="flex items-center gap-1.5">
-                            <span
-                              v-if="isJsonCell(val)"
-                              class="shrink-0 rounded bg-teal-soft px-1 py-0.5 text-[0.625rem] font-semibold text-teal"
+                            <input
+                              :ref="setInlineInputRef"
+                              v-model="inlineEdit.value"
+                              type="text"
+                              :disabled="inlineEdit.isNull || inlineEdit.saving"
+                              class="min-w-[80px] flex-1 rounded border border-accent bg-surface px-1.5 py-0.5 font-mono text-[0.75rem] text-ink focus:outline-none disabled:opacity-50"
+                              :placeholder="inlineEdit.isNull ? 'NULL' : ''"
+                              @keydown.enter.prevent="commitInlineEdit"
+                              @keydown.esc.prevent.stop="cancelInlineEdit"
+                            />
+                            <button
+                              type="button"
+                              class="rounded border px-1 py-0.5 text-[0.625rem]"
+                              :class="
+                                inlineEdit.isNull
+                                  ? 'border-violet/40 bg-violet-soft font-semibold text-violet'
+                                  : 'border-line bg-surface-2 text-ink-3 hover:text-ink'
+                              "
+                              title="切换 NULL"
+                              @click="inlineEdit.isNull = !inlineEdit.isNull"
                             >
-                              JSON
-                            </span>
-                            <span class="truncate text-ink">{{ cellPreviewText(val) }}</span>
-                          </span>
+                              NULL
+                            </button>
+                            <button
+                              type="button"
+                              class="rounded bg-accent-fill p-1 text-white hover:brightness-110 disabled:opacity-50"
+                              title="保存 (Enter)"
+                              :disabled="inlineEdit.saving"
+                              @click="commitInlineEdit"
+                            >
+                              <Check :size="11" />
+                            </button>
+                            <button
+                              type="button"
+                              class="rounded p-1 text-ink-3 hover:bg-surface-2 hover:text-ink"
+                              title="取消 (Esc)"
+                              @click="cancelInlineEdit"
+                            >
+                              <X :size="11" />
+                            </button>
+                          </div>
+
+                          <!-- Standard Cell Display + Optional FK Peek -->
+                          <div v-else class="flex items-center justify-between gap-1.5">
+                            <div class="min-w-0 flex-1">
+                              <span v-if="row[cIdx] === null" class="italic text-ink-3/80">NULL</span>
+                              <span
+                                v-else-if="isBlob(row[cIdx]!)"
+                                class="inline-flex items-center gap-1 rounded bg-blue-soft px-1.5 py-0.5 text-[0.6875rem] text-blue"
+                              >
+                                {{ detectBlobImageMime(row[cIdx] as Uint8Array) ? 'IMG BLOB' : 'BLOB' }} · {{ formatBytes((row[cIdx] as Uint8Array).byteLength) }}
+                              </span>
+                              <span v-else-if="typeof row[cIdx] === 'number' || typeof row[cIdx] === 'bigint'" class="text-violet">
+                                {{ String(row[cIdx]) }}
+                              </span>
+                              <span v-else class="flex items-center gap-1.5">
+                                <span
+                                  v-if="isJsonCell(row[cIdx]!)"
+                                  class="shrink-0 rounded bg-teal-soft px-1 py-0.5 text-[0.625rem] font-semibold text-teal"
+                                >
+                                  JSON
+                                </span>
+                                <span class="truncate text-ink">{{ cellPreviewText(row[cIdx]!) }}</span>
+                              </span>
+                            </div>
+
+                            <button
+                              v-if="
+                                browseData?.columns[cIdx] &&
+                                getFkForColumn(browseData.columns[cIdx]!) &&
+                                row[cIdx] !== null &&
+                                !isBlob(row[cIdx]!)
+                              "
+                              type="button"
+                              class="shrink-0 rounded p-0.5 text-blue/80 transition-colors hover:bg-blue-soft hover:text-blue"
+                              :title="`穿透预览 ${getFkForColumn(browseData.columns[cIdx]!)?.table}.${getFkForColumn(browseData.columns[cIdx]!)?.to}`"
+                              @click.stop="openFkPeek(getFkForColumn(browseData.columns[cIdx]!)!, browseData.columns[cIdx]!, row[cIdx]!)"
+                            >
+                              <Link2 :size="12" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     </tbody>
@@ -1685,7 +2197,7 @@ onBeforeUnmount(() => {
                 </div>
 
                 <!-- Pagination Footer -->
-                <div class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-line bg-surface-2/40 px-3.5 py-2 text-[0.75rem] text-ink-2">
+                <div class="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-b-xl border-t border-line bg-surface-2/40 px-3.5 py-2 text-[0.75rem] text-ink-2">
                   <div class="flex flex-wrap items-center gap-2 font-mono">
                     <span>
                       共 <strong class="text-ink">{{ browseData?.filteredRows ?? 0 }}</strong> 条
@@ -1694,7 +2206,7 @@ onBeforeUnmount(() => {
                       </template>
                     </span>
                     <span v-if="browseData" class="text-ink-3">· {{ browseData.durationMs }} ms</span>
-                    <span class="hidden text-ink-3 sm:inline">· 点击任意行可展开详情/编辑</span>
+                    <span class="hidden text-ink-3 sm:inline">· 双击单元格直改 · 点击行首打开详情抽屉</span>
                   </div>
 
                   <div class="flex items-center gap-2">
@@ -2358,6 +2870,21 @@ onBeforeUnmount(() => {
       @close="createTableOpen = false"
       @create="handleCreateTable"
       @open-in-console="openCreateSqlInConsole"
+    />
+
+    <!-- Foreign Key Record Peek Modal -->
+    <FkPeekModal
+      :open="fkPeek.open"
+      :loading="fkPeek.loading"
+      :error="fkPeek.error"
+      :source-label="fkPeek.sourceLabel"
+      :target-table="fkPeek.targetTable"
+      :target-column="fkPeek.targetColumn"
+      :lookup-value="fkPeek.lookupValue"
+      :columns="fkPeek.columns"
+      :rows="fkPeek.rows"
+      @close="fkPeek.open = false"
+      @jump-to-target="jumpToFkTarget"
     />
   </ToolShell>
 </template>

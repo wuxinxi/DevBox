@@ -370,3 +370,128 @@ test('failed batches refresh the actual workbench state through Worker messages'
     else globalThis.window = originalWindow
   }
 })
+
+test('multi-condition AND/OR filters and notEquals handle NULLs safely', async () => {
+  await fresh()
+  await sql("CREATE TABLE items(id INT, tag TEXT, score INT); INSERT INTO items VALUES(1, 'alpha', 10),(2, 'beta', 25),(3, NULL, 30),(4, 'alpha', 40)")
+
+  const andRes = await success({
+    type: 'browseTable',
+    params: {
+      ...params('items'),
+      filterMode: 'and',
+      filters: [
+        { col: 'tag', op: 'equals', val: 'alpha' },
+        { col: 'score', op: 'gt', val: '20' },
+      ],
+    },
+  })
+  assert.deepEqual(andRes.data.rows.map((r) => r[0]), [4])
+
+  const orRes = await success({
+    type: 'browseTable',
+    params: {
+      ...params('items'),
+      filterMode: 'or',
+      filters: [
+        { col: 'tag', op: 'isNull', val: '' },
+        { col: 'score', op: 'lt', val: '15' },
+      ],
+    },
+  })
+  assert.deepEqual(orRes.data.rows.map((r) => r[0]), [1, 3])
+
+  const neRes = await success({
+    type: 'browseTable',
+    params: {
+      ...params('items'),
+      filters: [{ col: 'tag', op: 'notEquals', val: 'alpha' }],
+    },
+  })
+  assert.deepEqual(neRes.data.rows.map((r) => r[0]), [2, 3])
+})
+
+test('deleteRows deletes atomically and rolls back on foreign key violation', async () => {
+  await fresh()
+  await sql('CREATE TABLE parent(id INT PRIMARY KEY); CREATE TABLE child(id INT PRIMARY KEY, pid INT REFERENCES parent(id)); INSERT INTO parent VALUES(1),(2),(3); INSERT INTO child VALUES(10, 2)')
+  const page = await success({ type: 'browseTable', params: params('parent') })
+  const rid1 = page.data.rowids[0]
+  const rid2 = page.data.rowids[1]
+
+  const failed = await send({ type: 'deleteRows', table: 'parent', rowids: [rid1, rid2] })
+  assert.equal(failed.ok, false)
+  assert.deepEqual(await rows('SELECT id FROM parent ORDER BY id'), [[1], [2], [3]])
+
+  const rid3 = page.data.rowids[2]
+  const deleted = await success({ type: 'deleteRows', table: 'parent', rowids: [rid1, rid3] })
+  assert.equal(deleted.rowsModified, 2)
+  assert.deepEqual(await rows('SELECT id FROM parent ORDER BY id'), [[2]])
+})
+
+test('lookupForeignRow returns referenced row details without SQL injection', async () => {
+  await success({ type: 'loadSample' })
+  const res = await success({ type: 'lookupForeignRow', table: 'users', column: 'id', value: 2 })
+  assert.equal(res.table, 'users')
+  assert.equal(res.rows.length, 1)
+  assert.equal(res.rows[0][1], 'ada_dev')
+})
+
+test('nested FilterGroup combines AND and OR with explicit parentheses', async () => {
+  await fresh()
+  await sql("CREATE TABLE orders(id INT, status TEXT, amount INT, vip INT); INSERT INTO orders VALUES(1, 'paid', 50, 0),(2, 'paid', 200, 0),(3, 'pending', 300, 1),(4, 'refunded', 500, 1)")
+
+  // status = 'paid' AND (amount > 100 OR vip = 1) -> only row 2
+  const res1 = await success({
+    type: 'browseTable',
+    params: {
+      ...params('orders'),
+      filterGroup: {
+        kind: 'group',
+        mode: 'and',
+        items: [
+          { kind: 'rule', col: 'status', op: 'equals', val: 'paid' },
+          {
+            kind: 'group',
+            mode: 'or',
+            items: [
+              { kind: 'rule', col: 'amount', op: 'gt', val: '100' },
+              { kind: 'rule', col: 'vip', op: 'equals', val: '1' },
+            ],
+          },
+        ],
+      },
+    },
+  })
+  assert.deepEqual(res1.data.rows.map((r) => r[0]), [2])
+
+  // (status = 'paid' AND amount > 100) OR (status = 'pending' AND vip = 1) -> rows 2, 3
+  const res2 = await success({
+    type: 'browseTable',
+    params: {
+      ...params('orders'),
+      filterGroup: {
+        kind: 'group',
+        mode: 'or',
+        items: [
+          {
+            kind: 'group',
+            mode: 'and',
+            items: [
+              { kind: 'rule', col: 'status', op: 'equals', val: 'paid' },
+              { kind: 'rule', col: 'amount', op: 'gt', val: '100' },
+            ],
+          },
+          {
+            kind: 'group',
+            mode: 'and',
+            items: [
+              { kind: 'rule', col: 'status', op: 'equals', val: 'pending' },
+              { kind: 'rule', col: 'vip', op: 'equals', val: '1' },
+            ],
+          },
+        ],
+      },
+    },
+  })
+  assert.deepEqual(res2.data.rows.map((r) => r[0]), [2, 3])
+})

@@ -23,7 +23,7 @@ export const categories: CategoryMeta[] = [
   {
     id: 'json',
     name: '数据与格式',
-    tagline: 'JSON · SQL · YAML · XML · .env',
+    tagline: 'JSON · SQLite · SQL · YAML · XML',
     icon: Braces,
     color: 'var(--violet)',
     soft: 'var(--violet-soft)',

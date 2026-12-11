@@ -32,6 +32,7 @@ import {
   ShieldCheck,
   Package,
   Database,
+  DatabaseZap,
   QrCode,
   Layers,
   Gauge,
@@ -414,6 +415,15 @@ export const tools: ToolMeta[] = [
     keywords: ['sql', 'mysql', 'postgresql', 'postgres', 'sqlite', 'tsql', 'format', 'minify', 'query', 'ddl', '数据库', '格式化', '压缩', '美化'],
     description: '多方言 SQL 美化与单行压缩（MySQL / PostgreSQL / SQLite / T-SQL），语法高亮、表名提取、注释清理与高危无 WHERE 预警。',
     component: () => import('@/tools/network/SqlFormatTool.vue'),
+  },
+  {
+    id: 'sqlite',
+    name: 'SQLite 离线浏览器',
+    category: 'json',
+    icon: DatabaseZap,
+    keywords: ['sqlite', 'sqlite3', 'db', 'db3', 'wasm', 'sql', 'room', 'android', 'viewer', 'browser', 'editor', 'er', 'ddl', 'csv', 'blob', '离线数据库', 'sqlite在线查看', 'sqlite浏览器', 'db文件打开', 'db查看器', '数据库查看', 'sqlite编辑', '导表'],
+    description: '基于 WASM 与 Web Worker 的纯离线 SQLite (.db / .sqlite / .sqlite3 / .gz / .zip) 工作台：支持表数据分页筛选排序、行级增删改与 BLOB/JSON 预览、SQL 控制台、DDL/ER 关系图及 CSV/JSON/SQL/.db 导出。',
+    component: () => import('@/tools/json/SqliteTool.vue'),
   },
   {
     id: 'llm-protocol',

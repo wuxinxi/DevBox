@@ -17,9 +17,9 @@ export function toolCountLabel(n: number): string {
 
 const COUNT = toolCountLabel(tools.length)
 const HOME_TITLE = 'DevBox · 离线开发者工具箱｜JSON/cURL/MQTT/LLM 协议调试'
-const HOME_DESC = `DevBox 是 100% 浏览器本地运行的离线开发者工具箱，零数据上传、打开即用。收录 ${COUNT} 款工具：JSON/SQL 格式化、JWT 与 X.509 证书解析、cURL/WebSocket/MQTT 调试、OpenAI/Anthropic LLM 协议工作台、图标库与 SVG/配色多端导出、APK 离线分析等。`
+const HOME_DESC = `DevBox 是 100% 浏览器本地运行的离线开发者工具箱，零数据上传、打开即用。收录 ${COUNT} 款工具：SQLite .db 离线浏览器、JSON/SQL 格式化、JWT 与 X.509 证书解析、cURL/WebSocket/MQTT 调试、OpenAI/Anthropic LLM 协议工作台、图标库与 SVG/配色多端导出、APK 离线分析等。`
 const HOME_KEYWORDS =
-  'DevBox,开发者工具箱,在线开发工具,离线工具,JSON格式化,JWT解析,cURL调试,WebSocket调试,MQTT调试,LLM协议,X.509证书解析,APK分析,图标库,SVG导出,配色工作台,正则表达式,Cron表达式,时间戳转换'
+  'DevBox,开发者工具箱,在线开发工具,离线工具,SQLite离线浏览器,SQLite在线查看,db文件打开,JSON格式化,JWT解析,cURL调试,WebSocket调试,MQTT调试,LLM协议,X.509证书解析,APK分析,图标库,SVG导出,配色工作台,正则表达式,Cron表达式,时间戳转换'
 
 function setMeta(attrName: 'name' | 'property', attrVal: string, content: string) {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[${attrName}="${attrVal}"]`)
@@ -126,7 +126,9 @@ export function applyToolSeo(tool: ToolMeta) {
         applicationCategory: 'DeveloperApplication',
         applicationSubCategory: catName,
         operatingSystem: 'Web',
+        browserRequirements: 'Requires JavaScript',
         inLanguage: 'zh-CN',
+        keywords,
         description: desc,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'CNY' },
       },

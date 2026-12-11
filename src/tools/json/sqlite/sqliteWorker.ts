@@ -1,0 +1,670 @@
+import initSqlJs from 'sql.js'
+import type { Database, SqlJsStatic, SqlValue } from 'sql.js'
+import wasmUrl from 'sql.js/dist/sql-wasm-browser.wasm?url'
+import { gunzipSync, unzipSync } from 'fflate'
+import { SAMPLE_DB_SQL } from './sampleDb'
+import { quoteSqlIdent } from './exporters'
+import type {
+  BrowseParams,
+  BrowseResult,
+  ColumnInfo,
+  DbMeta,
+  DbSchema,
+  ExecSqlResult,
+  ForeignKeyInfo,
+  IndexInfo,
+  QueryResultSet,
+  SqlScalar,
+  StandaloneIndex,
+  TableSchema,
+  TriggerInfo,
+  WorkerRequest,
+  WorkerResponse,
+} from './types'
+
+const SQLITE_MAGIC = 'SQLite format 3\0'
+const MAX_SQL_RESULT_ROWS = 2000
+const MAX_EXPORT_ROWS = 50000
+
+let sqlJsPromise: Promise<SqlJsStatic> | null = null
+let activeDb: Database | null = null
+let activeFilename = 'database.db'
+let activeFileBytes = 0
+let isDirty = false
+
+function getSqlJs(): Promise<SqlJsStatic> {
+  if (!sqlJsPromise) {
+    const initFn =
+      typeof initSqlJs === 'function'
+        ? initSqlJs
+        : (initSqlJs as unknown as { default: typeof initSqlJs }).default
+    sqlJsPromise = initFn({
+      locateFile: () => wasmUrl,
+    })
+  }
+  return sqlJsPromise
+}
+
+function closeActiveDb() {
+  if (activeDb) {
+    try {
+      activeDb.close()
+    } catch {
+      // ignore close errors
+    }
+    activeDb = null
+  }
+  isDirty = false
+}
+
+function ensureDb(): Database {
+  if (!activeDb) {
+    throw new Error('当前未加载任何 SQLite 数据库文件。')
+  }
+  return activeDb
+}
+
+function checkSqliteHeader(bytes: Uint8Array) {
+  if (bytes.byteLength === 0) return
+  if (bytes.byteLength < 100) {
+    throw new Error(`文件体积过小（${bytes.byteLength} B），不是有效的 SQLite 3 数据库文件。`)
+  }
+  let header = ''
+  for (let i = 0; i < 16; i++) {
+    header += String.fromCharCode(bytes[i]!)
+  }
+  if (header !== SQLITE_MAGIC) {
+    throw new Error(
+      '文件头不匹配（缺少 "SQLite format 3" 签名）：可能是非 SQLite 文件，或已被 SQLCipher / 第三方加密。纯前端标准引擎无法打开加密库。',
+    )
+  }
+}
+
+function pickDbFromZip(files: Record<string, Uint8Array>): { name: string; data: Uint8Array } | null {
+  const entries = Object.entries(files).filter(([, data]) => data.byteLength > 0)
+  if (entries.length === 0) return null
+  const dbMatch = entries.find(([name]) => /\.(db|sqlite|sqlite3|db3)$/i.test(name))
+  if (dbMatch) return { name: dbMatch[0], data: dbMatch[1] }
+  // Fallback: check magic header
+  for (const [name, data] of entries) {
+    if (data.byteLength >= 16) {
+      let hdr = ''
+      for (let i = 0; i < 16; i++) hdr += String.fromCharCode(data[i]!)
+      if (hdr === SQLITE_MAGIC) return { name, data }
+    }
+  }
+  return null
+}
+
+function queryScalar(db: Database, sql: string): SqlValue {
+  const res = db.exec(sql)
+  return res[0]?.values[0]?.[0] ?? null
+}
+
+function toSqlScalar(v: SqlValue): SqlScalar {
+  if (v === undefined || v === null) return null
+  if (v instanceof Uint8Array) return v
+  if (typeof v === 'number' || typeof v === 'string') return v
+  return String(v)
+}
+
+function inspectDatabase(db: Database): { meta: DbMeta; schema: DbSchema } {
+  const sqliteVersion = String(queryScalar(db, 'SELECT sqlite_version()') ?? '3.x')
+  const pageSize = Number(queryScalar(db, 'PRAGMA page_size') ?? 4096)
+  const pageCount = Number(queryScalar(db, 'PRAGMA page_count') ?? 0)
+  const encoding = String(queryScalar(db, 'PRAGMA encoding') ?? 'UTF-8')
+  const journalMode = String(queryScalar(db, 'PRAGMA journal_mode') ?? 'delete').toLowerCase()
+  const userVersion = Number(queryScalar(db, 'PRAGMA user_version') ?? 0)
+
+  const masterRes = db.exec(
+    `SELECT type, name, tbl_name, sql FROM sqlite_master
+     WHERE name NOT LIKE 'sqlite_%'
+     ORDER BY CASE type WHEN 'table' THEN 1 WHEN 'view' THEN 2 WHEN 'index' THEN 3 WHEN 'trigger' THEN 4 ELSE 5 END, name COLLATE NOCASE`,
+  )
+
+  const tables: TableSchema[] = []
+  const views: TableSchema[] = []
+  const indexes: StandaloneIndex[] = []
+  const triggers: TriggerInfo[] = []
+
+  const masterRows = masterRes[0]?.values ?? []
+
+  for (const row of masterRows) {
+    const objType = String(row[0] ?? '')
+    const name = String(row[1] ?? '')
+    const tblName = String(row[2] ?? '')
+    const sql = row[3] != null ? String(row[3]) : null
+
+    if (objType === 'index') {
+      indexes.push({ name, tableName: tblName, sql })
+    } else if (objType === 'trigger') {
+      triggers.push({ name, tableName: tblName, sql })
+    }
+  }
+
+  for (const row of masterRows) {
+    const objType = String(row[0] ?? '')
+    const name = String(row[1] ?? '')
+    const sql = row[3] != null ? String(row[3]) : null
+    if (objType !== 'table' && objType !== 'view') continue
+
+    const quoted = quoteSqlIdent(name)
+
+    // Columns
+    const columns: ColumnInfo[] = []
+    const colRes = db.exec(`PRAGMA table_info(${quoted})`)
+    for (const c of colRes[0]?.values ?? []) {
+      columns.push({
+        cid: Number(c[0] ?? 0),
+        name: String(c[1] ?? ''),
+        type: String(c[2] ?? ''),
+        notnull: Number(c[3] ?? 0) === 1,
+        dfltValue: c[4] != null ? String(c[4]) : null,
+        pk: Number(c[5] ?? 0),
+      })
+    }
+
+    // Row count & rowid check
+    let rowCount = 0
+    try {
+      rowCount = Number(queryScalar(db, `SELECT COUNT(*) FROM ${quoted}`) ?? 0)
+    } catch {
+      rowCount = 0
+    }
+
+    let hasRowid = false
+    if (objType === 'table') {
+      try {
+        db.exec(`SELECT rowid FROM ${quoted} LIMIT 0`)
+        hasRowid = true
+      } catch {
+        hasRowid = false
+      }
+    }
+
+    // Indexes for table
+    const tableIndexes: IndexInfo[] = []
+    if (objType === 'table') {
+      const idxListRes = db.exec(`PRAGMA index_list(${quoted})`)
+      for (const idxRow of idxListRes[0]?.values ?? []) {
+        const idxName = String(idxRow[1] ?? '')
+        const unique = Number(idxRow[2] ?? 0) === 1
+        const origin = String(idxRow[3] ?? 'c')
+        const idxColsRes = db.exec(`PRAGMA index_info(${quoteSqlIdent(idxName)})`)
+        const idxCols = (idxColsRes[0]?.values ?? []).map((ic) => String(ic[2] ?? ''))
+        const matched = indexes.find((ix) => ix.name === idxName)
+        tableIndexes.push({
+          name: idxName,
+          unique,
+          origin,
+          columns: idxCols,
+          sql: matched?.sql ?? null,
+        })
+      }
+    }
+
+    // Foreign keys
+    const foreignKeys: ForeignKeyInfo[] = []
+    if (objType === 'table') {
+      const fkRes = db.exec(`PRAGMA foreign_key_list(${quoted})`)
+      for (const fkRow of fkRes[0]?.values ?? []) {
+        foreignKeys.push({
+          id: Number(fkRow[0] ?? 0),
+          seq: Number(fkRow[1] ?? 0),
+          table: String(fkRow[2] ?? ''),
+          from: String(fkRow[3] ?? ''),
+          to: String(fkRow[4] ?? ''),
+          onUpdate: String(fkRow[5] ?? ''),
+          onDelete: String(fkRow[6] ?? ''),
+        })
+      }
+    }
+
+    const tableTriggers = triggers.filter((t) => t.tableName === name)
+
+    const schemaItem: TableSchema = {
+      name,
+      type: objType,
+      sql,
+      rowCount,
+      hasRowid,
+      columns,
+      indexes: tableIndexes,
+      foreignKeys,
+      triggers: tableTriggers,
+    }
+
+    if (objType === 'table') tables.push(schemaItem)
+    else views.push(schemaItem)
+  }
+
+  const meta: DbMeta = {
+    filename: activeFilename,
+    fileBytes: activeFileBytes,
+    sqliteVersion,
+    pageSize,
+    pageCount,
+    encoding,
+    journalMode,
+    userVersion,
+    walWarning: journalMode === 'wal',
+    tableCount: tables.length,
+    viewCount: views.length,
+    indexCount: indexes.length,
+    triggerCount: triggers.length,
+    dirty: isDirty,
+  }
+
+  return {
+    meta,
+    schema: { tables, views, indexes, triggers },
+  }
+}
+
+function buildWhereClause(
+  params: Pick<BrowseParams, 'filterCol' | 'filterOp' | 'filterVal'>,
+  allColumns: string[],
+): { whereSql: string; bindings: SqlValue[] } {
+  const val = params.filterVal
+  const op = params.filterOp
+  const targetCols = params.filterCol === '__all__' ? allColumns : [params.filterCol]
+  if (targetCols.length === 0) return { whereSql: '', bindings: [] }
+
+  if (op === 'isNull') {
+    const clauses = targetCols.map((c) => `${quoteSqlIdent(c)} IS NULL`)
+    return { whereSql: `WHERE ${clauses.join(' OR ')}`, bindings: [] }
+  }
+  if (op === 'notNull') {
+    const clauses = targetCols.map((c) => `${quoteSqlIdent(c)} IS NOT NULL`)
+    return { whereSql: `WHERE ${clauses.join(' AND ')}`, bindings: [] }
+  }
+
+  if (val.trim() === '') return { whereSql: '', bindings: [] }
+
+  const bindings: SqlValue[] = []
+  const clauses: string[] = []
+  const numericVal = Number(val)
+  const useNum = (op === 'gt' || op === 'lt') && val.trim() !== '' && Number.isFinite(numericVal)
+
+  for (const c of targetCols) {
+    const qCol = quoteSqlIdent(c)
+    switch (op) {
+      case 'contains':
+        clauses.push(`CAST(${qCol} AS TEXT) LIKE ? ESCAPE '\\'`)
+        bindings.push(`%${val.replace(/[\\%_]/g, (m) => `\\${m}`)}%`)
+        break
+      case 'startsWith':
+        clauses.push(`CAST(${qCol} AS TEXT) LIKE ? ESCAPE '\\'`)
+        bindings.push(`${val.replace(/[\\%_]/g, (m) => `\\${m}`)}%`)
+        break
+      case 'equals':
+        clauses.push(`CAST(${qCol} AS TEXT) = ?`)
+        bindings.push(val)
+        break
+      case 'gt':
+        clauses.push(`${qCol} > ?`)
+        bindings.push(useNum ? numericVal : val)
+        break
+      case 'lt':
+        clauses.push(`${qCol} < ?`)
+        bindings.push(useNum ? numericVal : val)
+        break
+    }
+  }
+
+  return {
+    whereSql: clauses.length ? `WHERE ${clauses.join(' OR ')}` : '',
+    bindings,
+  }
+}
+
+function browseTable(db: Database, params: BrowseParams): BrowseResult {
+  const t0 = performance.now()
+  const qTable = quoteSqlIdent(params.table)
+
+  // Fetch column list
+  const infoRes = db.exec(`PRAGMA table_info(${qTable})`)
+  const columns = (infoRes[0]?.values ?? []).map((r) => String(r[1] ?? ''))
+
+  let hasRowid = false
+  try {
+    db.exec(`SELECT rowid FROM ${qTable} LIMIT 0`)
+    hasRowid = true
+  } catch {
+    hasRowid = false
+  }
+
+  const totalRows = Number(queryScalar(db, `SELECT COUNT(*) FROM ${qTable}`) ?? 0)
+  const { whereSql, bindings } = buildWhereClause(params, columns)
+
+  const countStmt = db.prepare(`SELECT COUNT(*) AS cnt FROM ${qTable} ${whereSql}`)
+  countStmt.bind(bindings)
+  let filteredRows = totalRows
+  if (countStmt.step()) {
+    filteredRows = Number(countStmt.get()[0] ?? 0)
+  }
+  countStmt.free()
+
+  let orderSql = ''
+  if (params.sortCol && columns.includes(params.sortCol)) {
+    const dir = params.sortDir === 'desc' ? 'DESC' : 'ASC'
+    orderSql = `ORDER BY ${quoteSqlIdent(params.sortCol)} ${dir}`
+  }
+
+  const offset = Math.max(0, (params.page - 1) * params.pageSize)
+  const selectCols = hasRowid ? `rowid AS __devbox_rowid__, *` : `*`
+  const dataSql = `SELECT ${selectCols} FROM ${qTable} ${whereSql} ${orderSql} LIMIT ? OFFSET ?`
+  const dataStmt = db.prepare(dataSql)
+  dataStmt.bind([...bindings, params.pageSize, offset])
+
+  const rows: SqlScalar[][] = []
+  const rowids: (number | null)[] = []
+  while (dataStmt.step()) {
+    const raw = dataStmt.get()
+    if (hasRowid) {
+      rowids.push(raw[0] != null ? Number(raw[0]) : null)
+      rows.push(raw.slice(1).map(toSqlScalar))
+    } else {
+      rowids.push(null)
+      rows.push(raw.map(toSqlScalar))
+    }
+  }
+  dataStmt.free()
+
+  return {
+    table: params.table,
+    columns,
+    hasRowid,
+    rowids,
+    rows,
+    totalRows,
+    filteredRows,
+    durationMs: Math.round((performance.now() - t0) * 100) / 100,
+  }
+}
+
+function exportTableRows(
+  db: Database,
+  params: Omit<BrowseParams, 'page' | 'pageSize'>,
+  maxRows = MAX_EXPORT_ROWS,
+): { columns: string[]; rows: SqlScalar[][]; truncated: boolean } {
+  const qTable = quoteSqlIdent(params.table)
+  const infoRes = db.exec(`PRAGMA table_info(${qTable})`)
+  const columns = (infoRes[0]?.values ?? []).map((r) => String(r[1] ?? ''))
+  const { whereSql, bindings } = buildWhereClause(params, columns)
+
+  let orderSql = ''
+  if (params.sortCol && columns.includes(params.sortCol)) {
+    const dir = params.sortDir === 'desc' ? 'DESC' : 'ASC'
+    orderSql = `ORDER BY ${quoteSqlIdent(params.sortCol)} ${dir}`
+  }
+
+  const stmt = db.prepare(`SELECT * FROM ${qTable} ${whereSql} ${orderSql} LIMIT ?`)
+  stmt.bind([...bindings, maxRows + 1])
+
+  const rows: SqlScalar[][] = []
+  let truncated = false
+  while (stmt.step()) {
+    if (rows.length >= maxRows) {
+      truncated = true
+      break
+    }
+    rows.push(stmt.get().map(toSqlScalar))
+  }
+  stmt.free()
+
+  return { columns, rows, truncated }
+}
+
+function mightAlterSchemaOrData(sql: string): { schema: boolean; write: boolean } {
+  const upper = sql.toUpperCase()
+  const schema = /\b(CREATE|ALTER|DROP|ATTACH|DETACH|VACUUM|REINDEX|PRAGMA\s+user_version)\b/.test(upper)
+  const write = schema || /\b(INSERT|UPDATE|DELETE|REPLACE)\b/.test(upper)
+  return { schema, write }
+}
+
+function respond(res: WorkerResponse, transfer?: Transferable[]) {
+  if (transfer && transfer.length > 0) {
+    self.postMessage(res, { transfer })
+  } else {
+    self.postMessage(res)
+  }
+}
+
+self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
+  const msg = ev.data
+  try {
+    switch (msg.type) {
+      case 'openFile': {
+        respond({ id: msg.id, ok: true, type: 'progress', stage: '正在初始化 SQLite WASM 引擎…' })
+        const SQL = await getSqlJs()
+
+        const lower = msg.file.name.toLowerCase()
+        let resolvedName = msg.file.name
+        let bytes: Uint8Array = new Uint8Array(await msg.file.arrayBuffer())
+
+        if (lower.endsWith('.gz')) {
+          respond({ id: msg.id, ok: true, type: 'progress', stage: '正在解压 .gz 数据库文件…' })
+          bytes = gunzipSync(bytes)
+          resolvedName = resolvedName.replace(/\.gz$/i, '')
+        } else if (lower.endsWith('.zip')) {
+          respond({ id: msg.id, ok: true, type: 'progress', stage: '正在从 .zip 中定位数据库…' })
+          const picked = pickDbFromZip(unzipSync(bytes))
+          if (!picked) {
+            throw new Error('压缩包内未找到有效的 .db / .sqlite 数据库文件。')
+          }
+          bytes = picked.data
+          resolvedName = picked.name
+        }
+
+        checkSqliteHeader(bytes)
+        respond({ id: msg.id, ok: true, type: 'progress', stage: '正在解析库结构与元数据…' })
+
+        closeActiveDb()
+        activeDb = new SQL.Database(bytes)
+        activeFilename = resolvedName
+        activeFileBytes = bytes.byteLength
+        isDirty = false
+
+        const { meta, schema } = inspectDatabase(activeDb)
+        respond({ id: msg.id, ok: true, type: 'opened', meta, schema })
+        break
+      }
+
+      case 'openBuffer': {
+        respond({ id: msg.id, ok: true, type: 'progress', stage: '正在初始化 SQLite WASM 引擎…' })
+        const SQL = await getSqlJs()
+        const bytes = new Uint8Array(msg.buffer)
+        checkSqliteHeader(bytes)
+
+        closeActiveDb()
+        activeDb = new SQL.Database(bytes)
+        activeFilename = msg.filename
+        activeFileBytes = bytes.byteLength
+        isDirty = false
+
+        const { meta, schema } = inspectDatabase(activeDb)
+        respond({ id: msg.id, ok: true, type: 'opened', meta, schema })
+        break
+      }
+
+      case 'createEmpty': {
+        respond({ id: msg.id, ok: true, type: 'progress', stage: '正在初始化空白 SQLite 数据库…' })
+        const SQL = await getSqlJs()
+        closeActiveDb()
+        activeDb = new SQL.Database()
+        activeFilename = msg.filename || 'new-database.db'
+        activeFileBytes = 0
+        isDirty = true
+
+        const { meta, schema } = inspectDatabase(activeDb)
+        respond({ id: msg.id, ok: true, type: 'opened', meta, schema })
+        break
+      }
+
+      case 'loadSample': {
+        respond({ id: msg.id, ok: true, type: 'progress', stage: '正在构建演示业务数据库…' })
+        const SQL = await getSqlJs()
+        closeActiveDb()
+        activeDb = new SQL.Database()
+        activeDb.exec(SAMPLE_DB_SQL)
+        activeFilename = 'devbox-sample.db'
+        activeFileBytes = activeDb.export().byteLength
+        isDirty = false
+
+        const { meta, schema } = inspectDatabase(activeDb)
+        respond({ id: msg.id, ok: true, type: 'opened', meta, schema })
+        break
+      }
+
+      case 'refreshSchema': {
+        const db = ensureDb()
+        const { meta, schema } = inspectDatabase(db)
+        respond({ id: msg.id, ok: true, type: 'schema', meta, schema })
+        break
+      }
+
+      case 'browseTable': {
+        const db = ensureDb()
+        const data = browseTable(db, msg.params)
+        respond({ id: msg.id, ok: true, type: 'browsed', data })
+        break
+      }
+
+      case 'execSql': {
+        const db = ensureDb()
+        const maxRows = msg.maxRows ?? MAX_SQL_RESULT_ROWS
+        const t0 = performance.now()
+        const rawResults = db.exec(msg.sql)
+        const durationMs = Math.round((performance.now() - t0) * 100) / 100
+
+        const results: QueryResultSet[] = rawResults.map((r) => {
+          const totalCount = r.values.length
+          const truncated = totalCount > maxRows
+          const slice = truncated ? r.values.slice(0, maxRows) : r.values
+          return {
+            columns: r.columns,
+            rows: slice.map((row) => row.map(toSqlScalar)),
+            truncated,
+            totalCount,
+          }
+        })
+
+        const flags = mightAlterSchemaOrData(msg.sql)
+        const rowsModified = flags.write ? db.getRowsModified() : 0
+        if (flags.write || rowsModified > 0) {
+          isDirty = true
+        }
+
+        const data: ExecSqlResult = {
+          results,
+          rowsModified,
+          durationMs,
+          schemaChanged: flags.schema || flags.write,
+        }
+
+        if (data.schemaChanged) {
+          const { meta, schema } = inspectDatabase(db)
+          respond({ id: msg.id, ok: true, type: 'executed', data, meta, schema })
+        } else {
+          respond({ id: msg.id, ok: true, type: 'executed', data })
+        }
+        break
+      }
+
+      case 'insertRow': {
+        const db = ensureDb()
+        const qTable = quoteSqlIdent(msg.table)
+        if (msg.fields.length === 0) {
+          db.exec(`INSERT INTO ${qTable} DEFAULT VALUES`)
+        } else {
+          const cols = msg.fields.map((f) => quoteSqlIdent(f.column)).join(', ')
+          const placeholders = msg.fields.map(() => '?').join(', ')
+          const stmt = db.prepare(`INSERT INTO ${qTable} (${cols}) VALUES (${placeholders})`)
+          stmt.bind(msg.fields.map((f) => f.value))
+          stmt.step()
+          stmt.free()
+        }
+        isDirty = true
+        const rowsModified = db.getRowsModified()
+        const { meta, schema } = inspectDatabase(db)
+        respond({ id: msg.id, ok: true, type: 'mutated', rowsModified, meta, schema })
+        break
+      }
+
+      case 'updateRow': {
+        const db = ensureDb()
+        if (msg.fields.length === 0) {
+          throw new Error('没有可更新的字段。')
+        }
+        const qTable = quoteSqlIdent(msg.table)
+        const setSql = msg.fields.map((f) => `${quoteSqlIdent(f.column)} = ?`).join(', ')
+        const stmt = db.prepare(`UPDATE ${qTable} SET ${setSql} WHERE rowid = ?`)
+        stmt.bind([...msg.fields.map((f) => f.value), msg.rowid])
+        stmt.step()
+        stmt.free()
+        isDirty = true
+        const rowsModified = db.getRowsModified()
+        const { meta, schema } = inspectDatabase(db)
+        respond({ id: msg.id, ok: true, type: 'mutated', rowsModified, meta, schema })
+        break
+      }
+
+      case 'deleteRow': {
+        const db = ensureDb()
+        const qTable = quoteSqlIdent(msg.table)
+        const stmt = db.prepare(`DELETE FROM ${qTable} WHERE rowid = ?`)
+        stmt.bind([msg.rowid])
+        stmt.step()
+        stmt.free()
+        isDirty = true
+        const rowsModified = db.getRowsModified()
+        const { meta, schema } = inspectDatabase(db)
+        respond({ id: msg.id, ok: true, type: 'mutated', rowsModified, meta, schema })
+        break
+      }
+
+      case 'exportTable': {
+        const db = ensureDb()
+        const res = exportTableRows(db, msg.params, msg.maxRows ?? MAX_EXPORT_ROWS)
+        respond({ id: msg.id, ok: true, type: 'exportedRows', ...res })
+        break
+      }
+
+      case 'vacuum': {
+        const db = ensureDb()
+        db.exec('VACUUM')
+        isDirty = true
+        activeFileBytes = db.export().byteLength
+        const { meta, schema } = inspectDatabase(db)
+        respond({ id: msg.id, ok: true, type: 'schema', meta, schema })
+        break
+      }
+
+      case 'exportDb': {
+        const db = ensureDb()
+        const exported = db.export()
+        activeFileBytes = exported.byteLength
+        const copy = new Uint8Array(exported.byteLength)
+        copy.set(exported)
+        const buffer = copy.buffer
+        respond({ id: msg.id, ok: true, type: 'exportedDb', buffer, filename: activeFilename }, [buffer])
+        break
+      }
+
+      case 'close': {
+        closeActiveDb()
+        activeFileBytes = 0
+        respond({ id: msg.id, ok: true, type: 'closed' })
+        break
+      }
+    }
+  } catch (err) {
+    respond({
+      id: msg.id,
+      ok: false,
+      type: 'error',
+      error: err instanceof Error ? err.message : String(err),
+    })
+  }
+}

@@ -7,7 +7,7 @@
 <h1 align="center">DevBox · Offline Developer Toolbox</h1>
 
 <p align="center">
-  <strong>100% Client-Side Developer Workbench · Zero Data Upload · 41 Essential Tools Out of the Box</strong>
+  <strong>100% Client-Side Developer Workbench · Zero Data Upload · 46 Essential Tools Out of the Box</strong>
 </p>
 
 <p align="center">
@@ -33,11 +33,11 @@
 
 Developers routinely work with sensitive payloads — private keys, JWTs, internal cURL dumps, APK builds, AI API keys, and production SQL — where pasting into unknown backend web tools is neither safe nor pleasant.
 
-**DevBox** packs **41 practical developer tools** into a pure static web application:
+**DevBox** packs **46 practical developer tools** into a pure static web application:
 - **100% Client-Side & Privacy-First**: All parsing, encryption, formatting, and analysis run locally in your browser with zero backend. Private keys, API keys, and broker passwords stay strictly in memory and are never persisted.
-- **Deep Workbenches, Not Just Toy Utilities**: Includes an **LLM Protocol Workbench** (OpenAI / Anthropic SSE inspector), **WebSocket & MQTT over WS real-time debugger**, **Offline APK Analyzer**, **Jetpack Compose Recomposition & ANR Analyzer**, **X.509 / PEM / JWK Toolkit**, **Iconify Multi-Platform Icon Hub**, and **Semantic Color & Tinted Shadow Studio**.
+- **Deep Workbenches, Not Just Toy Utilities**: Includes an **Offline SQLite Browser (WASM)**, **LLM Protocol Workbench** (OpenAI / Anthropic SSE inspector), **WebSocket & MQTT over WS real-time debugger**, **Offline APK & R8 Retrace Analyzers**, **Jetpack Compose Recomposition & ANR Analyzer**, **X.509 / JWT / SAML / SSH / TOTP Security Suite**, **Iconify Multi-Platform Icon Hub**, and **Semantic Color & Tinted Shadow Studio**.
 - **IDE-Grade Ergonomics**: Multi-tab bar with history back/forward (`<KeepAlive>` state preservation), collapsible sidebar (`⌘/Ctrl+B`), global command palette (`⌘/Ctrl+K`), 4 Light/Dark theme presets, and a `13px–22px` global font-scale slider.
-- **Built-In Static SEO**: Zero-dependency Vite plugin automatically generates `robots.txt`, `sitemap.xml`, PNG OG cover, `404.html`, and 41 pre-rendered per-tool static HTML pages on every build — portable across Vercel, Nginx, Cloudflare Pages, and any static host.
+- **Built-In Static SEO**: Zero-dependency Vite plugin automatically generates `robots.txt`, `sitemap.xml`, PNG OG cover, `404.html`, and 46 pre-rendered per-tool static HTML pages on every build — portable across Vercel, Nginx, Cloudflare Pages, and any static host.
 
 ---
 
@@ -84,7 +84,7 @@ Developers routinely work with sensitive payloads — private keys, JWTs, intern
 
 ---
 
-## All 41 Tools Across 10 Categories
+## All 46 Tools Across 10 Categories
 
 ### AI Development (1)
 | Tool | Highlights |
@@ -105,10 +105,11 @@ Developers routinely work with sensitive payloads — private keys, JWTs, intern
 | **Color & Semantic Theme Studio** | Multi-platform color converter, Alpha Hex calculator, screenshot pixel loupe & greyscale check, brand-tinted neutrals, 5 interactive states, and tinted shadow generator (CSS / Tailwind v4 / Compose / SwiftUI) |
 | **SVG Preview & Multi-Platform Export** | Live preview + right slide-over source optimizer; exports Compose `ImageVector`, SwiftUI `Shape`, Android Drawable ZIP, Xcode `.imageset`, and Vue/React components |
 
-### Mobile Development (3)
+### Mobile Development (4)
 | Tool | Highlights |
 | :--- | :--- |
 | **Offline APK Analyzer** | Client-side `arsc` icon & resource table decoding, V1/V2/V3 signature inspection, release health checks, Activity routes, Drawable-to-SVG, DEX class tree/URL scan, and dual-APK diff |
+| **R8 Retrace Workbench** | Offline parser for large `mapping.txt` / `.gz` / `.zip` files with Web Worker lazy indexing, crash stacktrace deobfuscation, inline frame expansion, and bidirectional mapping lookup |
 | **Compose Stability Analyzer** | Offline parser for Compose Compiler reports (`composables.txt` / `classes.txt`) with non-skippable detection, unstable field tracing, fix suggestions, and before/after diff |
 | **Jank & ANR Analyzer** | Offline parser for `dumpsys gfxinfo framestats` (6-stage per-frame waterfall & 60/90/120 FPS thresholds) and ANR `traces.txt` (main thread stall & deadlock chain tracking) |
 
@@ -117,14 +118,14 @@ Developers routinely work with sensitive payloads — private keys, JWTs, intern
 | :--- | :--- |
 | **X.509 / PEM / JWK Toolkit** | Offline X.509 certificate chain & CSR parser (SAN, validity, fingerprints, ASN.1 tree), bidirectional PEM ↔ JWK/JWKS conversion, and cert/private-key pair verification |
 | **AES / HMAC Crypto** | Web Crypto AES-256-GCM (PBKDF2 + AAD) authenticated encryption and HMAC-SHA256/384/512 signing |
-| **JWT Signing & Verification** | Local HS/RS/ES signing and verification with Secret / PEM / JWK keys and time, issuer, and audience checks |
-| **SAML Decoder** | Decodes Base64 / Deflate / Redirect URLs, formats XML, and extracts message summaries |
-| **SSH Keys & Fingerprints** | Generates Ed25519 / RSA key pairs locally, exports OpenSSH / PKCS#8, and checks SHA-256 / MD5 fingerprints |
-| **TOTP Authenticator** | Generates and checks live 6/8-digit codes with time windows, clock offsets, and QR tool integration |
+| **JWT Signing & Verification** | Local `HS / RS / PS / ES` signing and verification with Secret / PEM / JWK / JWKS (`kid` lookup), `Bearer` prefix support, and time, issuer, and audience checks |
+| **SAML Decoder** | Decodes Base64 / Deflate / zlib / Redirect URLs, safely formats XML, and extracts message summaries plus `AttributeStatement` attributes |
+| **SSH Keys & Fingerprints** | Generates Ed25519 / RSA key pairs locally, exports OpenSSH / PKCS#8, and checks SHA-256 / MD5 fingerprints across OpenSSH, ECDSA, PEM, JWK, and OpenSSH private keys |
+| **TOTP Authenticator** | Generates and checks live 6/8-digit codes with `otpauth://` parsing, time windows, clock offsets, and in-memory QR tool integration |
 | **Hash Calculator** | Real-time MD5 / SHA-1 / SHA-256 / SHA-512 digest computation |
 
-### Data & Formats (6)
-- **JSON Formatter** · **JSON to TypeScript Types** · **JSON ↔ YAML / `.env`** · **JSON ↔ XML** · **JSON Escape** · **Multi-Dialect SQL Formatter** (MySQL / PostgreSQL / SQLite / T-SQL with missing-`WHERE` warning)
+### Data & Formats (7)
+- **Offline SQLite Browser** (WASM & Web Worker `.db/.sqlite/.gz/.zip` workbench: nested filters & sorting, row/inline CRUD, BLOB/JSON preview, visual table/index/view builders, SQL copy across browse/drawer/schema flows, `EXPLAIN QUERY PLAN` tree, storage analyzer + `VACUUM`, zoomable ER diagram & SVG/PNG/CSV/JSON/SQL/`.db` export) · **JSON Formatter** · **JSON to TypeScript Types** · **JSON ↔ YAML / `.env`** · **JSON ↔ XML** · **JSON Escape** · **Multi-Dialect SQL Formatter** (MySQL / PostgreSQL / SQLite / T-SQL with missing-`WHERE` warning)
 
 ### Encoding & Decoding (6)
 - **URL Encode/Decode** · **Base64 (UTF-8 & URL-safe)** · **Unicode Escape** · **HTML Entities** · **Arbitrary Base Converter (2–36 with BigInt)** · **Image to Base64 / Data URI**
@@ -156,7 +157,10 @@ npm run dev
 # 4. Type-check & production build (also generates static SEO pages, sitemap.xml & robots.txt)
 npm run build
 
-# 5. Preview production bundle locally
+# 5. Run regression tests (SQLite / security / Vite isolation)
+npm run test:sqlite && npm run test:security && npm run test:dev
+
+# 6. Preview production bundle locally
 npm run preview
 ```
 
@@ -209,7 +213,8 @@ DevBox/
 │   │   └── seo/            # Runtime head & JSON-LD synchronization
 │   ├── router/             # Vue Router setup
 │   ├── styles/             # Tailwind v4 themes & presets
-│   └── tools/              # 41 modular tools grouped by category
+│   └── tools/              # 46 modular tools grouped by category
+├── tests/                  # SQLite, security & Vite isolation regression tests
 ├── index.html
 ├── vercel.json
 └── vite.config.ts

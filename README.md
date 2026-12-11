@@ -7,7 +7,7 @@
 <h1 align="center">DevBox · 离线开发者工具箱</h1>
 
 <p align="center">
-  <strong>100% 纯前端本地运行的开发者工作台 · 零数据上传 · 41 款高频工具开箱即用</strong>
+  <strong>100% 纯前端本地运行的开发者工作台 · 零数据上传 · 46 款高频工具开箱即用</strong>
 </p>
 
 <p align="center">
@@ -33,11 +33,11 @@
 
 日常开发中经常要处理敏感数据（私钥、JWT、内网 cURL、APK 安装包、AI API Key、生产 SQL），把它们贴进未知后端的在线工具既不安全又充满广告。
 
-**DevBox** 将 41 款高频开发工具全部装进一个纯静态单页应用里：
+**DevBox** 将 46 款高频开发工具全部装进一个纯静态单页应用里：
 - **100% 本地运行，隐私优先**：所有解析、加解密、格式化与分析均在浏览器本地完成，无自有后端，私钥 / API Key / Broker 密码仅驻留内存不落盘。
-- **不仅做基础小工具，更做深度工作台**：覆盖 **LLM 协议解剖与流式调试**、**WebSocket / MQTT over WS 实时调试**、**APK 离线解包与 DEX 扫描**、**Compose 重组 & ANR 分析**、**X.509 证书 / PEM / JWK 互转**、**Iconify 全量图标库与多端导出**、**语义主题与染色阴影生成**。
+- **不仅做基础小工具，更做深度工作台**：覆盖 **SQLite 离线数据库工作台（WASM）**、**LLM 协议解剖与流式调试**、**WebSocket / MQTT over WS 实时调试**、**APK 离线解包与 DEX 扫描**、**R8 混淆反解 / Compose 重组 / ANR 分析**、**X.509 / JWT / SAML / SSH / TOTP 安全套件**、**Iconify 全量图标库与多端导出**、**语义主题与染色阴影生成**。
 - **IDE 级交互体验**：支持顶部多标签页与历史前进/后退（`<KeepAlive>` 保留状态）、侧边栏收起（`⌘/Ctrl+B`）、命令面板全局检索（`⌘/Ctrl+K`）、4 套明暗风格预设与 `13px–22px` 全局字号滑块。
-- **开箱即用的静态 SEO**：内置零依赖 Vite 构建插件，构建时自动产出 `robots.txt`、`sitemap.xml`、PNG 社交分享图及 41 个工具的独立静态 HTML，兼容 Vercel / Nginx / Cloudflare Pages / 任意静态服务器。
+- **开箱即用的静态 SEO**：内置零依赖 Vite 构建插件，构建时自动产出 `robots.txt`、`sitemap.xml`、PNG 社交分享图及 46 个工具的独立静态 HTML，兼容 Vercel / Nginx / Cloudflare Pages / 任意静态服务器。
 
 ---
 
@@ -84,7 +84,7 @@
 
 ---
 
-## 41 款工具全览（10 大分类）
+## 46 款工具全览（10 大分类）
 
 ### AI 开发（1）
 | 工具 | 核心能力 |
@@ -105,10 +105,11 @@
 | **颜色转换与语义主题台** | 多端色值互转、透明度 16 进制速算、粘贴截图放大镜取色与灰度检验、品牌微染灰、5 态交互色与染色阴影生成（CSS / Tailwind v4 / Compose / SwiftUI） |
 | **SVG 预览与多端导出** | 实时预览、右侧源码清洗抽屉，一键生成 Compose ImageVector、SwiftUI Shape、Android Drawable ZIP、Xcode `.imageset` 与 Vue/React 组件 |
 
-### 移动开发（3）
+### 移动开发（4）
 | 工具 | 核心能力 |
 | :--- | :--- |
 | **APK 离线分析台** | 纯离线解析 `arsc` 真图标与资源表、V1/V2/V3 签名、发版体检、Activity 路由、Drawable 转 SVG、DEX 类树/URL 扫描与双包对比 |
+| **R8 混淆映射反解** | 离线解析 `mapping.txt`（支持 `.gz`/`.zip` 大文件 Web Worker 惰性索引），还原崩溃堆栈、展开内联帧与 `SourceFile` 并支持正反双向检索 |
 | **Compose 重组分析台** | 离线解析 Compose Compiler 报告（`composables.txt` / `classes.txt`），定位不可跳过函数、双向溯源 Unstable 字段与优化前后 Diff |
 | **卡顿与 ANR 分析台** | 离线解析 `dumpsys gfxinfo framestats` 逐帧瀑布图与 ANR `traces.txt` 主线程卡死/死锁链追踪 |
 
@@ -117,15 +118,16 @@
 | :--- | :--- |
 | **X.509 证书 / PEM / JWK** | 离线解析 X.509 证书链与 CSR（SAN/有效期/指纹/ASN.1 树）、PEM ↔ JWK/JWKS 双向互转与证书私钥配对校验 |
 | **AES / HMAC 加解密** | 纯本地 Web Crypto：AES-256-GCM（PBKDF2 + AAD）认证加解密与 HMAC-SHA256/384/512 签名校验 |
-| **JWT 签名与验签** | HS/RS/ES 本地签发与验签，支持 Secret / PEM / JWK，以及时间、issuer、audience 条件校验 |
-| **SAML 报文解码** | 解码 Base64 / Deflate / Redirect URL，格式化 XML 并提取报文摘要 |
-| **SSH 密钥与指纹** | 本地生成 Ed25519 / RSA 密钥对，导出 OpenSSH / PKCS#8 并核验 SHA-256 / MD5 指纹 |
-| **TOTP 动态口令** | 实时生成与验证 6/8 位口令，支持时间窗口、时钟校正及二维码联动 |
+| **JWT 签名与验签** | `HS / RS / PS / ES`（256/384/512）本地签发与验签，支持 Secret / PEM / JWK / JWKS（按 `kid` 选钥）、`Bearer` 剥离与声明条件校验 |
+| **SAML 报文解码** | 解码 Base64 / Deflate / zlib / Redirect URL，安全格式化 XML 并提取摘要与 `AttributeStatement` 用户属性 |
+| **SSH 密钥与指纹** | 本地生成 Ed25519 / RSA 密钥对，导出 OpenSSH / PKCS#8，支持 OpenSSH / ECDSA / PEM / JWK 及私钥指纹核验 |
+| **TOTP 动态口令** | 实时生成与验证 6/8 位口令，支持 `otpauth://` 解析、时间窗口、时钟校正及二维码工具无落盘联动 |
 | **哈希计算** | MD5 / SHA-1 / SHA-256 / SHA-512 实时摘要计算 |
 
-### 数据与格式（6）
+### 数据与格式（7）
 | 工具 | 核心能力 |
 | :--- | :--- |
+| **SQLite 离线浏览器** | 基于 WASM 与 Web Worker 的 `.db/.sqlite/.gz/.zip` 离线工作台：嵌套筛选排序、行级/行内编辑、可视化建表/索引/视图、数据浏览与 DML 全场景 SQL 复制、`EXPLAIN QUERY PLAN` 执行计划树、空间占用体检（`VACUUM`）、可缩放拖拽 ER 关系图与 SVG/PNG/CSV/JSON/SQL/`.db` 导出 |
 | **JSON 格式化** | 格式化/压缩/校验、语法高亮、折叠、错误定位、按键排序与结构统计 |
 | **JSON 转类型** | 递归生成 TypeScript `interface` / `type`，自动合并数组字段与可选属性 |
 | **JSON ↔ YAML / .env** | 三向互转，支持双下划线嵌套还原、`export` 前缀与配置文件导出 |
@@ -176,7 +178,10 @@ npm run dev
 # 4. 类型检查 + 生产构建（自动产出 SEO 静态页、sitemap.xml、robots.txt）
 npm run build
 
-# 5. 本地预览生产产物
+# 5. 运行自动化回归测试（SQLite / 安全套件 / Vite 隔离）
+npm run test:sqlite && npm run test:security && npm run test:dev
+
+# 6. 本地预览生产产物
 npm run preview
 ```
 
@@ -229,7 +234,8 @@ DevBox/
 │   │   └── seo/            # 运行时动态 Head 与 JSON-LD 同步
 │   ├── router/             # Vue Router 路由配置
 │   ├── styles/             # Tailwind v4 主题与 4 套明暗配色变量
-│   └── tools/              # 按分类组织的 41 个独立工具模块
+│   └── tools/              # 按分类组织的 46 个独立工具模块
+├── tests/                  # SQLite、密码学工具与 Vite 隔离回归测试
 ├── index.html
 ├── vercel.json
 └── vite.config.ts
